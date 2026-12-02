@@ -20,3 +20,30 @@ async function remove(){if(!S.article.sha||!confirm('記事をGitHubから削除
 function settings(){ $('#heading').textContent='接続設定';$('#new').hidden=true;$('#body').innerHTML='<h2>GitHub接続</h2><label>OAuth Client ID<input id="c" value="'+esc(S.client)+'"></label><label>記事リポジトリ<input id="r" value="'+esc(S.repo)+'"></label><label>記事フォルダ<input id="f" value="'+esc(S.folder)+'"></label><button id="apply" class="btn primary">保存</button>';$('#apply').onclick=()=>{S.client=$('#c').value.trim();S.repo=$('#r').value.trim();S.folder=$('#f').value.trim().replace(/^\/+|\/+$/g,'');localStorage.setItem('km_client',S.client);localStorage.setItem('km_repo',S.repo);localStorage.setItem('km_folder',S.folder);dashboard();};}
 function logout(){S.token='';sessionStorage.removeItem('km_token');login();}
 if(S.token)dashboard();else login();
+
+
+// Keep the draft when switching to the separate preview screen, and update
+// the Contents API SHA after a successful write so subsequent saves work.
+preview = function(){
+  const title=$('#title').value, slug=$('#slug').value, body=$('#md').value;
+  S.article.title=title; S.article.slug=slug; S.article.body=body;
+  $('#heading').textContent='プレビュー';
+  $('#body').innerHTML='<div class="actions"><button id="return" class="btn">編集に戻る</button><button id="savePreview" class="btn primary">GitHubに保存</button></div><article class="preview"><h1>'+esc(title)+'</h1><div class="prose">'+DOMPurify.sanitize(marked.parse(body))+'</div></article>';
+  $('#return').onclick=()=>edit(S.article);
+  $('#savePreview').onclick=()=>{edit(S.article);save();};
+};
+save = async function(){
+  const title=$('#title')?.value?.trim()||S.article.title;
+  const slug=(($('#slug')?.value)||S.article.slug||title).trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-|-$/g,'')||'new-post';
+  const body=$('#md')?.value??S.article.body;
+  if(!title||!body)return alert('タイトルと本文を入力してください');
+  const path=S.article.path||S.folder+'/'+slug+'.md';
+  const text='---\ntitle: "'+title.replace(/"/g,'\\"')+'"\ndate: '+(S.article.date||new Date().toISOString())+'\n---\n\n'+body;
+  try{
+    const p={message:(S.article.path?'Update':'Create')+' article '+slug,content:btoa(unescape(encodeURIComponent(text))),branch:'main'};
+    if(S.article.sha)p.sha=S.article.sha;
+    const r=await api('/repos/'+S.repo+'/contents/'+enc(path),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+    S.article.path=path;S.article.sha=r.content.sha;S.article.title=title;S.article.body=body;S.article.slug=slug;S.article.date=new Date().toISOString();
+    alert('GitHubに保存しました（'+r.commit.sha.slice(0,7)+'）');listPosts();
+  }catch(e){alert('保存失敗: '+e.message);}
+};
