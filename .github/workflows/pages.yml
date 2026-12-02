@@ -41,7 +41,7 @@ jobs:
           const p='astro.config.mjs';
           let s=fs.readFileSync(p,'utf8');
           s=s.replace("site: 'https://kumarism.jp'", "site: 'https://kumarismweb.github.io'");
-          s=s.replace("output: 'static'", "output: 'static',\\n  base: '/kumarism'");
+          s=s.replace("output: 'static'", "output: 'static'," + String.fromCharCode(10) + "  base: '/kumarism'");
           fs.writeFileSync(p,s);
           NODE
           npm install --no-audit --no-fund
