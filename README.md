@@ -5,10 +5,10 @@ GitHub Pages上で動く、Cloudflare不要の記事編集UIです。GitHub API�
 ## 初回設定（管理者が行うこと）
 
 1. GitHubの Settings → Developer settings → OAuth Apps → New OAuth App でOAuth Appを作成。
-2. Homepage URLとAuthorization callback URLに `https://kumarismweb.github.io/kumarism/` を設定。
+2. Homepage URLとAuthorization callback URLに `https://kumarismweb.github.io/kumarism/editor/` を設定。
 3. OAuth Appの設定で **Enable Device Flow** を有効化し、Client IDを控える。
 4. このリポジトリの Settings → Pages → Build and deployment → Source を **GitHub Actions** に設定。
-5. ActionsのDeployが成功したら https://kumarismweb.github.io/kumarism/ を開く。
+5. ActionsのDeployが成功したら https://kumarismweb.github.io/kumarism/editor/ を開く。
 6. Client ID、記事リポジトリ、記事フォルダを入力してGitHubログインする。
 
 既定の記事リポジトリは `kumarismweb/kumarism-claud`、記事フォルダは `src/content/posts` です。実際の記事配置に合わせて画面内設定から変更できます。
