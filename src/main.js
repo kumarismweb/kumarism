@@ -1,6 +1,6 @@
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
-import './style.css';
+import { marked } from 'https://esm.sh/marked@15.0.12';
+import DOMPurify from 'https://esm.sh/dompurify@3.2.6';
+
 const $=s=>document.querySelector(s), app=$('#app');
 const S={client:localStorage.getItem('km_client')||'',repo:localStorage.getItem('km_repo')||'kumarismweb/kumarism-claud',folder:localStorage.getItem('km_folder')||'src/content/posts',token:sessionStorage.getItem('km_token')||'',files:[],article:null};
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
