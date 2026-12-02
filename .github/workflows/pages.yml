@@ -1,34 +1,82 @@
-name: Deploy Kumarism Editor
+name: Build and publish Kumarism public site
 on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
   push:
     branches: [main]
-  workflow_dispatch:
+    paths:
+      - "editor/**"
+      - "src/**"
+      - ".github/workflows/pages.yml"
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: public-site-publish
+  cancel-in-progress: false
 jobs:
-  build:
+  build-publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Pages repository
+        uses: actions/checkout@v4
+        with:
+          path: pages
+          token: ${{ github.token }}
+      - name: Checkout public site source
+        uses: actions/checkout@v4
+        with:
+          repository: kumarismweb/kumarism-claud
+          ref: main
+          path: site-src
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          cache: npm
+          cache-dependency-path: site-src/package-lock.json
+      - name: Build Astro for GitHub project Pages
+        working-directory: site-src
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const p='astro.config.mjs';
+          let s=fs.readFileSync(p,'utf8');
+          s=s.replace("site: 'https://kumarism.jp'", "site: 'https://kumarismweb.github.io'");
+          s=s.replace("output: 'static'", "output: 'static',\n  base: '/kumarism'");
+          fs.writeFileSync(p,s);
+          NODE
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Copy built public site and preserve editor
+        run: |
+          rsync -a --delete --exclude='editor/' --exclude='src/' --exclude='.git/' --exclude='.github/' site-src/dist/ pages/
+          touch pages/.nojekyll
+          # Prefix root-relative links/assets for the GitHub Pages project URL.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root=Path('pages')
+          for p in root.rglob('*.html'):
+              if '.git' in p.parts or '.github' in p.parts or 'editor' in p.parts: continue
+              s=p.read_text(encoding='utf-8')
+              s=re.sub(r'((?:href|src|action|poster)=["\'])/(?!/|kumarism/)',r'\1/kumarism/',s,flags=re.I)
+              s=s.replace('https://kumarism.jp/', 'https://kumarismweb.github.io/kumarism/')
+              p.write_text(s,encoding='utf-8')
+          for p in root.rglob('*.css'):
+              if '.git' in p.parts or '.github' in p.parts or 'editor' in p.parts: continue
+              s=p.read_text(encoding='utf-8')
+              s=re.sub(r'url\((["\']?)/(?!/|kumarism/)',r'url(\1/kumarism/',s)
+              p.write_text(s,encoding='utf-8')
+          PY
+      - name: Commit generated website for branch-based Pages
+        working-directory: pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No generated site changes."
+          else
+            git commit -m "Publish public site build [skip ci]"
+            git push
+          fi
