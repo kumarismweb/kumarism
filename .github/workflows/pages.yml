@@ -52,20 +52,6 @@ jobs:
           cp pages/editor/index.html site-src/dist/editor/index.html
           cp pages/src/main.js pages/src/style.css site-src/dist/src/
           touch site-src/dist/.nojekyll
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          root=Path('site-src/dist')
-          for p in root.rglob('*.html'):
-              s=p.read_text(encoding='utf-8')
-              s=re.sub(r'((?:href|src|action|poster)=["\\'])/(?!/|kumarism/)',r'\\1/kumarism/',s,flags=re.I)
-              s=s.replace('https://kumarism.jp/', 'https://kumarismweb.github.io/kumarism/')
-              p.write_text(s,encoding='utf-8')
-          for p in root.rglob('*.css'):
-              s=p.read_text(encoding='utf-8')
-              s=re.sub(r'url\\((["\\']?)/(?!/|kumarism/)',r'url(\\1/kumarism/',s)
-              p.write_text(s,encoding='utf-8')
-          PY
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
