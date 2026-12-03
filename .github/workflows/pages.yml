@@ -47,6 +47,11 @@ jobs:
       - name: Verify every local URL and required asset
         working-directory: site-src
         run: npm run verify:pages-urls
+      - name: Verify feed, sitemap and robots URLs
+        run: |
+          grep -q 'https://kumarismweb.github.io/kumarism/articles/' site-src/dist/rss.xml
+          grep -q '<loc>https://kumarismweb.github.io/kumarism/' site-src/dist/sitemap.xml
+          grep -q 'Sitemap: https://kumarismweb.github.io/kumarism/sitemap.xml' site-src/dist/robots.txt
       - name: Reject obsolete production domains
         run: |
           if grep -R -n -F -e 'kumarism.jp' -e 'auth.kumarism.jp' site-src/dist; then
