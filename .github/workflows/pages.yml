@@ -33,6 +33,78 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Generate editor post index
+        working-directory: site-src
+        run: |
+          mkdir -p public
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const dir = 'src/content/posts';
+          const scalar = (value) => {
+            const v = value.trim();
+            if (v.startsWith('"')) { try { return JSON.parse(v); } catch {} }
+            if (v.startsWith("'") && v.endsWith("'")) return v.slice(1, -1).replace(/''/g, "'");
+            if (v === 'true') return true;
+            if (v === 'false') return false;
+            return v;
+          };
+          const posts = fs.readdirSync(dir)
+            .filter(name => name.endsWith('.md'))
+            .map(name => {
+              const raw = fs.readFileSync(path.join(dir, name), 'utf8');
+              const match = raw.match(/^---\\s*\\n([\\s\\S]*?)\\n---/);
+              const front = match ? match[1] : '';
+              const get = key => {
+                const found = front.match(new RegExp('^' + key + ':\\\\s*(.*)        working-directory: site-src
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Include independent editor route
+        run: |
+          mkdir -p site-src/dist/editor site-src/dist/src
+          cp pages/editor/index.html site-src/dist/editor/index.html
+          cp pages/src/main.js pages/src/style.css site-src/dist/src/
+          touch site-src/dist/.nojekyll
+      - name: Verify every local URL and required asset
+        working-directory: site-src
+        run: npm run verify:pages-urls
+      - name: Verify feed, sitemap and robots URLs
+        run: |
+          grep -q 'https://kumarismweb.github.io/kumarism/articles/' site-src/dist/rss.xml
+          grep -q '<loc>https://kumarismweb.github.io/kumarism/' site-src/dist/sitemap.xml
+          grep -q 'Sitemap: https://kumarismweb.github.io/kumarism/sitemap.xml' site-src/dist/robots.txt
+      - name: Reject obsolete production domains
+        run: |
+          if grep -R -n -F --include='*.html' --include='*.xml' --include='*.txt' --include='*.css' --include='*.js' -e 'kumarism.jp' -e 'auth.kumarism.jp' site-src/dist; then
+            echo "Obsolete domain reference found in generated site."
+            exit 1
+          fi
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-src/dist
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+# Rebuild public site after WordPress content migration.
+, 'm'));
+                return found ? scalar(found[1]) : '';
+              };
+              return {
+                title: get('title'),
+                slug: get('slug') || name.slice(0, -3),
+                description: get('description'),
+                category: get('category'),
+                publishedAt: get('publishedAt'),
+                thumbnail: get('thumbnail'),
+                draft: get('draft') === true
+              };
+            })
+            .sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)));
+          fs.writeFileSync('public/editor-posts.json', JSON.stringify(posts));
+          console.log(`Generated editor index for ${posts.length} posts`);
+          NODE
       - name: Build and verify Astro site
         working-directory: site-src
         run: |
