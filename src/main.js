@@ -21,7 +21,7 @@ function edit(a){S.article=a;S.sidebar='post';S.preview=false;$('#heading').text
 function renderEditor(){
  const a=S.article;
  $('#body').innerHTML='<div class="editor-topbar"><button id="back" class="icon-btn" title="投稿一覧へ戻る">←</button><span class="editor-docname">'+(a.slug?'投稿を編集':'新規投稿')+'</span><span id="save-state" class="save-state">未保存の変更</span><div class="top-actions"><button id="preview" class="btn">プレビュー</button><button id="save" class="btn">下書き保存</button><button id="publish" class="btn primary">'+(a.draft?'公開':'更新')+'</button><button id="settings-toggle" class="icon-btn" title="設定">⚙</button></div></div>'+
- '<div class="editor-workspace"><section class="writing-area"><div class="writing-inner"><input id="title" class="post-title" value="'+esc(a.title)+'" placeholder="タイトルを追加" aria-label="タイトル"><div class="block-toolbar" aria-label="ブロックツールバー"><button data-insert="h2" title="見出し2">H2</button><button data-insert="h3" title="見出し3">H3</button><i></i><button data-insert="bold" title="太字"><b>B</b></button><button data-insert="italic" title="斜体"><i>I</i></button><button data-insert="quote" title="引用">❝</button><button data-insert="ul" title="リスト">☷</button><button data-insert="link" title="リンク">🔗</button><button data-insert="image" title="画像">▧</button><button data-insert="hr" title="区切り">—</button></div><div class="content-label">本文 <span>ブロックを直接編集できます</span></div><div id="visual-editor" class="content-editor visual-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="ここに文章を入力してください">'+DOMPurify.sanitize(marked.parse(a.content||''))+'</div><div class="editor-hint">文章をクリックしてそのまま編集できます。ツールバーから見出し・画像・リンクなどを追加できます。</div></div></section>'+
+ '<div class="editor-workspace"><section class="writing-area"><div class="writing-inner"><input id="title" class="post-title" value="'+esc(a.title)+'" placeholder="タイトルを追加" aria-label="タイトル"><div class="block-toolbar" aria-label="ブロックツールバー"><button data-insert="h2" title="見出し2">H2</button><button data-insert="h3" title="見出し3">H3</button><i></i><button data-insert="bold" title="太字"><b>B</b></button><button data-insert="italic" title="斜体"><i>I</i></button><button data-insert="quote" title="引用">❝</button><button data-insert="ul" title="リスト">☷</button><button data-insert="link" title="リンク">🔗</button><button data-insert="image" title="画像">▧</button><button data-insert="hr" title="区切り">—</button></div><div class="content-label">本文 <span>ブロックを直接編集できます</span></div><div id="visual-editor" class="content-editor visual-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="ここに文章を入力してください">'+DOMPurify.sanitize(marked.parse(a.content||''))+'</div><div class="editor-hint">文章をクリックしてそのまま編集できます。画像は「画像」ボタンからPC内のファイルを選ぶだけで挿入できます。</div><input id="body-image-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden></div></section>'+
  '<aside class="settings-sidebar '+(S.sidebar==='hidden'?'sidebar-hidden':'')+'"><div class="sidebar-tabs"><button data-tab="post" class="'+(S.sidebar==='post'?'selected':'')+'">投稿</button><button data-tab="block" class="'+(S.sidebar==='block'?'selected':'')+'">ブロック</button></div><div id="sidebar-content">'+(S.sidebar==='post'?postSettings(a):blockSettings())+'</div></aside></div>'+
  '<div class="editor-bottom"><span>単語数：<b id="word-count">0</b></span><span>文字数：<b id="char-count">0</b></span><span>GitHub保存先：'+FOLDER+'</span></div>';
  $('#back').onclick=()=>{if(confirm('編集画面を閉じて投稿一覧に戻りますか？未保存の変更は失われます。'))listPosts();};
@@ -30,7 +30,7 @@ function renderEditor(){
  $('#publish').onclick=()=>{const a=readForm();a.draft=false;save(a);};
  $('#settings-toggle').onclick=()=>{S.sidebar=S.sidebar==='hidden'?'post':'hidden';renderEditor();};
  $('#body').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.sidebar=b.dataset.tab;renderEditor();});
- $('#body').querySelectorAll('[data-insert]').forEach(b=>b.onclick=()=>insertBlock(b.dataset.insert));
+ $('#body').querySelectorAll('[data-insert]').forEach(b=>b.onclick=()=>insertBlock(b.dataset.insert));\n $('#body-image-file').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{setUploadStatus('画像をアップロードしています…');const url=await uploadImage(f);insertUploadedImage(url);setUploadStatus('画像を本文に挿入しました');}catch(err){alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}};\n $('#thumbnail-file')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{setUploadStatus('アイキャッチ画像をアップロードしています…');const url=await uploadImage(f);$('#thumbnail').value=url.replace(/^\\//,'');$('#thumbnail').dispatchEvent(new Event('input',{bubbles:true}));renderSidebarThumbnail(url);setUploadStatus('アイキャッチ画像を設定しました');}catch(err){alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}});
  ['title','slug-side'].forEach(id=>$('#'+id)?.addEventListener('input',markChanged));
  $('#visual-editor').addEventListener('input',()=>{markChanged();updateCounts();});updateCounts();
  if($('#draft-toggle'))$('#draft-toggle').onchange=e=>{S.article.draft=e.target.checked;};
@@ -38,10 +38,29 @@ function renderEditor(){
  if($('#category'))$('#category').onchange=e=>{S.article.category=e.target.value;};
  if($('#description'))$('#description').oninput=e=>{S.article.description=e.target.value;};
  if($('#thumbnail'))$('#thumbnail').oninput=e=>{S.article.thumbnail=e.target.value;};
- if($('#delete'))$('#delete').onclick=remove;
+ if($('#choose-thumbnail'))$('#choose-thumbnail').onclick=()=>$('#thumbnail-file').click();\n if($('#delete'))$('#delete').onclick=remove;
 }
 function postSettings(a){return '<div class="panel"><h3>公開</h3><div class="publish-summary"><span class="status '+(a.draft?'is-draft':'is-published')+'">'+(a.draft?'下書き':'公開')+'</span><p>'+(a.draft?'この記事は公開されていません。':'この記事は公開状態です。')+'</p></div><label class="setting-check"><input id="draft-toggle" type="checkbox" '+(a.draft?'checked':'')+'> 下書きとして保存</label><label>公開日時<input id="date" type="date" value="'+esc((a.publishedAt||new Date().toISOString()).slice(0,10))+'"></label><p class="setting-note">公開にするとGitHubへ保存され、サイトの再ビルド後に公開されます。未来の日付を指定しても予約投稿は実行されません。</p></div><div class="panel"><h3>カテゴリー</h3><label>カテゴリー<input id="category" value="'+esc(a.category||'お知らせ')+'" placeholder="お知らせ"></label></div><div class="panel"><h3>アイキャッチ画像</h3><label>画像URL<input id="thumbnail" value="'+esc(a.thumbnail||'')+'" placeholder="https://..."></label>'+(a.thumbnail?'<img class="thumbnail-preview" src="'+esc(a.thumbnail)+'" alt="アイキャッチ画像プレビュー" onerror="this.style.display=\'none\'">':'')+'</div><div class="panel"><h3>抜粋</h3><label>記事の説明<textarea id="description" rows="4" placeholder="記事一覧などに表示する説明">'+esc(a.description||'')+'</textarea></label></div><div class="panel"><h3>URLスラッグ</h3><code>/articles/</code><input id="slug-side" value="'+esc(a.slug)+'" ></div>'+(a.slug?'<div class="panel danger-panel"><button id="delete" class="btn danger">この記事を削除</button></div>':'');}
 function blockSettings(){return '<div class="panel"><h3>ブロック設定</h3><p class="setting-note">本文エリアでブロックを選択すると、ここに設定を表示します。</p><p class="setting-note">本文を直接クリックして編集できます。見出し・段落・画像・リスト・引用などをツールバーから追加できます。保存時は従来どおりMarkdownに変換するため、既存記事との互換性を保ちます。</p></div>';}
+let savedEditorRange=null;
+function siteImageUrl(path){return 'https://kumarismweb.github.io/kumarism/'+String(path).replace(/^\/+/, '');}
+function setUploadStatus(message){let el=$('#upload-status');if(!el){el=document.createElement('span');el.id='upload-status';el.className='upload-status';$('.editor-topbar .top-actions')?.prepend(el);}el.textContent=message;}
+async function uploadImage(file){
+ if(!/^image\/(jpeg|png|gif|webp)$/.test(file.type))throw Error('JPEG・PNG・GIF・WebP形式の画像を選んでください');
+ if(file.size>8*1024*1024)throw Error('画像は8MB以下にしてください');
+ const ext=({ 'image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp'})[file.type];
+ const safe=(file.name.replace(/\.[^.]+$/,'').normalize('NFKC').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,45)||'image');
+ const filename=Date.now()+'-'+safe+'.'+ext,path='public/images/uploads/'+filename;
+ const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ const content=btoa(binary);
+ await api('/repos/'+REPO+'/contents/'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'CMS: upload image '+filename,content})});
+ return '/images/uploads/'+filename;
+}
+function insertUploadedImage(url){
+ const el=$('#visual-editor');el?.focus();const sel=window.getSelection();if(sel&&savedEditorRange){sel.removeAllRanges();sel.addRange(savedEditorRange);}
+ document.execCommand('insertHTML',false,'<p><img src="'+esc(url)+'" alt=""></p>');markChanged();updateCounts();savedEditorRange=null;
+}
+function renderSidebarThumbnail(url){const panel=$('#thumbnail-preview');if(panel)panel.innerHTML='<img class="thumbnail-preview" src="'+esc(siteImageUrl(url))+'" alt="アイキャッチ画像プレビュー">';else{const old=$('.thumbnail-preview');if(old)old.src=siteImageUrl(url);}}
 function markChanged(){const s=$('#save-state');if(s)s.textContent='未保存の変更';}
 function editorText(){return $('#visual-editor')?.innerText||'';}
 function updateCounts(){const t=editorText();if($('#word-count'))$('#word-count').textContent=(t.match(/[A-Za-z0-9一-龯ぁ-んァ-ヶ]+/g)||[]).length;if($('#char-count'))$('#char-count').textContent=t.length;}
@@ -49,7 +68,7 @@ function insertBlock(type){
  const el=$('#visual-editor');if(!el)return;el.focus();
  if(type==='bold'||type==='italic'){document.execCommand(type==='bold'?'bold':'italic');}
  else if(type==='link'){const url=prompt('リンク先URLを入力してください','https://');if(url)document.execCommand('createLink',false,url);}
- else if(type==='image'){const url=prompt('画像URLを入力してください','https://');if(url){const alt=prompt('画像の説明（代替テキスト）','画像')||'画像';document.execCommand('insertHTML',false,'<p><img src="'+esc(url)+'" alt="'+esc(alt)+'"></p>');}}
+ else if(type==='image'){const sel=window.getSelection();if(sel?.rangeCount)savedEditorRange=sel.getRangeAt(0).cloneRange();$('#body-image-file')?.click();return;}
  else {const html={h2:'<h2>見出し</h2>',h3:'<h3>小見出し</h3>',quote:'<blockquote><p>引用文を入力</p></blockquote>',ul:'<ul><li>リスト項目</li><li>リスト項目</li></ul>',hr:'<hr><p><br></p>'}[type];if(html)document.execCommand('insertHTML',false,html);}
  markChanged();updateCounts();
 }
