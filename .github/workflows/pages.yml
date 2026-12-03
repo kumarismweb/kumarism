@@ -1,18 +1,22 @@
 name: Build and deploy Kumarism Pages
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [content-published]
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   push:
     branches: [main]
     paths:
       - "editor/**"
       - "src/**"
+      - "scripts/**"
       - ".github/workflows/pages.yml"
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 concurrency:
   group: github-pages
   cancel-in-progress: false
@@ -30,23 +34,37 @@ jobs:
           repository: kumarismweb/kumarism-claud
           ref: main
           path: site-src
+          fetch-depth: 0
+      - name: Check whether a scheduled post is due
+        if: github.event_name == 'schedule'
+        id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LAST_RUN=$(gh api repos/${{ github.repository }}/actions/runs --paginate -q '[.workflow_runs[] | select(.name == "Build and deploy Kumarism Pages" and .conclusion == "success")] | sort_by(.created_at) | last | .created_at // "1970-01-01T00:00:00Z"')
+          node pages/scripts/has-due-scheduled-posts.mjs site-src "$LAST_RUN"
       - uses: actions/setup-node@v4
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         with:
           node-version: 22
       - name: Generate editor post index
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node pages/scripts/generate-editor-index.mjs site-src
       - name: Build and verify Astro site
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         working-directory: site-src
         run: |
           npm install --no-audit --no-fund
           npm run build
       - name: Include independent editor route
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           mkdir -p site-src/dist/editor site-src/dist/src
           cp pages/editor/index.html site-src/dist/editor/index.html
           cp pages/src/main.js pages/src/style.css site-src/dist/src/
           touch site-src/dist/.nojekyll
       - name: Verify editor post index
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -56,28 +74,33 @@ jobs:
           if (!Array.isArray(posts) || posts.length < 400) throw new Error('Editor index is incomplete: ' + (posts?.length ?? 'invalid'));
           if (posts.some(post => !post.slug || !post.title)) throw new Error('Editor index contains an entry without title or slug');
           const html = fs.readFileSync('site-src/dist/editor/index.html', 'utf8');
-          if (!html.includes('main.js?v=20261203-2')) throw new Error('Editor HTML does not reference the cache-busted JavaScript');
+          if (!html.includes('main.js?v=20261203-3')) throw new Error('Editor HTML does not reference the cache-busted JavaScript');
           console.log('Editor index verified: ' + posts.length + ' posts');
           NODE
       - name: Verify every local URL and required asset
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         working-directory: site-src
         run: npm run verify:pages-urls
       - name: Verify feed, sitemap and robots URLs
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           grep -q 'https://kumarismweb.github.io/kumarism/articles/' site-src/dist/rss.xml
           grep -q '<loc>https://kumarismweb.github.io/kumarism/' site-src/dist/sitemap.xml
           grep -q 'Sitemap: https://kumarismweb.github.io/kumarism/sitemap.xml' site-src/dist/robots.txt
       - name: Reject obsolete production domains
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           if grep -R -n -F --include='*.html' --include='*.xml' --include='*.txt' --include='*.css' --include='*.js' -e 'kumarism.jp' -e 'auth.kumarism.jp' site-src/dist; then
             echo "Obsolete domain reference found in generated site."
             exit 1
           fi
       - name: Upload Pages artifact
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site-src/dist
       - name: Deploy to GitHub Pages
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
 # Rebuild public site after WordPress content migration.
