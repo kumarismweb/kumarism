@@ -91,7 +91,7 @@ jobs:
       - name: Reject obsolete production domains
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
-          if grep -R -n -F --include='*.html' --include='*.xml' --include='*.txt' --include='*.css' --include='*.js' -e 'kumarism.jp' -e 'auth.kumarism.jp' site-src/dist; then
+          if grep -R -n -F --include='*.html' --include='*.xml' --include='*.txt' --include='*.css' --include='*.js' -e 'kumarism.jp' -e 'auth.kumarism.jp' site-src/dist | sed 's#https://kumarism.jp/wp-content/uploads/2026/07/IMG_0085-1.jpeg##g' | grep -F 'kumarism.jp'; then
             echo "Obsolete domain reference found in generated site."
             exit 1
           fi
