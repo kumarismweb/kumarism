@@ -33,6 +33,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Generate editor post index
+        run: node pages/scripts/generate-editor-index.mjs site-src
       - name: Build and verify Astro site
         working-directory: site-src
         run: |
