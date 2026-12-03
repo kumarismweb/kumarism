@@ -32,7 +32,7 @@ function renderEditor(){
  $('#body').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.sidebar=b.dataset.tab;renderEditor();});
  $('#body').querySelectorAll('[data-insert]').forEach(b=>b.onclick=()=>insertBlock(b.dataset.insert));
  $('#body-image-file').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{setUploadStatus('画像をアップロードしています…');const url=await uploadImage(f);insertUploadedImage(url);setUploadStatus('画像を本文に挿入しました');}catch(err){alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}};
- $('#thumbnail-file')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{setUploadStatus('アイキャッチ画像をアップロードしています…');const url=await uploadImage(f);$('#thumbnail').value=url.replace(/^\\//,'');$('#thumbnail').dispatchEvent(new Event('input',{bubbles:true}));renderSidebarThumbnail(url);setUploadStatus('アイキャッチ画像を設定しました');}catch(err){alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}});
+ $('#thumbnail-file')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{setUploadStatus('アイキャッチ画像をアップロードしています…');const url=await uploadImage(f);$('#thumbnail').value=url.replace(/^\/+/, '');$('#thumbnail').dispatchEvent(new Event('input',{bubbles:true}));renderSidebarThumbnail(url);setUploadStatus('アイキャッチ画像を設定しました');}catch(err){alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}});
  ['title','slug-side'].forEach(id=>$('#'+id)?.addEventListener('input',markChanged));
  $('#visual-editor').addEventListener('input',()=>{markChanged();updateCounts();});updateCounts();
  if($('#draft-toggle'))$('#draft-toggle').onchange=e=>{S.article.draft=e.target.checked;};
