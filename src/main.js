@@ -77,8 +77,7 @@ function blockSettings(el=null){
  return '<div class="panel"><h3>ブロック設定</h3><p class="setting-note">'+esc(blockLabel(el))+'を選択中です。文字や内容は本文上で直接編集できます。</p><button id="block-up" class="btn small">↑ 上へ移動</button><button id="block-down" class="btn small">↓ 下へ移動</button><button id="block-remove" class="btn small danger">ブロックを削除</button></div>';
 }
 function blockLabel(el){return el.matches('.article-toc')?'目次':el.matches('img,figure')?'画像':el.matches('.article-balloon')?'吹き出し':el.matches('.article-faq')?'FAQ':el.matches('.article-columns')?'2カラム':el.matches('blockquote')?'引用':el.matches('hr')?'区切り線':'ブロック';}
-function showBlockInspector(el){S.selectedBlock=el;S.sidebar='block';const tabs=$('#body [data-tab]');tabs.forEach(b=>b.classList.toggle('selected',b.dataset.tab==='block'));const target=$('#sidebar-content');if(target)target.innerHTML=blockSettings(el);bindBlockInspector(el);}
-function $(selector){return [...document.querySelectorAll(selector)];}
+function showBlockInspector(el){S.selectedBlock=el;S.sidebar='block';const tabs=[...document.querySelectorAll('#body [data-tab]')];tabs.forEach(b=>b.classList.toggle('selected',b.dataset.tab==='block'));const target=$('#sidebar-content');if(target)target.innerHTML=blockSettings(el);bindBlockInspector(el);}
 function bindBlockInspector(el){
  if(!el)return;
  const remove=$('#block-remove');if(remove)remove.onclick=()=>{const target=el.closest('table,.article-toc,.article-callout,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,blockquote,figure,img,hr')||el;target.remove();S.selectedBlock=null;$('#sidebar-content').innerHTML=blockSettings();refreshEditorToc($('#visual-editor'));markChanged();updateCounts();};
