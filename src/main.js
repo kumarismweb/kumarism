@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const REPO='kumarismweb/kumarism-claud', FOLDER='src/content/posts';
 const S={token:sessionStorage.getItem('km_github_token')||'',login:'',files:[],article:null,sidebar:'post',preview:false};
 const localDateTimeNow=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);};
-const dateTimeInput=value=>{if(!value)return localDateTimeNow();const d=new Date(value);if(!Number.isFinite(d.getTime()))return String(value).slice(0,16);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);};
+const dateTimeInput=value=>{if(!value)return localDateTimeNow();if(/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return value+'T00:00';const d=new Date(value);if(!Number.isFinite(d.getTime()))return String(value).slice(0,16);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);};
 const storedDateTime=value=>{if(!value)return '';if(/[zZ]|[+-]\\d\\d:\\d\\d$/.test(value))return value;return value+':00+09:00';};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=async(path,opt={})=>{const r=await fetch('https://api.github.com'+path,{...opt,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+S.token,...(opt.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||'GitHub API '+r.status);return d;};
