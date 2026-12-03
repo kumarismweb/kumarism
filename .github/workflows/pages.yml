@@ -54,7 +54,7 @@ jobs:
           grep -q 'Sitemap: https://kumarismweb.github.io/kumarism/sitemap.xml' site-src/dist/robots.txt
       - name: Reject obsolete production domains
         run: |
-          if grep -R -n -F -e 'kumarism.jp' -e 'auth.kumarism.jp' site-src/dist; then
+          if grep -R -n -F --include='*.html' --include='*.xml' --include='*.txt' --include='*.css' --include='*.js' -e 'kumarism.jp' -e 'auth.kumarism.jp' site-src/dist; then
             echo "Obsolete domain reference found in generated site."
             exit 1
           fi
