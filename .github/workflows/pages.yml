@@ -33,23 +33,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build Astro for project Pages
+      - name: Build and verify Astro site
         working-directory: site-src
         run: |
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          const p='astro.config.mjs';
-          let s=fs.readFileSync(p,'utf8');
-          s=s.replace("site: 'https://kumarism.jp'", "site: 'https://kumarismweb.github.io'");
-          s=s.replace("output: 'static'", "output: 'static'," + String.fromCharCode(10) + "  base: '/kumarism'");
-          fs.writeFileSync(p,s);
-          NODE
           npm install --no-audit --no-fund
           npm run build
-      - name: Verify public stylesheet path
-        run: |
-          test -f site-src/dist/styles/site.css
-          grep -q 'href="/kumarism/styles/site.css"' site-src/dist/index.html
+          npm run verify:pages-urls
       - name: Include independent editor route
         run: |
           mkdir -p site-src/dist/editor site-src/dist/src
