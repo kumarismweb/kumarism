@@ -31,7 +31,8 @@ function renderEditor(){
  $('#settings-toggle').onclick=()=>{S.sidebar=S.sidebar==='hidden'?'post':'hidden';renderEditor();};
  $('#body').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.sidebar=b.dataset.tab;renderEditor();});
  $('#body').querySelectorAll('[data-insert]').forEach(b=>b.onclick=()=>insertBlock(b.dataset.insert));
- $('#body-image-file').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{setUploadStatus('画像をアップロードしています…');const url=await uploadImage(f);insertUploadedImage(url);setUploadStatus('画像を本文に挿入しました');}catch(err){alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}};
+ $('#body-image-file').onchange=async e=>{const file=e.target.files?.[0];if(!file){cancelPendingImage();return;}try{setUploadStatus('画像をアップロードしています…');const url=await uploadImage(file);completePendingImage(url);setUploadStatus('画像を本文に挿入しました');}catch(err){cancelPendingImage();alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}};
+ $('#body-image-file').addEventListener('cancel',cancelPendingImage);
  $('#thumbnail-file')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{setUploadStatus('アイキャッチ画像をアップロードしています…');const url=await uploadImage(f);$('#thumbnail').value=url.replace(/^\/+/, '');$('#thumbnail').dispatchEvent(new Event('input',{bubbles:true}));renderSidebarThumbnail(url);setUploadStatus('アイキャッチ画像を設定しました');}catch(err){alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}});
  ['title','slug-side'].forEach(id=>$('#'+id)?.addEventListener('input',markChanged));
  $('#visual-editor').addEventListener('input',()=>{markChanged();updateCounts();});updateCounts();
@@ -48,35 +49,77 @@ function blockSettings(){return '<div class="panel"><h3>ブロック設定</h3><
 let savedEditorRange=null;
 function siteImageUrl(path){return 'https://kumarismweb.github.io/kumarism/'+String(path).replace(/^\/+/, '');}
 function setUploadStatus(message){let el=$('#upload-status');if(!el){el=document.createElement('span');el.id='upload-status';el.className='upload-status';$('.editor-topbar .top-actions')?.prepend(el);}el.textContent=message;}
+let pendingImageMarker=null;
+function beginPendingImage(){
+ const editor=$('#visual-editor');
+ if(!editor)return;
+ const selection=window.getSelection();
+ let range=null;
+ if(selection&&selection.rangeCount){
+  const candidate=selection.getRangeAt(0);
+  if(editor.contains(candidate.commonAncestorContainer)||candidate.commonAncestorContainer===editor)range=candidate.cloneRange();
+ }
+ if(!range){range=document.createRange();range.selectNodeContents(editor);range.collapse(false);}
+ const marker=document.createElement('span');
+ marker.className='image-upload-placeholder';
+ marker.textContent='画像をアップロード中…';
+ marker.setAttribute('contenteditable','false');
+ range.deleteContents();
+ range.insertNode(marker);
+ pendingImageMarker=marker;
+ updateCounts();
+}
+function cancelPendingImage(){
+ if(pendingImageMarker?.isConnected){const parent=pendingImageMarker.parentNode;pendingImageMarker.remove();parent?.normalize?.();}
+ pendingImageMarker=null;
+}
+function completePendingImage(url){
+ if(!pendingImageMarker?.isConnected)throw Error('画像の挿入位置を保持できませんでした。本文内にカーソルを置き、もう一度お試しください。');
+ const img=document.createElement('img');
+ img.src=siteImageUrl(url);
+ img.alt='';
+ img.loading='lazy';
+ img.dataset.markdownSrc=url;
+ const marker=pendingImageMarker;
+ const parent=marker.parentNode;
+ if(parent?.tagName==='P'&&parent.childNodes.length===1)parent.replaceChild(img,marker);
+ else{const p=document.createElement('p');p.appendChild(img);marker.replaceWith(p);}
+ pendingImageMarker=null;
+ markChanged();updateCounts();
+}
 async function uploadImage(file){
- if(!/^image\/(jpeg|png|gif|webp)$/.test(file.type))throw Error('JPEG・PNG・GIF・WebP形式の画像を選んでください');
+ const mimeByExt={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp'};
+ const extFromName=(file.name.split('.').pop()||'').toLowerCase();
+ const mime=file.type||mimeByExt[extFromName]||'';
+ const extByMime={'image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp'};
+ if(!extByMime[mime])throw Error('JPEG・PNG・GIF・WebP形式の画像を選んでください');
+ if(file.size===0)throw Error('画像ファイルが空です');
  if(file.size>8*1024*1024)throw Error('画像は8MB以下にしてください');
- const ext=({ 'image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp'})[file.type];
+ const ext=extByMime[mime];
  const safe=(file.name.replace(/\.[^.]+$/,'').normalize('NFKC').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,45)||'image');
  const filename=Date.now()+'-'+safe+'.'+ext,path='public/images/uploads/'+filename;
- const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ const bytes=new Uint8Array(await file.arrayBuffer());let binary='';
+ for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
  const content=btoa(binary);
- await api('/repos/'+REPO+'/contents/'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'CMS: upload image '+filename,content})});
+ const result=await api('/repos/'+REPO+'/contents/'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'CMS: upload image '+filename,content})});
+ if(!result.content?.path||result.content.path!==path)throw Error('GitHubへの画像保存を確認できませんでした');
  return '/images/uploads/'+filename;
-}
-function insertUploadedImage(url){
- const el=$('#visual-editor');el?.focus();const sel=window.getSelection();if(sel&&savedEditorRange){sel.removeAllRanges();sel.addRange(savedEditorRange);}
- document.execCommand('insertHTML',false,'<p><img src="'+esc(url)+'" alt=""></p>');markChanged();updateCounts();savedEditorRange=null;
 }
 function renderSidebarThumbnail(url){const panel=$('#thumbnail-preview');if(panel)panel.innerHTML='<img class="thumbnail-preview" src="'+esc(siteImageUrl(url))+'" alt="アイキャッチ画像プレビュー">';else{const old=$('.thumbnail-preview');if(old)old.src=siteImageUrl(url);}}
 function markChanged(){const s=$('#save-state');if(s)s.textContent='未保存の変更';}
 function editorText(){return $('#visual-editor')?.innerText||'';}
 function updateCounts(){const t=editorText();if($('#word-count'))$('#word-count').textContent=(t.match(/[A-Za-z0-9一-龯ぁ-んァ-ヶ]+/g)||[]).length;if($('#char-count'))$('#char-count').textContent=t.length;}
 function insertBlock(type){
- const el=$('#visual-editor');if(!el)return;el.focus();
+ const el=$('#visual-editor');if(!el)return;
+ if(type==='image'){beginPendingImage();$('#body-image-file')?.click();return;}
+ el.focus();
  if(type==='bold'||type==='italic'){document.execCommand(type==='bold'?'bold':'italic');}
- else if(type==='link'){const url=prompt('リンク先URLを入力してください','https://');if(url)document.execCommand('createLink',false,url);}
- else if(type==='image'){const sel=window.getSelection();if(sel?.rangeCount)savedEditorRange=sel.getRangeAt(0).cloneRange();$('#body-image-file')?.click();return;}
+ else if(type==='link'){const url=prompt('リンク先URLを入力してください','https://');if(url){el.focus();document.execCommand('createLink',false,url);}}
  else {const html={h2:'<h2>見出し</h2>',h3:'<h3>小見出し</h3>',quote:'<blockquote><p>引用文を入力</p></blockquote>',ul:'<ul><li>リスト項目</li><li>リスト項目</li></ul>',hr:'<hr><p><br></p>'}[type];if(html)document.execCommand('insertHTML',false,html);}
  markChanged();updateCounts();
 }
 function htmlToMarkdown(root){
- const inline=n=>{if(n.nodeType===3)return n.nodeValue.replace(/\s+/g,' ');if(n.nodeType!==1)return '';const tag=n.tagName.toLowerCase(),v=[...n.childNodes].map(inline).join('');if(tag==='strong'||tag==='b')return '**'+v+'**';if(tag==='em'||tag==='i')return '*'+v+'*';if(tag==='a')return '['+v+']('+n.getAttribute('href')+')';if(tag==='img')return '!['+(n.getAttribute('alt')||'')+']('+(n.getAttribute('src')||'')+')';if(tag==='br')return '\n';return v;};
+ const inline=n=>{if(n.nodeType===3)return n.nodeValue.replace(/\s+/g,' ');if(n.nodeType!==1)return '';const tag=n.tagName.toLowerCase(),v=[...n.childNodes].map(inline).join('');if(tag==='strong'||tag==='b')return '**'+v+'**';if(tag==='em'||tag==='i')return '*'+v+'*';if(tag==='a')return '['+v+']('+n.getAttribute('href')+')';if(tag==='img'){const src=n.dataset.markdownSrc||n.getAttribute('src')||'';return '!['+(n.getAttribute('alt')||'')+']('+src.replace(/^https:\/\/kumarismweb\.github\.io\/kumarism\//,'/')+')';}if(tag==='br')return '\n';return v;};
  const block=n=>{if(n.nodeType===3)return n.nodeValue.trim();if(n.nodeType!==1)return '';const tag=n.tagName.toLowerCase(),children=[...n.childNodes];if(tag==='h1'||tag==='h2'||tag==='h3')return '#'.repeat(Number(tag[1]))+' '+children.map(inline).join('').trim();if(tag==='p')return children.map(inline).join('').trim();if(tag==='blockquote')return children.map(block).join('\n').split('\n').map(x=>'> '+x).join('\n');if(tag==='ul'||tag==='ol')return children.filter(x=>x.nodeType===1&&x.tagName==='LI').map((x,i)=>(tag==='ul'?'- ':(i+1)+'. ')+[...x.childNodes].map(inline).join('').trim()).join('\n');if(tag==='hr')return '---';return children.map(block).filter(Boolean).join('\n\n');};
  return [...root.childNodes].map(block).filter(Boolean).join('\n\n').replace(/\n{3,}/g,'\n\n').trim();
 }
