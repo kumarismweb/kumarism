@@ -47,6 +47,12 @@ jobs:
       - name: Verify every local URL and required asset
         working-directory: site-src
         run: npm run verify:pages-urls
+      - name: Reject obsolete production domains
+        run: |
+          if grep -R -n -E 'kumarism\\.jp|auth\\.kumarism\\.jp' site-src/dist; then
+            echo "Obsolete domain reference found in generated site."
+            exit 1
+          fi
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
