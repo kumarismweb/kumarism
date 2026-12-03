@@ -46,6 +46,10 @@ jobs:
           NODE
           npm install --no-audit --no-fund
           npm run build
+      - name: Verify public stylesheet path
+        run: |
+          test -f site-src/dist/styles/site.css
+          grep -q 'href="/kumarism/styles/site.css"' site-src/dist/index.html
       - name: Include independent editor route
         run: |
           mkdir -p site-src/dist/editor site-src/dist/src
