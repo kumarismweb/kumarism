@@ -38,13 +38,15 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
-          npm run verify:pages-urls
       - name: Include independent editor route
         run: |
           mkdir -p site-src/dist/editor site-src/dist/src
           cp pages/editor/index.html site-src/dist/editor/index.html
           cp pages/src/main.js pages/src/style.css site-src/dist/src/
           touch site-src/dist/.nojekyll
+      - name: Verify every local URL and required asset
+        working-directory: site-src
+        run: npm run verify:pages-urls
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
