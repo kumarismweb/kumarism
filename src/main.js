@@ -42,7 +42,7 @@ function edit(a){S.article=a;S.sidebar='post';S.preview=false;$('#heading').text
 function renderEditor(){
  const a=S.article;
  $('#body').innerHTML='<div class="editor-topbar"><button id="back" class="icon-btn" title="投稿一覧へ戻る">←</button><span class="editor-docname">'+(a.slug?'投稿を編集':'新規投稿')+'</span><span id="save-state" class="save-state">未保存の変更</span><div class="top-actions"><button id="preview" class="btn">プレビュー</button><button id="save" class="btn">下書き保存</button><button id="publish" class="btn primary">'+(a.draft?'公開':'更新')+'</button><button id="settings-toggle" class="icon-btn" title="設定">⚙</button></div></div>'+
- '<div class="editor-workspace"><aside class="block-library"><div class="library-heading"><strong>ブロックを追加</strong><span>クリックして本文に挿入</span></div><div class="library-group"><h4>基本</h4><button data-widget="table">▦ 表</button><button data-widget="toc">☷ 目次</button><button data-widget="image">▧ 画像</button><button data-widget="quote">❝ 引用</button><button data-widget="hr">― 区切り線</button></div><div class="library-group"><h4>SANGO風パーツ</h4><button data-widget="callout">▤ ボックス</button><button data-widget="tip">✓ 補足・ポイント</button><button data-widget="warning">⚠ 注意書き</button><button data-widget="button">▣ ボタン</button><button data-widget="balloon">● 吹き出し</button></div><div class="library-group"><h4>リンク・その他</h4><button data-widget="linkcard">↗ リンクカード</button><button data-widget="faq">？ FAQ</button><button data-widget="columns">▥ 2カラム</button></div></aside><section class="writing-area"><div class="writing-inner"><input id="title" class="post-title" value="'+esc(a.title)+'" placeholder="タイトルを追加" aria-label="タイトル"><div class="block-toolbar" aria-label="ブロックツールバー"><button data-insert="h2" title="見出し2">H2</button><button data-insert="h3" title="見出し3">H3</button><i></i><button data-insert="bold" title="太字"><b>B</b></button><button data-insert="italic" title="斜体"><i>I</i></button><button data-insert="quote" title="引用">❝</button><button data-insert="ul" title="リスト">☷</button><button data-insert="link" title="リンク">🔗</button><button data-insert="image" title="PCから画像を選んで本文に挿入">画像を追加</button><button data-insert="hr" title="区切り">—</button></div><div class="content-label">本文 <span>ブロックを直接編集できます</span></div><div id="visual-editor" class="content-editor visual-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="ここに文章を入力してください">'+DOMPurify.sanitize(marked.parse(a.content||''))+'</div><div class="editor-hint">文章をクリックしてそのまま編集できます。画像は「画像」ボタンからPC内のファイルを選ぶだけで挿入できます。</div><input id="body-image-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden></div></section>'+
+ '<div class="editor-workspace"><aside class="block-library"><div class="library-heading"><strong>ブロック</strong><span>クリックすると本文のカーソル位置に挿入</span></div><div class="library-group"><h4>テキスト</h4><button data-widget="h2">H2 見出し</button><button data-widget="h3">H3 小見出し</button><button data-widget="paragraph">¶ 段落</button><button data-widget="ul">☷ 箇条書き</button><button data-widget="quote">❝ 引用</button><button data-widget="hr">― 区切り線</button></div><div class="library-group"><h4>構造・メディア</h4><button data-widget="table">▦ 表</button><button data-widget="toc">☷ 目次</button><button data-widget="image">▧ 画像</button><button data-widget="columns">▥ 2カラム</button></div><div class="library-group"><h4>SANGO風パーツ</h4><button data-widget="callout">▤ ボックス</button><button data-widget="tip">✓ ポイント</button><button data-widget="warning">⚠ 注意書き</button><button data-widget="button">▣ ボタン</button><button data-widget="balloon">● 吹き出し</button><button data-widget="faq">？ FAQ</button><button data-widget="linkcard">↗ リンクカード</button></div><div class="library-footnote">挿入したパーツは本文上で直接編集できます。選択すると右側に設定が表示されます。</div></aside><section class="writing-area"><div class="writing-inner"><input id="title" class="post-title" value="'+esc(a.title)+'" placeholder="タイトルを追加" aria-label="タイトル"><div class="block-toolbar" aria-label="ブロックツールバー"><button data-insert="h2" title="見出し2">H2</button><button data-insert="h3" title="見出し3">H3</button><i></i><button data-insert="bold" title="太字"><b>B</b></button><button data-insert="italic" title="斜体"><i>I</i></button><button data-insert="quote" title="引用">❝</button><button data-insert="ul" title="リスト">☷</button><button data-insert="link" title="リンク">🔗</button><button data-insert="image" title="PCから画像を選んで本文に挿入">画像を追加</button><button data-insert="hr" title="区切り">—</button></div><div class="content-label">本文 <span>ブロックを直接編集できます</span></div><div id="visual-editor" class="content-editor visual-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="ここに文章を入力してください">'+DOMPurify.sanitize(marked.parse(a.content||''))+'</div><div class="editor-hint">文章をクリックしてそのまま編集できます。画像は「画像」ボタンからPC内のファイルを選ぶだけで挿入できます。</div><input id="body-image-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden></div></section>'+
  '<aside class="settings-sidebar '+(S.sidebar==='hidden'?'sidebar-hidden':'')+'"><div class="sidebar-tabs"><button data-tab="post" class="'+(S.sidebar==='post'?'selected':'')+'">投稿</button><button data-tab="block" class="'+(S.sidebar==='block'?'selected':'')+'">ブロック</button></div><div id="sidebar-content">'+(S.sidebar==='post'?postSettings(a):blockSettings())+'</div></aside></div>'+
  '<div class="editor-bottom"><span>単語数：<b id="word-count">0</b></span><span>文字数：<b id="char-count">0</b></span><span>GitHub保存先：'+FOLDER+'</span></div>';
  $('#back').onclick=()=>{if(confirm('編集画面を閉じて投稿一覧に戻りますか？未保存の変更は失われます。'))listPosts();};
@@ -52,12 +52,12 @@ function renderEditor(){
  $('#settings-toggle').onclick=()=>{S.sidebar=S.sidebar==='hidden'?'post':'hidden';renderEditor();};
  $('#body').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.sidebar=b.dataset.tab;renderEditor();});
  $('#body').querySelectorAll('[data-insert]').forEach(b=>b.onclick=()=>insertBlock(b.dataset.insert));
- $('#body').querySelectorAll('[data-widget]').forEach(b=>b.onclick=()=>insertWidget(b.dataset.widget));
+ $('#body').querySelectorAll('[data-widget]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>insertWidget(b.dataset.widget);});
  $('#body-image-file').onchange=async e=>{const file=e.target.files?.[0];if(!file){cancelPendingImage();return;}try{setUploadStatus('画像をアップロードしています…');const url=await uploadImage(file);completePendingImage(url);setUploadStatus('画像を本文に挿入しました');}catch(err){cancelPendingImage();alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}};
  $('#body-image-file').addEventListener('cancel',cancelPendingImage);
  $('#thumbnail-file')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{setUploadStatus('アイキャッチ画像をアップロードしています…');const url=await uploadImage(f);$('#thumbnail').value=url.replace(/^\/+/, '');$('#thumbnail').dispatchEvent(new Event('input',{bubbles:true}));renderSidebarThumbnail(url);setUploadStatus('アイキャッチ画像を設定しました');}catch(err){alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}});
  ['title','slug-side'].forEach(id=>$('#'+id)?.addEventListener('input',markChanged));
- $('#visual-editor').addEventListener('input',()=>{markChanged();updateCounts();});updateCounts();
+ const editor=$('#visual-editor');editor.addEventListener('keyup',captureEditorRange);editor.addEventListener('mouseup',captureEditorRange);editor.addEventListener('input',()=>{captureEditorRange();refreshEditorToc(editor);markChanged();updateCounts();});editor.addEventListener('click',e=>{const block=e.target.closest('table,.article-toc,.article-callout,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,blockquote,figure,img,hr');if(block&&editor.contains(block))showBlockInspector(block);});editor.addEventListener('keyup',e=>{if(e.key==='Escape')showBlockInspector(null);});refreshEditorToc(editor);updateCounts();
  if($('#draft-toggle'))$('#draft-toggle').onchange=e=>{S.article.draft=e.target.checked;};
  if($('#date'))$('#date').onchange=e=>{S.article.publishedAt=e.target.value;};
  if($('#category'))$('#category').onchange=e=>{S.article.category=e.target.value;};
@@ -67,7 +67,58 @@ function renderEditor(){
  if($('#delete'))$('#delete').onclick=remove;
 }
 function postSettings(a){return '<div class="panel"><h3>公開</h3><div class="publish-summary"><span class="status '+(a.draft?'is-draft':'is-published')+'">'+(a.draft?'下書き':'公開')+'</span><p>'+(a.draft?'この記事は公開されていません。':'この記事は公開状態です。')+'</p></div><label class="setting-check"><input id="draft-toggle" type="checkbox" '+(a.draft?'checked':'')+'> 下書きとして保存</label><label>公開日時<input id="date" type="datetime-local" step="3600" value="'+esc(dateTimeInput(a.publishedAt))+'"></label><p class="setting-note">公開にするとGitHubへ保存され、サイトの再ビルド後に公開されます。未来の日時を指定して公開すると、その日時を過ぎた後の自動確認で公開されます（確認は最大1時間間隔）。</p></div><div class="panel"><h3>カテゴリー</h3><label>カテゴリー<input id="category" value="'+esc(a.category||'お知らせ')+'" placeholder="お知らせ"></label></div><div class="panel"><h3>アイキャッチ画像</h3><label>画像URL<input id="thumbnail" value="'+esc(a.thumbnail||'')+'" placeholder="画像をアップロードするかURLを入力"></label><button type="button" id="choose-thumbnail" class="btn small">PCから画像を選択</button><input id="thumbnail-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden>'+(a.thumbnail?'<img class="thumbnail-preview" src="'+esc(a.thumbnail.startsWith('http')?a.thumbnail:siteImageUrl(a.thumbnail))+'" alt="アイキャッチ画像プレビュー" onerror="this.style.display=\'none\'">':'<div id="thumbnail-preview"></div>')+'</div><div class="panel"><h3>抜粋</h3><label>記事の説明<textarea id="description" rows="4" placeholder="記事一覧などに表示する説明">'+esc(a.description||'')+'</textarea></label></div><div class="panel"><h3>URLスラッグ</h3><code>/articles/</code><input id="slug-side" value="'+esc(a.slug)+'" ></div>'+(a.slug?'<div class="panel danger-panel"><button id="delete" class="btn danger">この記事を削除</button></div>':'');}
-function blockSettings(){return '<div class="panel"><h3>ブロック設定</h3><p class="setting-note">本文エリアでブロックを選択すると、ここに設定を表示します。</p><p class="setting-note">本文を直接クリックして編集できます。見出し・段落・画像・リスト・引用などをツールバーから追加できます。保存時は従来どおりMarkdownに変換するため、既存記事との互換性を保ちます。</p></div>';}
+function blockSettings(el=null){
+ if(!el)return '<div class="panel"><h3>ブロック設定</h3><p class="setting-note">本文内の表・画像・装飾パーツをクリックすると、ここで設定を変更できます。</p><p class="setting-note">文字や見出しは本文上で直接編集できます。ブロックの削除・移動もここから行えます。</p></div>';
+ const table=el.matches('table')?el:el.closest('table');
+ if(table)return '<div class="panel"><h3>表の設定</h3><label>行数（見出し行を含む）<input id="table-rows" type="number" min="1" max="30" value="'+table.querySelectorAll('tr').length+'"></label><label>列数<input id="table-cols" type="number" min="1" max="12" value="'+(table.querySelector('tr')?.children.length||1)+'"></label><label class="setting-check"><input id="table-header" type="checkbox" '+(table.querySelector('thead')?'checked':'')+'> 先頭行に色を付ける</label><p class="setting-note">列幅はセル内の文字量に合わせて自動調整されます。</p><button id="table-apply" class="btn small">行数・列数を適用</button><button id="block-remove" class="btn small danger">表を削除</button></div>';
+ if(el.closest('.article-callout')){const box=el.closest('.article-callout');return '<div class="panel"><h3>ボックス設定</h3><label>デザイン<select id="callout-style"><option value="normal" '+(!box.classList.contains('article-callout--tip')&&!box.classList.contains('article-callout--warning')?'selected':'')+'>通常</option><option value="tip" '+(box.classList.contains('article-callout--tip')?'selected':'')+'>ポイント</option><option value="warning" '+(box.classList.contains('article-callout--warning')?'selected':'')+'>注意</option></select></label><p class="setting-note">見出し・本文はボックス内を直接クリックして編集します。</p><button id="block-remove" class="btn small danger">ボックスを削除</button></div>';}
+ const link=el.closest('.article-button-wrap,.article-linkcard')?.querySelector('a');
+ if(link)return '<div class="panel"><h3>リンク設定</h3><label>リンク先URL<input id="block-link-url" value="'+esc(link.getAttribute('href')||'')+'"></label><p class="setting-note">ボタンやリンクカードの文字は本文上で直接編集できます。</p><button id="block-remove" class="btn small danger">ブロックを削除</button></div>';
+ return '<div class="panel"><h3>ブロック設定</h3><p class="setting-note">'+esc(blockLabel(el))+'を選択中です。文字や内容は本文上で直接編集できます。</p><button id="block-up" class="btn small">↑ 上へ移動</button><button id="block-down" class="btn small">↓ 下へ移動</button><button id="block-remove" class="btn small danger">ブロックを削除</button></div>';
+}
+function blockLabel(el){return el.matches('.article-toc')?'目次':el.matches('img,figure')?'画像':el.matches('.article-balloon')?'吹き出し':el.matches('.article-faq')?'FAQ':el.matches('.article-columns')?'2カラム':el.matches('blockquote')?'引用':el.matches('hr')?'区切り線':'ブロック';}
+function showBlockInspector(el){S.selectedBlock=el;S.sidebar='block';const tabs=$('#body [data-tab]');tabs.forEach(b=>b.classList.toggle('selected',b.dataset.tab==='block'));const target=$('#sidebar-content');if(target)target.innerHTML=blockSettings(el);bindBlockInspector(el);}
+function $(selector){return [...document.querySelectorAll(selector)];}
+function bindBlockInspector(el){
+ if(!el)return;
+ const remove=$('#block-remove');if(remove)remove.onclick=()=>{const target=el.closest('table,.article-toc,.article-callout,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,blockquote,figure,img,hr')||el;target.remove();S.selectedBlock=null;$('#sidebar-content').innerHTML=blockSettings();refreshEditorToc($('#visual-editor'));markChanged();updateCounts();};
+ const move=(direction)=>{const target=el.closest('table,.article-toc,.article-callout,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,blockquote,figure,img,hr')||el;const sibling=direction<0?target.previousElementSibling:target.nextElementSibling;if(!sibling)return;if(direction<0)target.parentNode.insertBefore(target,sibling);else target.parentNode.insertBefore(sibling,target);markChanged();};
+ if($('#block-up'))$('#block-up').onclick=()=>move(-1);
+ if($('#block-down'))$('#block-down').onclick=()=>move(1);
+ if($('#callout-style'))$('#callout-style').onchange=e=>{const box=el.closest('.article-callout');box.classList.remove('article-callout--tip','article-callout--warning');if(e.target.value==='tip')box.classList.add('article-callout--tip');if(e.target.value==='warning')box.classList.add('article-callout--warning');markChanged();};
+ if($('#block-link-url'))$('#block-link-url').onchange=e=>{const a=el.closest('.article-button-wrap,.article-linkcard')?.querySelector('a');if(a)a.href=e.target.value;markChanged();};
+ if(el.matches('table')||el.closest('table')){const table=el.matches('table')?el:el.closest('table');$('#table-apply').onclick=()=>{resizeTable(table,Number($('#table-rows').value),Number($('#table-cols').value));markChanged();showBlockInspector(table);};$('#table-header').onchange=e=>{setTableHeader(table,e.target.checked);markChanged();};}
+}
+function resizeTable(table,rows,cols){
+ rows=Math.max(1,Math.min(30,Math.floor(rows)||1));cols=Math.max(1,Math.min(12,Math.floor(cols)||1));
+ const old=[...table.querySelectorAll('tr')].map(tr=>[...tr.children].map(c=>c.innerHTML));
+ const hasHeader=!!table.querySelector('thead');const data=[];
+ for(let r=0;r<rows;r++){data[r]=[];for(let c=0;c<cols;c++)data[r][c]=old[r]?.[c]??(hasHeader&&r===0?'見出し':'内容');}
+ table.replaceChildren();let start=0;
+ if(hasHeader){const head=document.createElement('thead'),tr=document.createElement('tr');for(const value of data[0]){const th=document.createElement('th');th.innerHTML=value;tr.append(th);}head.append(tr);table.append(head);start=1;}
+ const body=document.createElement('tbody');for(let r=start;r<rows;r++){const tr=document.createElement('tr');for(const value of data[r]){const td=document.createElement('td');td.innerHTML=value;tr.append(td);}body.append(tr);}if(body.children.length)table.append(body);table.classList.toggle('article-table--no-header',!hasHeader);
+}
+function setTableHeader(table,on){
+ const rows=[...table.querySelectorAll('tr')];if(!rows.length)return;
+ const first=rows[0];const cells=[...first.children];
+ const head=table.querySelector('thead');const body=table.querySelector('tbody')||table.appendChild(document.createElement('tbody'));
+ if(on){const newHead=document.createElement('thead');cells.forEach(cell=>{if(cell.tagName!=='TH'){const th=document.createElement('th');th.innerHTML=cell.innerHTML;cell.replaceWith(th);}});newHead.append(first);table.insertBefore(newHead,table.firstChild);if(head)head.remove();}
+ else{cells.forEach(cell=>{if(cell.tagName!=='TD'){const td=document.createElement('td');td.innerHTML=cell.innerHTML;cell.replaceWith(td);}});body.insertBefore(first,body.firstChild);head?.remove();}
+ table.classList.toggle('article-table--no-header',!on);
+}
+function captureEditorRange(){const editor=$('#visual-editor'),sel=window.getSelection();if(editor&&sel?.rangeCount){const r=sel.getRangeAt(0);if(editor.contains(r.commonAncestorContainer))savedEditorRange=r.cloneRange();}}
+function insertHtmlAtCursor(html){
+ const editor=$('#visual-editor');if(!editor)return;editor.focus();let range=savedEditorRange;
+ if(!range||!editor.contains(range.commonAncestorContainer)){range=document.createRange();range.selectNodeContents(editor);range.collapse(false);}
+ range.deleteContents();const fragment=range.createContextualFragment(html);const last=fragment.lastChild;range.insertNode(fragment);if(last){range.setStartAfter(last);range.collapse(true);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);savedEditorRange=range.cloneRange();}
+ refreshEditorToc(editor);markChanged();updateCounts();
+}
+function refreshEditorToc(root){
+ if(!root)return;const headings=[...root.querySelectorAll('h2,h3')];const used=new Set();
+ headings.forEach(h=>{if(!h.id){const base=(h.textContent||'section').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'section';let id=base,n=2;while(used.has(id)){id=base+'-'+n++;}h.id=id;}used.add(h.id);});
+ root.querySelectorAll('[data-auto-toc="true"]').forEach(toc=>{const list=document.createElement('ol');let parent=null;headings.forEach(h=>{const li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent||'';li.append(a);if(h.tagName==='H3'&&parent){let nested=parent.querySelector(':scope > ol');if(!nested){nested=document.createElement('ol');parent.append(nested);}nested.append(li);}else{list.append(li);if(h.tagName==='H2')parent=li;}});toc.querySelector('ol')?.remove();toc.querySelector('p')?.remove();if(headings.length)toc.append(list);else{const p=document.createElement('p');p.textContent='見出しを追加するとここに目次が表示されます。';toc.append(p);}});}
+}
+
 let savedEditorRange=null;
 function siteImageUrl(path){return 'https://kumarismweb.github.io/kumarism/'+String(path).replace(/^\/+/, '');}
 function setUploadStatus(message){let el=$('#upload-status');if(!el){el=document.createElement('span');el.id='upload-status';el.className='upload-status';$('.editor-topbar .top-actions')?.prepend(el);}el.textContent=message;}
@@ -130,26 +181,24 @@ function markChanged(){const s=$('#save-state');if(s)s.textContent='未保存の
 function editorText(){return $('#visual-editor')?.innerText||'';}
 function updateCounts(){const t=editorText();if($('#word-count'))$('#word-count').textContent=(t.match(/[A-Za-z0-9一-龯ぁ-んァ-ヶ]+/g)||[]).length;if($('#char-count'))$('#char-count').textContent=t.length;}
 function insertWidget(type){
- const el=$('#visual-editor');if(!el)return;
  if(type==='image'){insertBlock('image');return;}
- el.focus();
  const snippets={
-  table:'<table class="article-table"><thead><tr><th>見出し</th><th>見出し</th></tr></thead><tbody><tr><td>内容</td><td>内容</td></tr><tr><td>内容</td><td>内容</td></tr></tbody></table><p><br></p>',
-  toc:'<nav class="article-toc" data-auto-toc="true"><strong>目次</strong><ol><li>見出しから自動生成されます</li></ol></nav><p><br></p>',
-  callout:'<div class="article-callout"><strong>ポイント</strong><p>ここに内容を入力してください。</p></div><p><br></p>',
-  tip:'<div class="article-callout article-callout--tip"><strong>ここがポイント</strong><p>補足情報を入力してください。</p></div><p><br></p>',
-  warning:'<div class="article-callout article-callout--warning"><strong>注意</strong><p>注意事項を入力してください。</p></div><p><br></p>',
-  button:'<div class="article-button-wrap"><a class="article-button" href="https://">ボタンのテキスト</a></div><p><br></p>',
-  balloon:'<div class="article-balloon"><div class="article-balloon__icon">K</div><div class="article-balloon__body"><strong>ひとこと</strong><p>吹き出しの文章を入力してください。</p></div></div><p><br></p>',
-  linkcard:'<div class="article-linkcard"><a href="https://"><strong>リンク先のタイトル</strong><span>リンク先の説明文を入力</span></a></div><p><br></p>',
-  faq:'<div class="article-faq"><strong class="article-faq__q">Q. 質問を入力してください</strong><p class="article-faq__a">A. 回答を入力してください。</p></div><p><br></p>',
-  columns:'<div class="article-columns"><div><p>左カラムの内容</p></div><div><p>右カラムの内容</p></div></div><p><br></p>',
-  quote:'<blockquote><p>引用文を入力してください。</p></blockquote><p><br></p>',
-  hr:'<hr><p><br></p>'
+  h2:'<h2>見出し</h2><p><br></p>',h3:'<h3>小見出し</h3><p><br></p>',paragraph:'<p>ここに文章を入力してください。</p>',ul:'<ul><li>リスト項目</li><li>リスト項目</li></ul><p><br></p>',
+  table:'<table class="article-table" data-widget-block="table"><thead><tr><th>見出し</th><th>見出し</th><th>見出し</th></tr></thead><tbody><tr><td>内容</td><td>内容</td><td>内容</td></tr><tr><td>内容</td><td>内容</td><td>内容</td></tr></tbody></table><p><br></p>',
+  toc:'<nav class="article-toc" data-auto-toc="true"><strong>目次</strong><p>見出しを追加するとここに目次が表示されます。</p></nav><p><br></p>',
+  callout:'<div class="article-callout" data-widget-block="callout"><strong>ポイント</strong><p>ここに内容を入力してください。</p></div><p><br></p>',
+  tip:'<div class="article-callout article-callout--tip" data-widget-block="callout"><strong>ここがポイント</strong><p>補足情報を入力してください。</p></div><p><br></p>',
+  warning:'<div class="article-callout article-callout--warning" data-widget-block="callout"><strong>注意</strong><p>注意事項を入力してください。</p></div><p><br></p>',
+  button:'<div class="article-button-wrap" data-widget-block="button"><a class="article-button" href="https://">ボタンのテキスト</a></div><p><br></p>',
+  balloon:'<div class="article-balloon" data-widget-block="balloon"><div class="article-balloon__icon">K</div><div class="article-balloon__body"><strong>ひとこと</strong><p>吹き出しの文章を入力してください。</p></div></div><p><br></p>',
+  linkcard:'<div class="article-linkcard" data-widget-block="linkcard"><a href="https://"><strong>リンク先のタイトル</strong><span>リンク先の説明文を入力</span></a></div><p><br></p>',
+  faq:'<div class="article-faq" data-widget-block="faq"><strong class="article-faq__q">Q. 質問を入力してください</strong><p class="article-faq__a">A. 回答を入力してください。</p></div><p><br></p>',
+  columns:'<div class="article-columns" data-widget-block="columns"><div><p>左カラムの内容</p></div><div><p>右カラムの内容</p></div></div><p><br></p>',
+  quote:'<blockquote><p>引用文を入力してください。</p></blockquote><p><br></p>',hr:'<hr><p><br></p>'
  };
- const html=snippets[type];if(!html)return;
- document.execCommand('insertHTML',false,html);
- markChanged();updateCounts();
+ if(!snippets[type])return;insertHtmlAtCursor(snippets[type]);
+ const selector={table:'table',toc:'.article-toc',callout:'.article-callout',tip:'.article-callout',warning:'.article-callout',button:'.article-button-wrap',balloon:'.article-balloon',linkcard:'.article-linkcard',faq:'.article-faq',columns:'.article-columns',quote:'blockquote',hr:'hr'}[type];
+ const editor=$('#visual-editor');const blocks=editor.querySelectorAll(selector);if(blocks.length)showBlockInspector(blocks[blocks.length-1]);
 }
 function insertBlock(type){
  const el=$('#visual-editor');if(!el)return;
