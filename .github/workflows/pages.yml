@@ -46,6 +46,8 @@ jobs:
         run: |
           LAST_RUN=$(gh api repos/${{ github.repository }}/actions/runs --paginate -q '[.workflow_runs[] | select(.name == "Build and deploy Kumarism Pages" and .conclusion == "success")] | sort_by(.created_at) | last | .created_at // "1970-01-01T00:00:00Z"')
           node pages/scripts/has-due-scheduled-posts.mjs site-src "$LAST_RUN"
+      - name: Check editor JavaScript syntax
+        run: node --check pages/src/main.js
       - name: Generate editor post index
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node pages/scripts/generate-editor-index.mjs site-src

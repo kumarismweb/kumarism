@@ -62,3 +62,20 @@
 .visual-editor .article-table th{background:#eaf5fb}
 @media(max-width:1050px){.editor-workspace{grid-template-columns:205px minmax(0,1fr) 280px}.block-library{padding:12px 8px}}
 @media(max-width:760px){.editor-workspace{grid-template-columns:1fr}.block-library{order:0;border-right:0;border-bottom:1px solid #dcdcde;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:10px}.library-heading{grid-column:1/-1}.library-group{padding:8px 0}.settings-sidebar{order:2}.writing-area{order:1}.visual-editor .article-columns{grid-template-columns:1fr}}
+
+/* Functional block inspector and intrinsic-width tables */
+.block-library{position:sticky;top:106px;align-self:start;max-height:calc(100vh - 130px);overflow:auto}
+.library-footnote{padding:13px 7px;color:#8c8f94;font-size:10px;line-height:1.7}
+.library-group button:focus-visible{outline:2px solid #2271b1;outline-offset:-2px}
+.settings-sidebar{position:sticky;top:106px;align-self:start;max-height:calc(100vh - 130px);overflow:auto}
+.panel label{display:block}
+.panel input[type=number],.panel input[type=text],.panel input:not([type]),.panel select{width:100%;min-width:0;padding:7px 8px;border:1px solid #c3c4c7;border-radius:3px;font-size:12px}
+.panel .setting-check{display:flex;align-items:center;gap:8px}
+.panel .btn{margin:5px 5px 0 0}
+.visual-editor table.article-table{width:max-content;max-width:100%;table-layout:auto;border-collapse:collapse;margin:1.3em 0}
+.visual-editor table.article-table th,.visual-editor table.article-table td{min-width:2.5em;max-width:32em;padding:8px 11px;border:1px solid #dce8ef;text-align:left;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.visual-editor table.article-table th{background:#eaf5fb;color:#246f9b}
+.visual-editor table.article-table.article-table--no-header th,.visual-editor table.article-table.article-table--no-header td{background:transparent;color:inherit;font-weight:400}
+.visual-editor .article-table tr:focus-within,.visual-editor .article-toc:focus-within,.visual-editor .article-callout:focus-within{outline:1px dashed #2271b1;outline-offset:3px}
+@media(max-width:1050px){.editor-workspace{grid-template-columns:205px minmax(0,1fr) 280px}}
+@media(max-width:760px){.block-library,.settings-sidebar{position:static;max-height:none;overflow:visible}.block-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.library-heading,.library-footnote{grid-column:1/-1}.settings-sidebar{order:2}}
