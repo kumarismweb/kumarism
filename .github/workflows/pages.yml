@@ -46,6 +46,19 @@ jobs:
           cp pages/editor/index.html site-src/dist/editor/index.html
           cp pages/src/main.js pages/src/style.css site-src/dist/src/
           touch site-src/dist/.nojekyll
+      - name: Verify editor post index
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const path = 'site-src/dist/editor-posts.json';
+          if (!fs.existsSync(path)) throw new Error('editor-posts.json is missing from Pages output');
+          const posts = JSON.parse(fs.readFileSync(path, 'utf8'));
+          if (!Array.isArray(posts) || posts.length < 400) throw new Error('Editor index is incomplete: ' + (posts?.length ?? 'invalid'));
+          if (posts.some(post => !post.slug || !post.title)) throw new Error('Editor index contains an entry without title or slug');
+          const html = fs.readFileSync('site-src/dist/editor/index.html', 'utf8');
+          if (!html.includes('main.js?v=20261203-2')) throw new Error('Editor HTML does not reference the cache-busted JavaScript');
+          console.log('Editor index verified: ' + posts.length + ' posts');
+          NODE
       - name: Verify every local URL and required asset
         working-directory: site-src
         run: npm run verify:pages-urls
