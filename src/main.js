@@ -116,7 +116,6 @@ function refreshEditorToc(root){
  if(!root)return;const headings=[...root.querySelectorAll('h2,h3')];const used=new Set();
  headings.forEach(h=>{if(!h.id){const base=(h.textContent||'section').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'section';let id=base,n=2;while(used.has(id)){id=base+'-'+n++;}h.id=id;}used.add(h.id);});
  root.querySelectorAll('[data-auto-toc="true"]').forEach(toc=>{const list=document.createElement('ol');let parent=null;headings.forEach(h=>{const li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent||'';li.append(a);if(h.tagName==='H3'&&parent){let nested=parent.querySelector(':scope > ol');if(!nested){nested=document.createElement('ol');parent.append(nested);}nested.append(li);}else{list.append(li);if(h.tagName==='H2')parent=li;}});toc.querySelector('ol')?.remove();toc.querySelector('p')?.remove();if(headings.length)toc.append(list);else{const p=document.createElement('p');p.textContent='見出しを追加するとここに目次が表示されます。';toc.append(p);}});}
-}
 
 let savedEditorRange=null;
 function siteImageUrl(path){return 'https://kumarismweb.github.io/kumarism/'+String(path).replace(/^\/+/, '');}
