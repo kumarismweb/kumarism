@@ -35,6 +35,9 @@ jobs:
           ref: main
           path: site-src
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Check whether a scheduled post is due
         if: github.event_name == 'schedule'
         id: due
@@ -43,10 +46,6 @@ jobs:
         run: |
           LAST_RUN=$(gh api repos/${{ github.repository }}/actions/runs --paginate -q '[.workflow_runs[] | select(.name == "Build and deploy Kumarism Pages" and .conclusion == "success")] | sort_by(.created_at) | last | .created_at // "1970-01-01T00:00:00Z"')
           node pages/scripts/has-due-scheduled-posts.mjs site-src "$LAST_RUN"
-      - uses: actions/setup-node@v4
-        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-        with:
-          node-version: 22
       - name: Generate editor post index
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node pages/scripts/generate-editor-index.mjs site-src
