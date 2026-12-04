@@ -108,3 +108,4 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 # Rebuild public site after WordPress content migration.
+# Trigger rebuild for the updated regional article card layout (source commit a476549).
