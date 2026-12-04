@@ -78,7 +78,7 @@ jobs:
           if (!Array.isArray(posts) || posts.length < 400) throw new Error('Editor index is incomplete: ' + (posts?.length ?? 'invalid'));
           if (posts.some(post => !post.slug || !post.title)) throw new Error('Editor index contains an entry without title or slug');
           const html = fs.readFileSync('site-src/dist/editor/index.html', 'utf8');
-          if (!html.includes('main.js?v=20261204-2')) throw new Error('Editor HTML does not reference the cache-busted JavaScript');
+          if (!html.includes('main.js?v=20261204-3')) throw new Error('Editor HTML does not reference the cache-busted JavaScript');
           console.log('Editor index verified: ' + posts.length + ' posts');
           NODE
       - name: Verify every local URL and required asset
