@@ -49,3 +49,21 @@ const posts = fs.readdirSync(postsDir)
 fs.mkdirSync(publicDir, { recursive: true });
 fs.writeFileSync(path.join(publicDir, 'editor-posts.json'), JSON.stringify(posts));
 console.log(`Generated editor index for ${posts.length} posts`);
+
+function collectImages(directory, root = publicDir) {
+  if (!fs.existsSync(directory)) return [];
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) return collectImages(fullPath, root);
+    if (!/\.(jpe?g|png|gif|webp|avif)$/i.test(entry.name)) return [];
+    return [{
+      path: '/' + path.relative(root, fullPath).split(path.sep).join('/'),
+      name: entry.name,
+      size: fs.statSync(fullPath).size
+    }];
+  });
+}
+const media = collectImages(path.join(publicDir, 'images'))
+  .sort((a, b) => a.path.localeCompare(b.path, 'ja'));
+fs.writeFileSync(path.join(publicDir, 'media-library.json'), JSON.stringify(media));
+console.log(`Generated media library for ${media.length} images`);
