@@ -36,7 +36,8 @@ jobs:
           path: site-src
           fetch-depth: 0
       - name: Report public site source revision
-        run: echo "Public site source revision: $(git -C site-src rev-parse HEAD)"
+        run: |
+          echo "Public site source revision: $(git -C site-src rev-parse HEAD)"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
