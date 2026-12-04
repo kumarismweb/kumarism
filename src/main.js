@@ -26,7 +26,7 @@ async function listPosts(){
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),15000);
   let r;
-  try{r=await fetch('/kumarism/editor-posts.json?build=20261203-2',{cache:'no-store',signal:controller.signal});}
+  try{r=await fetch('/kumarism/editor-posts.json?build=20261204-1',{cache:'no-store',signal:controller.signal});}
   catch(e){if(e.name==='AbortError')throw Error('投稿一覧の取得が15秒でタイムアウトしました。ページを再読み込みしてください。');throw e;}
   finally{clearTimeout(timeout);}
   if(!r.ok)throw Error('投稿一覧データを取得できません（HTTP '+r.status+'）');
