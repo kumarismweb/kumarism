@@ -7,6 +7,7 @@ const publicDir = path.join(sourceRoot, 'public');
 
 function scalar(value) {
   const v = value.trim();
+  if (v.startsWith('[') || v.startsWith('{')) { try { return JSON.parse(v); } catch {} }
   if (v.startsWith('"')) {
     try { return JSON.parse(v); } catch {}
   }
