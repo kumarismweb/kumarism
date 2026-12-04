@@ -36,7 +36,8 @@ const posts = fs.readdirSync(postsDir)
       title: fields.title || '',
       slug: fields.slug || name.slice(0, -3),
       description: fields.description || '',
-      category: fields.category || '',
+      area: fields.area || fields.category || '熊本県内全域',
+      genres: Array.isArray(fields.genres) ? fields.genres : [],
       publishedAt: fields.publishedAt || '',
       thumbnail: fields.thumbnail || '',
       draft: fields.draft === true
