@@ -1,0 +1,2 @@
+Public site source revision: e170b5e336a90863ac37592ecf293b8115c6c23f
+Deployment purpose: migrate homepage hero image to the local uploaded asset and use the official Kumagoro mascot as favicon.
