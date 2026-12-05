@@ -60,6 +60,11 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
+      - name: Verify Kumagoro favicon
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
+        run: |
+          test -s site-src/dist/images/wordpress/2040/12/97cf515463732c8f29d9b479572bcb23.jpg
+          grep -q 'images/wordpress/2040/12/97cf515463732c8f29d9b479572bcb23.jpg' site-src/dist/index.html
       - name: Include independent editor route
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
