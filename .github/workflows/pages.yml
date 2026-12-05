@@ -108,4 +108,4 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 # Rebuild public site after WordPress content migration.
-# Trigger rebuild for the migrated homepage hero image and Kumagoro favicon (source commit e170b5e).
+# Trigger rebuild for the migrated homepage hero image and locally bundled Kumagoro favicon.
