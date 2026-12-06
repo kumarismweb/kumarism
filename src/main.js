@@ -56,7 +56,7 @@ function renderEditor(){
  $('#save').onclick=()=>save(readForm());
  $('#publish').onclick=()=>{const a=readForm();a.draft=false;save(a);};
  $('#settings-toggle').onclick=()=>{S.sidebar=S.sidebar==='hidden'?'post':'hidden';$('.editor-workspace')?.classList.toggle('right-settings-hidden',S.sidebar==='hidden');};
- $('#body').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.sidebar=b.dataset.tab;$('#body').querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('#body').querySelectorAll('[data-sidebar-panel]').forEach(x=>x.hidden=x.dataset.sidebarPanel!==S.sidebar);});
+ $('#body').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.article=readForm();S.sidebar=b.dataset.tab;renderEditor();});
  $('#body').querySelectorAll('[data-insert]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>insertBlock(b.dataset.insert);});
  $('#body').querySelectorAll('[data-widget]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>insertWidget(b.dataset.widget);});
  $('#body-image-file').onchange=async e=>{const file=e.target.files?.[0];if(!file){cancelPendingImage();return;}try{setUploadStatus('画像をアップロードしています…');const url=await uploadImage(file);completePendingImage(url);setUploadStatus('画像を本文に挿入しました');}catch(err){cancelPendingImage();alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}};
