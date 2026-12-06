@@ -214,3 +214,13 @@
 /* Safe embedded HTML blocks. */
 #visual-editor .article-html-embed,.article-content .article-html-embed{display:block;position:relative;width:min(100%,640px);max-width:100%;margin:1.5em auto;overflow:hidden;border-radius:8px;background:#edf3f7}
 #visual-editor .article-html-embed iframe,.article-content .article-html-embed iframe{display:block;width:100%;max-width:100%;min-height:280px;border:0}
+
+/* Compact, easy-to-dismiss block inserter drawer. */
+.editing-post .editor-workspace .block-library{width:min(238px,88vw);padding:10px 8px}
+.editing-post .editor-workspace .library-heading{position:sticky;top:0;z-index:2;background:#fff;padding:4px 4px 10px}
+.library-heading-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.library-close{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #d0d5dd;border-radius:6px;background:#f8fafc;color:#344054;font-size:22px;line-height:1;cursor:pointer}
+.library-close:hover{background:#e9eef5}
+.editing-post .editor-workspace .block-library .library-group{padding:9px 0 6px}
+.editing-post .editor-workspace .block-library .library-group button{padding:7px 8px;font-size:12px}
+@media(max-width:760px){.editing-post .editor-workspace .block-library{width:min(238px,88vw)}}
