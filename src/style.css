@@ -200,3 +200,13 @@
 #visual-editor .article-map-link,.article-content .article-map-link{
   display:block;width:max-content;max-width:100%;margin:0 auto 1em;font-size:12px
 }
+
+
+/* Inspector controls for image, map and table sizing/alignment. */
+.block-layout-controls{margin:15px 0;padding:12px 0;border-top:1px solid #dcdcde}
+.block-layout-controls h4{margin:0 0 10px;font-size:12px;color:#1d2327}
+.block-layout-controls label{display:block;margin:9px 0;font-size:11px}
+.block-layout-controls input,.block-layout-controls select{box-sizing:border-box;width:100%;padding:7px 8px;border:1px solid #c3c4c7;border-radius:3px;font-size:12px}
+#visual-editor img{height:auto;max-width:100%}
+#visual-editor .article-map{max-width:100%}
+#visual-editor table.article-table{max-width:100%}
