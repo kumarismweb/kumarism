@@ -3,7 +3,7 @@ import DOMPurify from 'https://esm.sh/dompurify@3.2.6';
 
 const $=s=>document.querySelector(s), app=$('#app');
 const REPO='kumarismweb/kumarism-claud', FOLDER='src/content/posts';
-const S={token:sessionStorage.getItem('km_github_token')||'',login:'',files:[],article:null,sidebar:'post',leftSidebar:true,taxonomies:{categories:[],genres:[]},taxonomySha:null,preview:false,dirty:false,baseline:null};
+const S={token:sessionStorage.getItem('km_github_token')||'',login:'',files:[],article:null,sidebar:'hidden',leftSidebar:false,taxonomies:{categories:[],genres:[]},taxonomySha:null,preview:false,dirty:false,baseline:null};
 const AREA_OPTIONS=['熊本県内全域','熊本地域','荒尾・玉名地域','山鹿・鹿本地域','菊池地域','阿蘇地域','宇城地域','上益城地域','八代地域','水俣・芦北地域','人吉・球磨地域','天草地域','熊本市エリア','玉名・荒尾・山鹿','南阿蘇・高森・西原村','小国・南小国・産山','人吉・水俣・葦北・球磨','菊池・合志','球磨地域','天草郡','天草エリア','熊本市中央区','熊本市東区','熊本市西区','熊本市南区','熊本市北区','荒尾市','玉名市','玉東町','南関町','長洲町','和水町','山鹿市','菊池市','合志市','大津町','菊陽町','阿蘇市','南阿蘇村','高森町','西原村','小国町','南小国町','産山村','宇土市','宇城市','美里町','益城町','御船町','嘉島町','甲佐町','山都町','八代市','氷川町','水俣市','芦北町','津奈木町','人吉市','錦町','多良木町','湯前町','水上村','相良村','五木村','山江村','球磨村','あさぎり町','天草市','上天草市','苓北町'];
 const GENRES=['食べる','観光','宿泊','体験','イベント','文化・歴史','自然','買い物'];
 const localDateTimeNow=()=>{const d=new Date();d.setMinutes(0,0,0);d.setHours(d.getHours()+1);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);};
@@ -42,7 +42,7 @@ async function listPosts(){
  }catch(e){$('#body').innerHTML='<div class="error">記事一覧の取得に失敗しました：'+esc(e.message)+'</div>';}
 }
 async function openFile(slug){if(!confirmIfDirty())return;try{const d=await api(pathFor(slug));edit({...parse(decode(d.content)),slug,sha:d.sha});}catch(e){alert('記事を開けません：'+e.message);}}
-function edit(a){document.body.classList.add('editing-post');S.article={area:'熊本県内全域',genres:[],keywords:[],...a,area:a.area||a.category||'熊本県内全域'};S.sidebar='post';S.leftSidebar=true;S.preview=false;S.baseline=null;S.dirty=false;$('#heading').textContent=a.slug?'投稿を編集':'新規投稿';$('#new').hidden=true;$('#body').className='editor-shell';renderEditor();}
+function edit(a){document.body.classList.add('editing-post');S.article={area:'熊本県内全域',genres:[],keywords:[],...a,area:a.area||a.category||'熊本県内全域'};S.sidebar='hidden';S.leftSidebar=false;S.preview=false;S.baseline=null;S.dirty=false;$('#heading').textContent=a.slug?'投稿を編集':'新規投稿';$('#new').hidden=true;$('#body').className='editor-shell';renderEditor();}
 function renderEditor(){
  const a=S.article;
  $('#body').innerHTML='<div class="editor-topbar"><button id="back" class="icon-btn" title="投稿一覧へ戻る">←</button><span class="editor-docname">'+(a.slug?'投稿を編集':'新規投稿')+'</span><span id="save-state" class="save-state">未保存の変更</span><div class="top-actions"><button id="preview" class="btn">プレビュー</button><button id="save" class="btn">下書き保存</button><button id="publish" class="btn primary">'+(a.draft?'公開':'更新')+'</button><button id="left-toggle" class="icon-btn" title="左サイドバーの表示切替">☰</button><button id="settings-toggle" class="icon-btn" title="右サイドバーの表示切替">⚙</button></div></div>'+
