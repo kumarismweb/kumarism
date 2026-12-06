@@ -93,7 +93,7 @@ function blockSettings(el=null){
 }
 function layoutControls(el,html){
  const width=el.style.width||'',height=el.style.height||'';
- const align=el.style.marginLeft==='auto'&&el.style.marginRight==='auto'?'center':el.style.marginLeft==='auto'?'right':el.style.marginRight==='auto'?'left':'left';
+ const align=el.style.marginLeft==='auto'&&el.style.marginRight==='auto'?'center':el.style.marginLeft==='auto'?'right':el.style.marginRight==='auto'?'left':el.matches('.article-map')?'center':'left';
  const value=(v)=>/^\\d+(?:\\.\\d+)?(?:px|%)$/.test(v)?v:'';
  const ui='<div class="block-layout-controls"><h4>サイズ・配置</h4><label>幅<input id="block-width" type="text" inputmode="decimal" placeholder="例：100%、600px" value="'+esc(value(width))+'"></label><label>高さ<input id="block-height" type="text" inputmode="decimal" placeholder="自動" value="'+esc(value(height))+'"></label><label>位置<select id="block-align"><option value="left" '+(align==='left'?'selected':'')+'>左寄せ</option><option value="center" '+(align==='center'?'selected':'')+'>中央</option><option value="right" '+(align==='right'?'selected':'')+'>右寄せ</option></select></label><p class="setting-note">幅・高さは px または % で指定できます。空欄にすると標準サイズに戻ります。</p></div>';
  return html.replace('</div>',ui+'</div>');
@@ -104,8 +104,8 @@ function bindLayoutControls(el){
  const width=$('#block-width'),height=$('#block-height'),align=$('#block-align');
  const valid=v=>/^\\d+(?:\\.\\d+)?(?:px|%)$/.test(v.trim())?v.trim():'';
  const apply=()=>{
-  if(width){const v=valid(width.value);target.style.width=v;if(target.matches('.article-map,table'))target.style.maxWidth='100%';else target.style.maxWidth='100%';}
-  if(height){const v=valid(height.value);target.style.height=v;if(!v)target.style.removeProperty('height');}
+  if(width){const v=valid(width.value);target.style.width=v;target.style.maxWidth='100%';}
+  if(height){const v=valid(height.value);target.style.height=v;if(!v)target.style.removeProperty('height');if(target.matches('.article-map'))target.style.maxHeight=v?'none':'360px';}
   if(align){const v=align.value;target.style.display='block';target.style.marginLeft=v==='left'?'0': 'auto';target.style.marginRight=v==='right'?'0':'auto';}
   markChanged();
  };
