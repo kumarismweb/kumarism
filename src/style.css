@@ -137,30 +137,51 @@
 @media(max-width:760px){.editor-workspace.left-library-hidden,.editor-workspace.right-settings-hidden,.editor-workspace.left-library-hidden.right-settings-hidden{grid-template-columns:1fr}}
 
 
-/* Editor-first canvas: drawers are closed initially and overlay the writing area. */
+/* Full-screen writing canvas: one document scroll, expandable content, overlay drawers. */
+.editing-post{overflow-x:hidden}
+.editing-post #app>header,
+.editing-post #app>footer{display:none!important}
+.editing-post #app>main{min-height:100vh}
 .editing-post .layout{display:block;min-height:100vh}
-.editing-post .workspace{display:none}
-.editing-post .area{padding:0!important;margin:0!important;width:100%;max-width:none;min-width:0}
-.editing-post .area>.head{display:none}
-.editing-post .editor-shell{margin:0!important;padding:0!important;width:100%;max-width:none;min-height:100vh;border-radius:0}
+.editing-post .workspace{display:none!important}
+.editing-post .area{display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0!important}
+.editing-post .area>.head{display:none!important}
+.editing-post .editor-shell{display:block;width:100%;max-width:none;min-height:100vh;margin:0!important;padding:0!important;border:0;border-radius:0}
 .editing-post #body{width:100%;max-width:none}
-.editing-post .editor-topbar{position:sticky;top:0;z-index:30}
+.editing-post .editor-topbar{position:sticky;top:0;z-index:40;height:54px}
 .editing-post .editor-workspace,
 .editing-post .editor-workspace.left-library-hidden,
 .editing-post .editor-workspace.right-settings-hidden,
-.editing-post .editor-workspace.left-library-hidden.right-settings-hidden{position:relative;display:block!important;min-height:calc(100vh - 110px);height:calc(100vh - 110px);overflow:hidden;padding:0}
-.editing-post .editor-workspace .writing-area{display:block!important;width:100%!important;max-width:none!important;height:100%;overflow:auto;padding:clamp(20px,5vw,72px) clamp(18px,8vw,120px)!important}
-.editing-post .editor-workspace .writing-inner{width:100%;max-width:920px;margin:0 auto}
+.editing-post .editor-workspace.left-library-hidden.right-settings-hidden{
+  position:static;display:block!important;width:100%;height:auto;min-height:0;max-height:none;
+  overflow:visible;padding:0;margin:0
+}
+.editing-post .editor-workspace .writing-area{
+  display:block!important;width:100%!important;max-width:none!important;height:auto;min-height:calc(100vh - 54px);
+  overflow:visible;padding:clamp(24px,5vw,76px) clamp(18px,8vw,120px)!important
+}
+.editing-post .editor-workspace .writing-inner{width:100%;max-width:980px;margin:0 auto}
+.editing-post #visual-editor{
+  display:block;height:auto!important;min-height:65vh;max-height:none;overflow:visible!important;
+  resize:none;contain:none
+}
 .editing-post .editor-workspace .block-library,
-.editing-post .editor-workspace .settings-sidebar{position:absolute;top:0;bottom:0;z-index:25;width:min(320px,88vw);height:100%;overflow:auto;background:var(--panel,#fff);box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.editing-post .editor-workspace .settings-sidebar{
+  position:fixed;top:54px;bottom:0;z-index:35;width:min(320px,88vw);height:auto;max-height:none;
+  overflow-y:auto;overscroll-behavior:contain;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.18)
+}
 .editing-post .editor-workspace .block-library{left:0}
 .editing-post .editor-workspace .settings-sidebar{right:0}
 .editing-post .editor-workspace.left-library-hidden>.block-library,
 .editing-post .editor-workspace.right-settings-hidden>.settings-sidebar{display:none!important}
 .editing-post .editor-workspace:not(.left-library-hidden)>.block-library{display:block}
 .editing-post .editor-workspace:not(.right-settings-hidden)>.settings-sidebar{display:block}
-.editing-post .editor-bottom{display:none}
+.editing-post .editor-bottom{display:none!important}
 @media(max-width:760px){
- .editing-post .editor-workspace,.editing-post .editor-workspace.left-library-hidden,.editing-post .editor-workspace.right-settings-hidden,.editing-post .editor-workspace.left-library-hidden.right-settings-hidden{height:calc(100dvh - 104px);min-height:calc(100dvh - 104px)}
- .editing-post .editor-workspace .writing-area{padding:18px!important}
+  .editing-post .editor-topbar{padding:0 8px;gap:6px}
+  .editing-post .editor-docname{display:none}
+  .editing-post .top-actions{gap:4px}
+  .editing-post .top-actions .btn{padding:7px 8px;font-size:11px}
+  .editing-post .editor-workspace .writing-area{padding:20px 14px!important}
+  .editing-post .post-title{font-size:27px}
 }
