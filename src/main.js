@@ -81,18 +81,41 @@ function blockSettings(el=null){
   const info=el.closest('.article-info-box');
   if(info){const rows=[...info.querySelectorAll('dl > div')];return '<div class="panel"><h3>情報ボックス</h3><label>見出し<input id="info-title" value="'+esc(info.querySelector('.article-info-box__title')?.textContent||'施設情報')+'"></label><p class="setting-note">項目は自由に追加・削除できます。項目名と内容はここから編集できます。</p>'+rows.map((row,i)=>'<div class="info-row-setting"><label>項目名<input data-info-label="'+i+'" value="'+esc(row.querySelector('dt')?.textContent||'')+'"></label><label>内容<textarea data-info-value="'+i+'" rows="2">'+esc(row.querySelector('dd')?.textContent||'')+'</textarea></label><button type="button" class="btn small danger" data-info-remove="'+i+'">項目を削除</button></div>').join('')+'<button type="button" id="info-add-row" class="btn small">＋ 項目を追加</button><button id="block-remove" class="btn small danger">ボックスを削除</button></div>';}
   const map=el.closest('.article-map');
-  if(map)return '<div class="panel"><h3>Googleマップ</h3><label>Googleマップの共有リンク<input id="map-url" value="'+esc(map.dataset.mapUrl||map.parentElement.querySelector('.article-map-link')?.href||'')+'" placeholder="Googleマップの共有リンクを貼り付け"></label><button type="button" id="map-apply" class="btn small">地図を更新</button><p class="setting-note">Googleマップの「共有」からコピーしたリンクを貼り付けてください。場所を特定できる長いURLを推奨します。</p><button id="block-remove" class="btn small danger">地図を削除</button></div>';
+  if(map)return layoutControls(map,'<div class="panel"><h3>Googleマップ</h3><label>Googleマップの共有リンク<input id="map-url" value="'+esc(map.dataset.mapUrl||map.parentElement.querySelector('.article-map-link')?.href||'')+'" placeholder="Googleマップの共有リンクを貼り付け"></label><button type="button" id="map-apply" class="btn small">地図を更新</button><p class="setting-note">Googleマップの「共有」からコピーしたリンクを貼り付けてください。</p><button id="block-remove" class="btn small danger">地図を削除</button></div>');
+  const image=el.matches('img')?el:el.closest('img');
+  if(image)return layoutControls(image,'<div class="panel"><h3>画像</h3><p class="setting-note">画像の表示サイズと配置を調整できます。</p><button id="block-remove" class="btn small danger">画像を削除</button></div>');
   const table=el.matches('table')?el:el.closest('table');
-  if(table)return '<div class="panel"><h3>表の設定</h3><label>行数（見出し行を含む）<input id="table-rows" type="number" min="1" max="30" value="'+table.querySelectorAll('tr').length+'"></label><label>列数<input id="table-cols" type="number" min="1" max="12" value="'+(table.querySelector('tr')?.children.length||1)+'"></label><label class="setting-check"><input id="table-header" type="checkbox" '+(table.querySelector('thead')?'checked':'')+'> 先頭行に色を付ける</label><p class="setting-note">列幅はセル内の文字量に合わせて自動調整されます。</p><button id="table-apply" class="btn small">行数・列数を適用</button><button id="block-remove" class="btn small danger">表を削除</button></div>';
+  if(table)return layoutControls(table,'<div class="panel"><h3>表の設定</h3><label>行数（見出し行を含む）<input id="table-rows" type="number" min="1" max="30" value="'+table.querySelectorAll('tr').length+'"></label><label>列数<input id="table-cols" type="number" min="1" max="12" value="'+(table.querySelector('tr')?.children.length||1)+'"></label><label class="setting-check"><input id="table-header" type="checkbox" '+(table.querySelector('thead')?'checked':'')+'> 先頭行に色を付ける</label><button id="table-apply" class="btn small">行数・列数を適用</button><button id="block-remove" class="btn small danger">表を削除</button></div>');
   if(el.closest('.article-callout')){const box=el.closest('.article-callout');return '<div class="panel"><h3>ボックス設定</h3><label>デザイン<select id="callout-style"><option value="normal" '+(!box.classList.contains('article-callout--tip')&&!box.classList.contains('article-callout--warning')?'selected':'')+'>通常</option><option value="tip" '+(box.classList.contains('article-callout--tip')?'selected':'')+'>ポイント</option><option value="warning" '+(box.classList.contains('article-callout--warning')?'selected':'')+'>注意</option></select></label><p class="setting-note">見出し・本文はボックス内を直接クリックして編集します。</p><button id="block-remove" class="btn small danger">ボックスを削除</button></div>';}
   const link=el.closest('.article-button-wrap,.article-linkcard')?.querySelector('a');
   if(link)return '<div class="panel"><h3>リンク設定</h3><label>リンク先URL<input id="block-link-url" value="'+esc(link.getAttribute('href')||'')+'"></label><p class="setting-note">ボタンやリンクカードの文字は本文上で直接編集できます。</p><button id="block-remove" class="btn small danger">ブロックを削除</button></div>';
   return '<div class="panel"><h3>ブロック設定</h3><p class="setting-note">'+esc(blockLabel(el))+'を選択中です。文字や内容は本文上で直接編集できます。</p><button id="block-up" class="btn small">↑ 上へ移動</button><button id="block-down" class="btn small">↓ 下へ移動</button><button id="block-remove" class="btn small danger">ブロックを削除</button></div>';
 }
+function layoutControls(el,html){
+ const width=el.style.width||'',height=el.style.height||'';
+ const align=el.style.marginLeft==='auto'&&el.style.marginRight==='auto'?'center':el.style.marginLeft==='auto'?'right':el.style.marginRight==='auto'?'left':'left';
+ const value=(v)=>/^\\d+(?:\\.\\d+)?(?:px|%)$/.test(v)?v:'';
+ const ui='<div class="block-layout-controls"><h4>サイズ・配置</h4><label>幅<input id="block-width" type="text" inputmode="decimal" placeholder="例：100%、600px" value="'+esc(value(width))+'"></label><label>高さ<input id="block-height" type="text" inputmode="decimal" placeholder="自動" value="'+esc(value(height))+'"></label><label>位置<select id="block-align"><option value="left" '+(align==='left'?'selected':'')+'>左寄せ</option><option value="center" '+(align==='center'?'selected':'')+'>中央</option><option value="right" '+(align==='right'?'selected':'')+'>右寄せ</option></select></label><p class="setting-note">幅・高さは px または % で指定できます。空欄にすると標準サイズに戻ります。</p></div>';
+ return html.replace('</div>',ui+'</div>');
+}
+function bindLayoutControls(el){
+ const target=el.matches('img,.article-map,table')?el:el.closest('img,.article-map,table');
+ if(!target)return;
+ const width=$('#block-width'),height=$('#block-height'),align=$('#block-align');
+ const valid=v=>/^\\d+(?:\\.\\d+)?(?:px|%)$/.test(v.trim())?v.trim():'';
+ const apply=()=>{
+  if(width){const v=valid(width.value);target.style.width=v;if(target.matches('.article-map,table'))target.style.maxWidth='100%';else target.style.maxWidth='100%';}
+  if(height){const v=valid(height.value);target.style.height=v;if(!v)target.style.removeProperty('height');}
+  if(align){const v=align.value;target.style.display='block';target.style.marginLeft=v==='left'?'0': 'auto';target.style.marginRight=v==='right'?'0':'auto';}
+  markChanged();
+ };
+ [width,height].forEach(x=>x?.addEventListener('change',apply));align?.addEventListener('change',apply);
+}
 function blockLabel(el){return el.matches('.article-toc')?'目次':el.matches('.article-info-box')?'情報ボックス':el.matches('.article-map')?'Googleマップ':el.matches('img,figure')?'画像':el.matches('.article-balloon')?'吹き出し':el.matches('.article-faq')?'FAQ':el.matches('.article-columns')?'2カラム':el.matches('blockquote')?'引用':el.matches('hr')?'区切り線':'ブロック';}
 function showBlockInspector(el){S.selectedBlock=el;S.sidebar='block';const tabs=[...document.querySelectorAll('#body [data-tab]')];tabs.forEach(b=>b.classList.toggle('selected',b.dataset.tab==='block'));const target=$('#sidebar-content');if(target)target.innerHTML=blockSettings(el);bindBlockInspector(el);}
 function bindBlockInspector(el){
   if(!el)return;
+  bindLayoutControls(el);
   const remove=$('#block-remove');if(remove)remove.onclick=()=>{const target=el.closest('table,.article-toc,.article-callout,.article-info-box,.article-map,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,blockquote,figure,img,hr')||el;target.remove();S.selectedBlock=null;$('#sidebar-content').innerHTML=blockSettings();refreshEditorToc($('#visual-editor'));markChanged();updateCounts();};
   const move=direction=>{const target=el.closest('table,.article-toc,.article-callout,.article-info-box,.article-map,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,blockquote,figure,img,hr')||el;const sibling=direction<0?target.previousElementSibling:target.nextElementSibling;if(!sibling)return;if(direction<0)target.parentNode.insertBefore(target,sibling);else target.parentNode.insertBefore(sibling,target);markChanged();};
   if($('#block-up'))$('#block-up').onclick=()=>move(-1);if($('#block-down'))$('#block-down').onclick=()=>move(1);
@@ -230,7 +253,7 @@ function insertBlock(type){
  markChanged();updateCounts();
 }
 function htmlToMarkdown(root){
- const inline=n=>{if(n.nodeType===3)return n.nodeValue.replace(/\s+/g,' ');if(n.nodeType!==1)return '';const tag=n.tagName.toLowerCase(),v=[...n.childNodes].map(inline).join('');if(tag==='strong'||tag==='b')return '**'+v+'**';if(tag==='em'||tag==='i')return '*'+v+'*';if(tag==='a')return '['+v+']('+n.getAttribute('href')+')';if(tag==='img'){const src=n.dataset.markdownSrc||n.getAttribute('src')||'';return '!['+(n.getAttribute('alt')||'')+']('+src.replace(/^https:\/\/kumarismweb\.github\.io\/kumarism\//,'/')+')';}if(tag==='br')return '\n';return v;};
+ const inline=n=>{if(n.nodeType===3)return n.nodeValue.replace(/\s+/g,' ');if(n.nodeType!==1)return '';const tag=n.tagName.toLowerCase(),v=[...n.childNodes].map(inline).join('');if(tag==='strong'||tag==='b')return '**'+v+'**';if(tag==='em'||tag==='i')return '*'+v+'*';if(tag==='a')return '['+v+']('+n.getAttribute('href')+')';if(tag==='img'){return n.outerHTML;}if(tag==='br')return '\n';return v;};
  const block=n=>{if(n.nodeType===3)return n.nodeValue.trim();if(n.nodeType!==1)return '';const tag=n.tagName.toLowerCase(),children=[...n.childNodes];if(n.matches?.('.article-callout,.article-info-box,.article-map,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,.article-toc')||tag==='table')return n.outerHTML;if(tag==='h1'||tag==='h2'||tag==='h3')return '#'.repeat(Number(tag[1]))+' '+children.map(inline).join('').trim();if(tag==='p')return children.map(inline).join('').trim();if(tag==='blockquote')return children.map(block).join('\n').split('\n').map(x=>'> '+x).join('\n');if(tag==='ul'||tag==='ol')return children.filter(x=>x.nodeType===1&&x.tagName==='LI').map((x,i)=>(tag==='ul'?'- ':(i+1)+'. ')+[...x.childNodes].map(inline).join('').trim()).join('\n');if(tag==='img')return inline(n);if(tag==='hr')return '---';return children.map(block).filter(Boolean).join('\n\n');};
  return [...root.childNodes].map(block).filter(Boolean).join('\n\n').replace(/\n{3,}/g,'\n\n').trim();
 }
