@@ -210,3 +210,7 @@
 #visual-editor img{height:auto;max-width:100%}
 #visual-editor .article-map{max-width:100%}
 #visual-editor table.article-table{max-width:100%}
+
+/* Safe embedded HTML blocks. */
+#visual-editor .article-html-embed,.article-content .article-html-embed{display:block;position:relative;width:min(100%,640px);max-width:100%;margin:1.5em auto;overflow:hidden;border-radius:8px;background:#edf3f7}
+#visual-editor .article-html-embed iframe,.article-content .article-html-embed iframe{display:block;width:100%;max-width:100%;min-height:280px;border:0}
