@@ -96,13 +96,13 @@ function blockSettings(el=null){
 }
 function layoutControls(el,html){
  const width=el.style.width||'',height=el.style.height||'';
- const align=el.style.marginLeft==='auto'&&el.style.marginRight==='auto'?'center':el.style.marginLeft==='auto'?'right':el.style.marginRight==='auto'?'left':el.matches('.article-map')?'center':'left';
+ const align=el.style.marginLeft==='auto'&&el.style.marginRight==='auto'?'center':el.style.marginLeft==='auto'?'right':el.style.marginRight==='auto'?'left':el.matches('.article-map,.article-html-embed')?'center':'left';
  const value=(v)=>/^\d+(?:\.\d+)?(?:px|%)$/.test(v)?v:'';
  const ui='<div class="block-layout-controls"><h4>サイズ・配置</h4><label>幅<input id="block-width" type="text" inputmode="decimal" placeholder="例：100%、600px" value="'+esc(value(width))+'"></label><label>高さ<input id="block-height" type="text" inputmode="decimal" placeholder="自動" value="'+esc(value(height))+'"></label><label>位置<select id="block-align"><option value="left" '+(align==='left'?'selected':'')+'>左寄せ</option><option value="center" '+(align==='center'?'selected':'')+'>中央</option><option value="right" '+(align==='right'?'selected':'')+'>右寄せ</option></select></label><p class="setting-note">幅・高さは px または % で指定できます。空欄にすると標準サイズに戻ります。</p></div>';
  return html.replace('</div>',ui+'</div>');
 }
 function bindLayoutControls(el){
- const target=el.matches('img,.article-map,table')?el:el.closest('img,.article-map,table');
+ const target=el.matches('img,.article-map,.article-html-embed,table')?el:el.closest('img,.article-map,.article-html-embed,table');
  if(!target)return;
  const width=$('#block-width'),height=$('#block-height'),align=$('#block-align');
  const valid=v=>/^\d+(?:\.\d+)?(?:px|%)$/.test(v.trim())?v.trim():'';
@@ -114,13 +114,13 @@ function bindLayoutControls(el){
  };
  [width,height].forEach(x=>x?.addEventListener('change',apply));align?.addEventListener('change',apply);
 }
-function blockLabel(el){return el.matches('.article-toc')?'目次':el.matches('.article-info-box')?'情報ボックス':el.matches('.article-map')?'Googleマップ':el.matches('img,figure')?'画像':el.matches('.article-balloon')?'吹き出し':el.matches('.article-faq')?'FAQ':el.matches('.article-columns')?'2カラム':el.matches('blockquote')?'引用':el.matches('hr')?'区切り線':'ブロック';}
+function blockLabel(el){return el.matches('.article-toc')?'目次':el.matches('.article-info-box')?'情報ボックス':el.matches('.article-map')?'Googleマップ':el.matches('.article-html-embed')?'HTML埋め込み':el.matches('img,figure')?'画像':el.matches('.article-balloon')?'吹き出し':el.matches('.article-faq')?'FAQ':el.matches('.article-columns')?'2カラム':el.matches('blockquote')?'引用':el.matches('hr')?'区切り線':'ブロック';}
 function showBlockInspector(el){S.selectedBlock=el;S.sidebar='block';const tabs=[...document.querySelectorAll('#body [data-tab]')];tabs.forEach(b=>b.classList.toggle('selected',b.dataset.tab==='block'));const target=$('#sidebar-content');if(target)target.innerHTML=blockSettings(el);bindBlockInspector(el);}
 function bindBlockInspector(el){
   if(!el)return;
   bindLayoutControls(el);
   const remove=$('#block-remove');if(remove)remove.onclick=()=>{const target=el.closest('table,.article-toc,.article-callout,.article-info-box,.article-map,.article-html-embed,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,blockquote,figure,img,hr')||el;target.remove();S.selectedBlock=null;$('#sidebar-content').innerHTML=blockSettings();refreshEditorToc($('#visual-editor'));markChanged();updateCounts();};
-  const move=direction=>{const target=el.closest('table,.article-toc,.article-callout,.article-info-box,.article-map,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,blockquote,figure,img,hr')||el;const sibling=direction<0?target.previousElementSibling:target.nextElementSibling;if(!sibling)return;if(direction<0)target.parentNode.insertBefore(target,sibling);else target.parentNode.insertBefore(sibling,target);markChanged();};
+  const move=direction=>{const target=el.closest('table,.article-toc,.article-callout,.article-info-box,.article-map,.article-html-embed,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,blockquote,figure,img,hr')||el;const sibling=direction<0?target.previousElementSibling:target.nextElementSibling;if(!sibling)return;if(direction<0)target.parentNode.insertBefore(target,sibling);else target.parentNode.insertBefore(sibling,target);markChanged();};
   if($('#block-up'))$('#block-up').onclick=()=>move(-1);if($('#block-down'))$('#block-down').onclick=()=>move(1);
   const info=el.closest('.article-info-box');
   if(info){const title=info.querySelector('.article-info-box__title');if($('#info-title'))$('#info-title').oninput=e=>{title.textContent=e.target.value;markChanged();};
