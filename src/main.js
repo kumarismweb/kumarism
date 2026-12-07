@@ -281,6 +281,7 @@ function insertBlock(type){
  if(type==='bold'||type==='italic'){document.execCommand(type==='bold'?'bold':'italic');}
  else if(type==='link'){const url=prompt('リンク先URLを入力してください','https://');if(url){el.focus();document.execCommand('createLink',false,url);}}
  else {const html={h2:'<h2>見出し</h2>',h3:'<h3>小見出し</h3>',quote:'<blockquote><p>引用文を入力</p></blockquote>',ul:'<ul><li>リスト項目</li><li>リスト項目</li></ul>',hr:'<hr><p><br></p>'}[type];if(html)document.execCommand('insertHTML',false,html);}
+ refreshEditorToc(el);if(type==='hr'){const lines=el.querySelectorAll('hr');if(lines.length)showBlockInspector(lines[lines.length-1]);}
  markChanged();updateCounts();
 }
 function htmlToMarkdown(root){
