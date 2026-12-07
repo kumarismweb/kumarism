@@ -224,3 +224,13 @@
 .editing-post .editor-workspace .block-library .library-group{padding:9px 0 6px}
 .editing-post .editor-workspace .block-library .library-group button{padding:7px 8px;font-size:12px}
 @media(max-width:760px){.editing-post .editor-workspace .block-library{width:min(238px,88vw)}}
+
+/* Editor-only selection handle for non-interactive iframe blocks. */
+#visual-editor .article-map,#visual-editor .article-html-embed{position:relative}
+#visual-editor .block-select-handle{
+  position:absolute;top:7px;right:7px;z-index:8;display:inline-flex;align-items:center;
+  padding:6px 9px;border:1px solid #b7c9d8;border-radius:5px;background:#fff;
+  color:#135e96;font:600 11px/1.2 inherit;box-shadow:0 1px 5px rgba(0,0,0,.16);cursor:pointer
+}
+#visual-editor .block-select-handle:hover{background:#eaf5fb}
+.article-content .block-select-handle{display:none!important}
