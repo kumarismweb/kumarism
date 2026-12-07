@@ -92,6 +92,7 @@ function blockSettings(el=null){
   const table=el.matches('table')?el:el.closest('table');
   if(table)return layoutControls(table,'<div class="panel"><h3>表の設定</h3><label>行数（見出し行を含む）<input id="table-rows" type="number" min="1" max="30" value="'+table.querySelectorAll('tr').length+'"></label><label>列数<input id="table-cols" type="number" min="1" max="12" value="'+(table.querySelector('tr')?.children.length||1)+'"></label><label class="setting-check"><input id="table-header" type="checkbox" '+(table.querySelector('thead')?'checked':'')+'> 先頭行に色を付ける</label><button id="table-apply" class="btn small">行数・列数を適用</button>'+blockMoveButtons()+'<button id="block-remove" class="btn small danger">表を削除</button></div>');
   if(el.closest('.article-callout')){const box=el.closest('.article-callout');return '<div class="panel"><h3>ボックス設定</h3><label>デザイン<select id="callout-style"><option value="normal" '+(!box.classList.contains('article-callout--tip')&&!box.classList.contains('article-callout--warning')?'selected':'')+'>通常</option><option value="tip" '+(box.classList.contains('article-callout--tip')?'selected':'')+'>ポイント</option><option value="warning" '+(box.classList.contains('article-callout--warning')?'selected':'')+'>注意</option></select></label><p class="setting-note">見出し・本文はボックス内を直接クリックして編集します。</p>'+blockMoveButtons()+'<button id="block-remove" class="btn small danger">ボックスを削除</button></div>';}
+  if(el.matches('hr'))return '<div class="panel"><h3>区切り線</h3><p class="setting-note">区切り線を選択中です。上下に移動したり削除したりできます。</p>'+blockMoveButtons()+'<button id="block-remove" class="btn small danger">区切り線を削除</button></div>';
   const link=el.closest('.article-button-wrap,.article-linkcard')?.querySelector('a');
   if(link)return '<div class="panel"><h3>リンク設定</h3><label>リンク先URL<input id="block-link-url" value="'+esc(link.getAttribute('href')||'')+'"></label><p class="setting-note">ボタンやリンクカードの文字は本文上で直接編集できます。</p>'+blockMoveButtons()+'<button id="block-remove" class="btn small danger">ブロックを削除</button></div>';
   return '<div class="panel"><h3>ブロック設定</h3><p class="setting-note">'+esc(blockLabel(el))+'を選択中です。文字や内容は本文上で直接編集できます。</p>'+blockMoveButtons()+'<button id="block-remove" class="btn small danger">ブロックを削除</button></div>';
@@ -162,9 +163,31 @@ function insertHtmlAtCursor(html){
 }
 function enhanceAtomicBlocks(root){if(!root)return;root.querySelectorAll('.article-map,.article-html-embed').forEach(block=>{if(block.querySelector(':scope > .block-select-handle'))return;const button=document.createElement('button');button.type='button';button.className='block-select-handle';button.contentEditable='false';button.setAttribute('aria-label','埋め込みブロックの設定を開く');button.title='ブロック設定';button.textContent='⚙ ブロック設定';block.append(button);});}
 function refreshEditorToc(root){
- if(!root)return;const headings=[...root.querySelectorAll('h2,h3')];const used=new Set();
- headings.forEach(h=>{if(!h.id){const base=(h.textContent||'section').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'section';let id=base,n=2;while(used.has(id)){id=base+'-'+n++;}h.id=id;}used.add(h.id);});
- root.querySelectorAll('[data-auto-toc="true"]').forEach(toc=>{const list=document.createElement('ol');let parent=null;headings.forEach(h=>{const li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent||'';li.append(a);if(h.tagName==='H3'&&parent){let nested=parent.querySelector(':scope > ol');if(!nested){nested=document.createElement('ol');parent.append(nested);}nested.append(li);}else{list.append(li);if(h.tagName==='H2')parent=li;}});toc.querySelector('ol')?.remove();toc.querySelector('p')?.remove();if(headings.length)toc.append(list);else{const p=document.createElement('p');p.textContent='見出しを追加するとここに目次が表示されます。';toc.append(p);}});}
+ if(!root)return;
+ const headings=[...root.querySelectorAll('h2,h3')];
+ const reserved=new Set([...root.querySelectorAll('[id]')].filter(el=>!el.matches('h2,h3')).map(el=>el.id).filter(Boolean));
+ const used=new Set();
+ const slug=text=>(text||'section').trim().toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'section';
+ headings.forEach(h=>{
+  const current=(h.id||'').trim();
+  let id=current&&!reserved.has(current)&&!used.has(current)?current:slug(h.textContent);
+  const base=id;let n=2;
+  while(reserved.has(id)||used.has(id)){id=base+'-'+n++;}
+  h.id=id;used.add(id);
+ });
+ root.querySelectorAll('[data-auto-toc="true"]').forEach(toc=>{
+  const list=document.createElement('ol');let parent=null;
+  headings.forEach(h=>{
+   const li=document.createElement('li'),a=document.createElement('a');
+   a.setAttribute('href','#'+h.id);a.textContent=(h.textContent||'').trim();li.append(a);
+   if(h.tagName==='H3'&&parent){let nested=parent.querySelector(':scope > ol');if(!nested){nested=document.createElement('ol');parent.append(nested);}nested.append(li);}
+   else{list.append(li);if(h.tagName==='H2')parent=li;}
+  });
+  toc.querySelectorAll(':scope > ol,:scope > p').forEach(node=>node.remove());
+  if(headings.length)toc.append(list);
+  else{const p=document.createElement('p');p.textContent='見出しを追加するとここに目次が表示されます。';toc.append(p);}
+ });
+}
 
 let savedEditorRange=null;
 function siteImageUrl(path){return 'https://kumarismweb.github.io/kumarism/'+String(path).replace(/^\/+/, '');}
@@ -263,7 +286,7 @@ function insertBlock(type){
 function htmlToMarkdown(root){
  const inline=n=>{if(n.nodeType===3)return n.nodeValue.replace(/\s+/g,' ');if(n.nodeType!==1)return '';const tag=n.tagName.toLowerCase(),v=[...n.childNodes].map(inline).join('');if(tag==='strong'||tag==='b')return '**'+v+'**';if(tag==='em'||tag==='i')return '*'+v+'*';if(tag==='code')return '`'+v+'`';if(tag==='del'||tag==='s'||tag==='strike')return '~~'+v+'~~';if(tag==='u')return '<u>'+v+'</u>';if(tag==='a')return '['+v+']('+n.getAttribute('href')+')';if(tag==='img'){return n.outerHTML;}if(tag==='br')return '\n';return v;};
  const listMarkdown=(list,depth=0)=>[...list.children].filter(item=>item.tagName==='LI').map((item,index)=>{const nested=[...item.children].filter(child=>child.tagName==='UL'||child.tagName==='OL');const text=[...item.childNodes].filter(child=>!(child.nodeType===1&&(child.tagName==='UL'||child.tagName==='OL'))).map(inline).join('').trim();const prefix=list.tagName==='UL'?'- ':(index+1)+'. ';const children=nested.map(child=>listMarkdown(child,depth+1)).join('\n');return '  '.repeat(depth)+prefix+text+(children?'\n'+children:'');}).join('\n');
- const block=n=>{if(n.nodeType===3)return n.nodeValue.trim();if(n.nodeType!==1)return '';const tag=n.tagName.toLowerCase(),children=[...n.childNodes];if(n.matches?.('.article-callout,.article-info-box,.article-map,.article-html-embed,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,.article-toc')||tag==='table'){const clone=n.cloneNode(true);clone.querySelectorAll('.block-select-handle').forEach(button=>button.remove());return clone.outerHTML;}if(tag==='h1'||tag==='h2'||tag==='h3')return '#'.repeat(Number(tag[1]))+' '+children.map(inline).join('').trim();if(tag==='p')return children.map(inline).join('').trim();if(tag==='blockquote')return children.map(block).join('\n').split('\n').map(x=>'> '+x).join('\n');if(tag==='ul'||tag==='ol')return listMarkdown(n);if(tag==='img')return inline(n);if(tag==='hr')return '---';return children.map(block).filter(Boolean).join('\n\n');};
+ const block=n=>{if(n.nodeType===3)return n.nodeValue.trim();if(n.nodeType!==1)return '';const tag=n.tagName.toLowerCase(),children=[...n.childNodes];if(n.matches?.('.article-callout,.article-info-box,.article-map,.article-html-embed,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,.article-toc')||tag==='table'){const clone=n.cloneNode(true);clone.querySelectorAll('.block-select-handle').forEach(button=>button.remove());return clone.outerHTML;}if(tag==='h2'||tag==='h3'){if(n.id)return '<'+tag+' id="'+esc(n.id)+'">'+n.innerHTML+'</'+tag+'>';return '#'.repeat(Number(tag[1]))+' '+children.map(inline).join('').trim();}if(tag==='h1')return '# '+children.map(inline).join('').trim();if(tag==='p')return children.map(inline).join('').trim();if(tag==='blockquote')return children.map(block).join('\n').split('\n').map(x=>'> '+x).join('\n');if(tag==='ul'||tag==='ol')return listMarkdown(n);if(tag==='img')return inline(n);if(tag==='hr')return '---';return children.map(block).filter(Boolean).join('\n\n');};
  return [...root.childNodes].map(block).filter(Boolean).join('\n\n').replace(/\n{3,}/g,'\n\n').trim();
 }
 function readForm(){const a=S.article;return{...a,title:$('#title').value.trim(),slug:($('#slug-side')?.value??a.slug).trim().replace(/[^\p{L}\p{N}_-]/gu,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,100),publishedAt:$('#date')?.value||a.publishedAt,area:$('#area')?.value||a.area||'熊本県内全域',genres:[...($('#genre-options')?.querySelectorAll('input[name=genre]:checked')||[])].map(x=>x.value),thumbnail:$('#thumbnail')?.value.trim()??a.thumbnail,description:$('#description')?.value.trim()??a.description,draft:$('#draft-toggle')?.checked??a.draft,content:htmlToMarkdown($('#visual-editor'))};}
