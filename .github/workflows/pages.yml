@@ -317,15 +317,19 @@ jobs:
 
           root = Path('site-src/dist/develop/articles')
           style = """<style id="develop-heading-hierarchy">
+          .article-content{counter-reset:develop-h4}
           .article-content h2,.article-content h3,.article-content h4,.article-content h5{box-sizing:border-box;position:relative;line-height:1.55;overflow-wrap:anywhere;scroll-margin-top:1.5rem}
-          .article-content h2{margin:2.25em 0 .9em;padding:.48em .8em;border:0;border-left:6px solid #2f789d;border-radius:4px;background:#eaf5fb;color:#234d65;font-size:1.55em;font-weight:800;letter-spacing:.01em}
-          .article-content h3{margin:1.9em 0 .75em;padding:0 0 .42em;border:0;border-bottom:2px solid #c7dfe9;color:#2b6685;font-size:1.28em;font-weight:750}
-          .article-content h3::after{content:"";display:block;width:3.2em;margin-top:.42em;border-bottom:3px solid #4c9abd}
-          .article-content h4{margin:1.65em 0 .6em;padding:.22em .65em .22em .8em;border:0;border-left:3px solid #76abc3;background:linear-gradient(90deg,#f1f8fb 0%,rgba(241,248,251,0) 88%);color:#315f76;font-size:1.12em;font-weight:750}
-          .article-content h5{margin:1.45em 0 .55em;padding:0 0 .3em;border:0;border-bottom:1px dotted #9bbdce;color:#456b7e;font-size:1em;font-weight:750;letter-spacing:.025em}
-          .article-content h5::before{content:"";display:inline-block;width:.52em;height:.52em;margin:0 .55em .08em 0;border-radius:50%;background:#6c9fb8;vertical-align:middle}
+          .article-content h2{margin:2.45em 0 1em;padding:.7em 1em .7em 1.15em;border:1px solid #b9d9e8;border-left:9px solid #287da3;border-radius:3px 12px 12px 3px;background:linear-gradient(105deg,#e3f3fa 0%,#f6fbfd 72%,#fff 100%);color:#174e6b;font-size:1.55em;font-weight:850;letter-spacing:.015em;box-shadow:0 3px 0 rgba(39,112,145,.08)}
+          .article-content h2::before{content:"";position:absolute;left:-9px;top:12%;height:76%;width:3px;background:#f7fcff}
+          .article-content h3{margin:2em 0 .85em;padding:.15em 0 .48em .82em;border:0;border-bottom:1px solid #a8cadb;color:#286d8b;font-size:1.3em;font-weight:800}
+          .article-content h3::before{content:"";position:absolute;left:0;top:.12em;bottom:.55em;width:5px;border-radius:5px;background:linear-gradient(180deg,#2d86ad,#8bc4d8)}
+          .article-content h3::after{content:"";display:block;width:4.4em;margin-top:.45em;border-bottom:3px solid #4d9cbb}
+          .article-content h4{counter-increment:develop-h4;margin:1.65em 0 .65em;padding:.5em .8em .5em 3.1em;border:1px solid #d8e8ef;border-radius:8px;background:#f7fbfd;color:#315f76;font-size:1.12em;font-weight:780}
+          .article-content h4::before{content:counter(develop-h4,decimal-leading-zero);position:absolute;left:.72em;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;background:#347f9f;color:white;font-size:.72em;font-weight:800;letter-spacing:-.04em}
+          .article-content h5{display:table;margin:1.4em 0 .55em;padding:.24em .75em .24em 1.85em;border:1px dashed #9ebfce;border-radius:999px;background:#fff;color:#466e80;font-size:1em;font-weight:750;letter-spacing:.02em}
+          .article-content h5::before{content:"";position:absolute;left:.75em;top:50%;transform:translateY(-50%);width:.55em;height:.55em;border-radius:2px;background:#6da7bf;box-shadow:0 0 0 3px #e8f3f7}
           .article-content h2+h3,.article-content h3+h4,.article-content h4+h5{margin-top:1.05em}
-          @media(max-width:600px){.article-content h2{font-size:1.35em;padding:.42em .62em}.article-content h3{font-size:1.17em}.article-content h4{font-size:1.06em}.article-content h5{font-size:.98em}}
+          @media(max-width:600px){.article-content h2{font-size:1.34em;padding:.55em .7em .55em .9em}.article-content h3{font-size:1.17em}.article-content h4{font-size:1.04em;padding-left:2.8em}.article-content h5{font-size:.96em}}
           </style>"""
           updated=0
           for path in root.rglob('index.html'):
@@ -346,58 +350,78 @@ jobs:
           from pathlib import Path
           root = Path('site-src/dist/develop/articles')
           style = """<style id="develop-article-share-style">
-          .develop-article-share{margin:38px 0 30px;padding:20px 22px;border:1px solid #dce8ee;border-radius:13px;background:#f4f9fc;text-align:center}
-          .develop-article-share h2{margin:0 0 7px!important;padding:0!important;border:0!important;color:#29485c!important;font-size:17px!important;font-weight:700}
-          .develop-article-share p{margin:0 0 14px;color:#6b8290;font-size:13px}
-          .develop-article-share-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:150px;padding:11px 23px;border:0;border-radius:999px;background:#2f718f;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(35,75,98,.14);transition:background .18s,transform .18s}
-          .develop-article-share-button:hover{background:#245b75;transform:translateY(-1px)}
-          .develop-article-share-button:focus-visible{outline:3px solid #8ec9e5;outline-offset:3px}
-          .develop-article-share-button svg{width:19px;height:19px;flex:none}
-          .develop-article-share-status{min-height:1.4em;margin:10px 0 0!important;color:#496b7c!important;font-size:12px!important}
+          .develop-article-share{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;min-height:230px;margin:44px 0 34px;padding:34px 22px;border:1px solid #c9dce5;border-radius:18px;background:#23485b;color:#fff;text-align:center;box-shadow:0 10px 28px rgba(25,62,82,.16)}
+          .develop-share-backdrop{position:absolute;z-index:-2;inset:0;overflow:hidden;background:#23485b}
+          .develop-share-backdrop img{display:block;width:100%;height:100%;min-height:230px;object-fit:cover;object-position:center 45%;opacity:.58;filter:saturate(.85)}
+          .develop-share-backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,39,55,.84),rgba(16,54,73,.56) 58%,rgba(11,39,55,.78))}
+          .develop-article-share-content{position:relative;z-index:1;max-width:560px}
+          .develop-article-share h2{margin:0 0 8px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#fff!important;font-size:clamp(21px,3vw,27px)!important;font-weight:850!important;letter-spacing:.04em;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+          .develop-article-share h2::before{display:none!important}
+          .develop-article-share p{margin:0 0 18px;color:rgba(255,255,255,.9);font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+          .develop-article-share-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:178px;padding:13px 28px;border:1px solid rgba(255,255,255,.72);border-radius:999px;background:linear-gradient(135deg,#fff 0%,#e7f4f9 100%);color:#205b78;font:inherit;font-size:16px;font-weight:850;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.22);transition:transform .18s,box-shadow .18s,background .18s}
+          .develop-article-share-button:hover{transform:translateY(-2px);background:#fff;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+          .develop-article-share-button:focus-visible{outline:3px solid #b9e8fb;outline-offset:4px}
+          .develop-article-share-button svg{width:20px;height:20px;flex:none}
+          .develop-article-share-status{min-height:1.4em;margin:12px 0 0!important;color:#fff!important;font-size:12px!important}
+          @media(max-width:600px){.develop-article-share{min-height:205px;padding:28px 17px;border-radius:13px}.develop-share-backdrop img{min-height:205px}.develop-article-share p{font-size:13px}}
           @media(prefers-reduced-motion:reduce){.develop-article-share-button{transition:none}}
           </style>"""
           section = """<section class="develop-article-share" aria-label="記事を共有">
+          <div class="develop-share-backdrop" aria-hidden="true"><img data-share-cover alt="" loading="lazy" /></div>
+          <div class="develop-article-share-content">
           <h2>この記事をシェア</h2>
-          <p>この記事を家族や友人に共有できます。</p>
+          <p>この記事を友人や家族に届けましょう。</p>
           <button class="develop-article-share-button" type="button" data-native-share>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg>
-          <span>共有する</span></button>
+          <span>この記事を共有</span></button>
           <p class="develop-article-share-status" data-share-status role="status" aria-live="polite"></p>
-          </section>"""
+          </div></section>"""
           script = """<script id="develop-article-share-script">
           (()=>{document.querySelectorAll('[data-native-share]').forEach(button=>{
+            const box=button.closest('.develop-article-share');
+            const status=box.querySelector('[data-share-status]');
+            const cover=box.querySelector('[data-share-cover]');
+            const articleImage=document.querySelector('.article-thumbnail');
+            const metaImage=document.querySelector('meta[property="og:image"]')?.content;
+            const fallbackImage=new URL('/kumarism/images/first-post.webp',location.origin).href;
+            const imageUrl=articleImage?.currentSrc||articleImage?.src||metaImage||fallbackImage;
+            if(cover)cover.src=imageUrl;
             button.addEventListener('click',async()=>{
-              const box=button.closest('.develop-article-share');
-              const status=box.querySelector('[data-share-status]');
-              const shareData={title:document.querySelector('h1')?.textContent?.trim()||document.title,url:location.href.split('#')[0]};
-              if(navigator.share){
-                try{
-                  const imageMeta=document.querySelector('meta[property="og:image"]');
-                  const imageUrl=imageMeta?.content;
-                  let imageFile=null;
-                  if(imageUrl){
+              const title=document.querySelector('h1')?.textContent?.trim()||document.title;
+              const url=location.href.split('#')[0];
+              let sharedImage=null;
+              try{
+                const response=await fetch(imageUrl,{mode:'cors',credentials:'omit',cache:'force-cache'});
+                if(response.ok){
+                  const sourceBlob=await response.blob();
+                  if(sourceBlob.type.startsWith('image/')){
+                    let blob=sourceBlob;
                     try{
-                      const response=await fetch(new URL(imageUrl,location.href).href,{mode:'cors',credentials:'omit'});
-                      if(response.ok){
-                        const blob=await response.blob();
-                        if(blob.type.startsWith('image/')){
-                          const extension=(blob.type.split('/')[1]||'jpeg').replace('jpeg','jpg').split('+')[0];
-                          imageFile=new File([blob],`kumarism-share.${extension}`,{type:blob.type});
-                        }
-                      }
+                      const bitmap=await createImageBitmap(sourceBlob);
+                      const canvas=document.createElement('canvas');
+                      canvas.width=bitmap.width;canvas.height=bitmap.height;
+                      canvas.getContext('2d').drawImage(bitmap,0,0);
+                      blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9))||sourceBlob;
+                      bitmap.close?.();
                     }catch(_){}
+                    const mime=blob.type.startsWith('image/')?blob.type:sourceBlob.type;
+                    const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
+                    sharedImage=new File([blob],`kumarism-article.${ext}`,{type:mime});
                   }
-                  if(imageFile&&navigator.canShare?.({files:[imageFile]})){
-                    await navigator.share({...shareData,files:[imageFile]});
-                  }else{
-                    await navigator.share(shareData);
-                  }
-                  status.textContent='共有メニューを開きました。';
-                }catch(error){if(error?.name!=='AbortError')status.textContent='共有できませんでした。';}
-              }else{
-                try{await navigator.clipboard.writeText(shareData.url);status.textContent='記事URLをコピーしました。';}
-                catch{status.textContent='このブラウザでは共有できません。アドレス欄からURLをコピーしてください。';}
-              }
+                }
+              }catch(_){}
+              try{
+                if(sharedImage&&navigator.canShare?.({files:[sharedImage]})){
+                  await navigator.share({files:[sharedImage],title,text:`${title}\n${url}`});
+                }else if(navigator.share){
+                  await navigator.share({title,text:url,url});
+                }else{
+                  await navigator.clipboard.writeText(url);
+                  status.textContent='記事URLをコピーしました。';
+                  return;
+                }
+                status.textContent='共有メニューを開きました。';
+              }catch(error){if(error?.name!=='AbortError')status.textContent='共有できませんでした。URLをコピーして共有してください。';}
             });
           });})();
           </script>"""
