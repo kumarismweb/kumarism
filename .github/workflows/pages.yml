@@ -77,24 +77,25 @@ jobs:
           root = Path('site-src/dist')
           fallback = 'https://kumarismweb.github.io/kumarism/images/uploads/IMG_0085-1.jpeg'
           def has_meta(head, attr, key):
-              return re.search(r'<meta\\b(?=[^>]*\\b' + attr + r'=["\\']' + re.escape(key) + r'["\\'])[^>]*>', head, re.I) is not None
+              pattern = r"""<meta\\b(?=[^>]*\\b""" + attr + r"""=["']""" + re.escape(key) + r"""["'])[^>]*>"""
+              return re.search(pattern, head, re.I) is not None
           def add_meta(head, attr, key, content):
               if has_meta(head, attr, key):
                   return head
-              return head.replace('</head>', f'<meta {attr}="{key}" content="{content}"></head>', 1)
+              return head + f'<meta {attr}="{key}" content="{content}" />'
           for path in root.rglob('*.html'):
               html = path.read_text(encoding='utf-8')
-              match = re.search(r'<head\\b[^>]*>(.*?)</head>', html, re.I | re.S)
+              match = re.search(r"<head\\b[^>]*>(.*?)</head>", html, re.I | re.S)
               if not match:
                   continue
               head = match.group(1)
-              title_match = re.search(r'<title[^>]*>(.*?)</title>', head, re.I | re.S)
-              title = re.sub(r'\\s+', ' ', title_match.group(1)).strip() if title_match else 'Kumarism くまりずむ'
-              desc_match = re.search(r'<meta\\b(?=[^>]*\\bname=["\\']description["\\'])[^>]*\\bcontent=["\\']([^"\\']*)["\\'][^>]*>', head, re.I)
+              title_match = re.search(r"<title[^>]*>(.*?)</title>", head, re.I | re.S)
+              title = re.sub(r"\\s+", " ", title_match.group(1)).strip() if title_match else 'Kumarism くまりずむ'
+              desc_match = re.search(r"""<meta\\b(?=[^>]*\\bname=["']description["'])(?=[^>]*\\bcontent=["']([^"']*)["'])[^>]*>""", head, re.I)
               description = desc_match.group(1) if desc_match else '熊本の観光・グルメ・旅の魅力を、Kumarismがメンバーの目線でお届けします。'
-              canonical_match = re.search(r'<link\\b(?=[^>]*\\brel=["\\']canonical["\\'])[^>]*\\bhref=["\\']([^"\\']+)["\\'][^>]*>', head, re.I)
+              canonical_match = re.search(r"""<link\\b(?=[^>]*\\brel=["']canonical["'])(?=[^>]*\\bhref=["']([^"']+)["'])[^>]*>""", head, re.I)
               page_url = canonical_match.group(1) if canonical_match else 'https://kumarismweb.github.io/kumarism/'
-              image_match = re.search(r'<meta\\b(?=[^>]*\\bproperty=["\\']og:image["\\'])[^>]*\\bcontent=["\\']([^"\\']+)["\\'][^>]*>', head, re.I)
+              image_match = re.search(r"""<meta\\b(?=[^>]*\\bproperty=["']og:image["'])(?=[^>]*\\bcontent=["']([^"']+)["'])[^>]*>""", head, re.I)
               image_url = image_match.group(1) if image_match else fallback
               article = '/articles/' in page_url
               entries = [
@@ -116,14 +117,14 @@ jobs:
               html = html[:match.start(1)] + head + html[match.end(1):]
               def normalize_img(m):
                   tag = m.group(0)
-                  if not re.search(r'\\balt\\s*=',tag,re.I):
+                  if not re.search(r"\\balt\\s*=",tag,re.I):
                       tag = tag[:-1] + ' alt="記事内の写真">'
-                  if not re.search(r'\\bdecoding\\s*=',tag,re.I):
+                  if not re.search(r"\\bdecoding\\s*=",tag,re.I):
                       tag = tag[:-1] + ' decoding="async">'
-                  if not re.search(r'\\bloading\\s*=',tag,re.I) and not re.search(r'\\bfetchpriority=["\\']high["\\']',tag,re.I):
+                  if not re.search(r"\\bloading\\s*=",tag,re.I) and not re.search(r"""\\bfetchpriority=["']high["']""",tag,re.I):
                       tag = tag[:-1] + ' loading="lazy">'
                   return tag
-              html = re.sub(r'<img\\b[^>]*>',normalize_img,html,flags=re.I)
+              html = re.sub(r"<img\\b[^>]*>",normalize_img,html,flags=re.I)
               path.write_text(html,encoding='utf-8')
           print('Open Graph/Twitter metadata and image alt/loading attributes checked across generated pages.')
           PY
