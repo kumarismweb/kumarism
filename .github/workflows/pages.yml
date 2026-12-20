@@ -148,3 +148,5 @@ jobs:
         uses: actions/deploy-pages@v4
 # Rebuild public site after WordPress content migration.
 # Trigger rebuild for the dedicated Kumagoro favicon PNG.
+
+# Trigger develop preview deployment after workflow consolidation.
