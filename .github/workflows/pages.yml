@@ -148,3 +148,4 @@ jobs:
         uses: actions/deploy-pages@v4
 # Rebuild public site after WordPress content migration.
 # Trigger rebuild for the dedicated Kumagoro favicon PNG.
+# The develop preview is assembled under dist/develop.
