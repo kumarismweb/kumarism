@@ -171,6 +171,7 @@ jobs:
           cp pages-develop/src/main.js pages-develop/src/style.css site-src/dist/develop/src/
           python3 - <<'PY'
           from pathlib import Path
+          import re
           root = Path('site-src/dist/develop')
           suffixes = {'.html', '.htm', '.css', '.js', '.mjs', '.json', '.xml', '.txt', '.svg', '.webmanifest'}
           for path in root.rglob('*'):
@@ -320,33 +321,45 @@ jobs:
           root = Path('site-src/dist/develop/articles')
           style = """<style id="develop-heading-hierarchy">
           .article-content h2,.article-content h3,.article-content h4,.article-content h5{box-sizing:border-box;position:relative;line-height:1.55;overflow-wrap:anywhere;scroll-margin-top:1.5rem}
-          /* SANGO heading block: black text uses a soft blue title panel and check icon. */
-          .article-content h2.sgb-heading:has(.sgb-heading__text){margin:2.5em 0 1em;padding:.72em 1em;border:1px solid #c9e1ed;border-left:6px solid #3288b8;border-radius:8px;background:linear-gradient(105deg,#eaf5fb 0%,#f7fbfd 72%,#fff 100%);color:#304653;font-size:1.42em;font-weight:800;box-shadow:0 3px 10px rgba(39,104,145,.07)}
-          .article-content h2.sgb-heading:has(.sgb-heading__text) .sgb-heading__inner{display:flex;align-items:center;gap:.55em;background:transparent!important;border:0!important}
-          .article-content h2.sgb-heading:has(.sgb-heading__text) .sgb-heading__text{color:#304653!important}
-          .article-content h2.sgb-heading:has(.sgb-heading__text) i{color:#3288b8!important}
-          /* Blue text headings (.keiko_blue): editorial underline, no filled card. */
-          .article-content h2:has(> .keiko_blue),.article-content h2:has(.keiko_blue){margin:2.35em 0 .9em;padding:0 0 .48em;border:0;border-bottom:2px solid #c8e2f0;border-radius:0;background:transparent;color:#287da3;font-size:1.52em;font-weight:850;letter-spacing:.01em;box-shadow:none}
-          .article-content h2:has(.keiko_blue)::after{content:"";position:absolute;left:0;bottom:-2px;width:min(5.5em,38%);height:4px;border-radius:4px;background:linear-gradient(90deg,#287da3,#79bad5)}
-          .article-content h2:has(.keiko_blue) .keiko_blue{color:#287da3!important}
-          /* Other explicit heading text colors keep their own visual identity. */
-          .article-content h2:has(.keiko_yellow){padding:.55em .8em;border:1px solid #efd9a7;border-left:6px solid #d6a33d;border-radius:5px;background:#fff9eb;color:#76571c;box-shadow:none}
-          .article-content h2:has(.keiko_yellow)::after{display:none}
-          /* Fallback for ordinary uncolored H2 headings. */
-          .article-content h2:not(.sgb-heading):not(:has(.keiko_blue)):not(:has(.keiko_yellow)){margin:2.35em 0 .9em;padding:.25em 0 .45em;border:0;border-bottom:1px solid #d9e5eb;border-radius:0;background:transparent;color:#304653;font-size:1.48em;font-weight:800;box-shadow:none}
-          .article-content h3{margin:2em 0 .85em;padding:.15em 0 .48em .82em;border:0;border-bottom:1px solid #a8cadb;color:#286d8b;font-size:1.3em;font-weight:800}
-          .article-content h3::before{content:"";position:absolute;left:0;top:.12em;bottom:.55em;width:5px;border-radius:5px;background:linear-gradient(180deg,#2d86ad,#8bc4d8)}
-          .article-content h3::after{content:"";display:block;width:4.4em;margin-top:.45em;border-bottom:3px solid #4d9cbb}
-          .article-content h4{margin:1.65em 0 .65em;padding:.5em .8em;border:1px solid #d8e8ef;border-radius:8px;background:#f7fbfd;color:#315f76;font-size:1.12em;font-weight:780}
-          .article-content h5{display:table;margin:1.4em 0 .55em;padding:.24em .75em;border:1px dashed #9ebfce;border-radius:999px;background:#fff;color:#466e80;font-size:1em;font-weight:750;letter-spacing:.02em}
-          .article-content h2+h3,.article-content h3+h4,.article-content h4+h5{margin-top:1.05em}
-          @media(max-width:600px){.article-content h2{font-size:1.28em!important}.article-content h3{font-size:1.17em}.article-content h4{font-size:1.04em}.article-content h5{font-size:.96em}}
+          /* Black SANGO headings are section dividers; calm panel, not a generic card. */
+          .article-content h2[data-heading-color="black"]{display:block;margin:2.6em 0 1.05em;padding:.72em 1em;border:0;border-left:5px solid #3288b8;border-radius:2px 8px 8px 2px;background:#edf5f9;color:#2d4351;font-size:1.36em;font-weight:800;letter-spacing:.01em;box-shadow:inset 0 -1px #d7e7ef}
+          .article-content h2[data-heading-color="black"] .sgb-heading__inner{display:flex;align-items:center;gap:.62em;background:transparent!important;border:0!important;padding:0!important}
+          .article-content h2[data-heading-color="black"] .sgb-heading__text{color:#2d4351!important}
+          .article-content h2[data-heading-color="black"] .sgb-heading__inner i{display:inline-grid;place-items:center;flex:0 0 1.55em;width:1.55em;height:1.55em;border-radius:50%;background:#3288b8;color:#fff!important;font-size:.72em}
+          /* Blue text headings retain their blue text, with a clean editorial rule. */
+          .article-content h2[data-heading-color="blue"]{margin:2.25em 0 .9em;padding:.12em 0 .48em;border:0;border-bottom:1px solid #c8dce7;border-radius:0;background:transparent;color:#287da3;font-size:1.48em;font-weight:850;letter-spacing:.005em;box-shadow:none}
+          .article-content h2[data-heading-color="blue"]::after{content:"";position:absolute;left:0;bottom:-2px;width:3.4em;height:4px;border-radius:2px;background:#3288b8}
+          .article-content h2[data-heading-color="blue"] .keiko_blue{color:#287da3!important}
+          /* Yellow text is a warm accent, visually separate from the blue subheadings. */
+          .article-content h2[data-heading-color="yellow"]{margin:2.25em 0 .9em;padding:.48em .78em;border:1px solid #ead9b4;border-left:5px solid #d2a34c;border-radius:4px;background:#fffaf0;color:#76551e;font-size:1.4em;font-weight:800;box-shadow:none}
+          .article-content h2[data-heading-color="yellow"] .keiko_yellow{color:#9a6b20!important}
+          .article-content h2[data-heading-color="plain"]{margin:2.25em 0 .9em;padding:.15em 0 .45em;border:0;border-bottom:1px solid #d9e5eb;border-radius:0;background:transparent;color:#304653;font-size:1.42em;font-weight:800;box-shadow:none}
+          .article-content h3{margin:1.9em 0 .8em;padding:.12em 0 .42em .78em;border:0;border-bottom:1px solid #d3e3eb;color:#315f76;font-size:1.24em;font-weight:800}
+          .article-content h3::before{content:"";position:absolute;left:0;top:.12em;bottom:.5em;width:4px;border-radius:3px;background:#70aeca}
+          .article-content h3::after{content:none}
+          .article-content h4{margin:1.55em 0 .6em;padding:.42em .72em;border:0;border-left:3px solid #8eb8cc;background:#f5f9fb;color:#315f76;font-size:1.1em;font-weight:750}
+          .article-content h5{display:table;margin:1.3em 0 .5em;padding:.2em .55em;border-bottom:1px dotted #9ebfce;color:#466e80;font-size:1em;font-weight:750}
+          .article-content h2+h3,.article-content h3+h4,.article-content h4+h5{margin-top:1em}
+          @media(max-width:600px){.article-content h2[data-heading-color="black"]{font-size:1.22em;padding:.62em .72em}.article-content h2[data-heading-color="blue"]{font-size:1.3em}.article-content h2[data-heading-color="yellow"]{font-size:1.2em}.article-content h3{font-size:1.14em}}
           </style>"""
           updated=0
           for path in root.rglob('index.html'):
               html=path.read_text(encoding='utf-8')
               if 'id="develop-heading-hierarchy"' in html:
                   html=re.sub(r'<style id="develop-heading-hierarchy">.*?</style>','',html,flags=re.S)
+              def mark_h2(match):
+                  opening, inner, closing = match.group(1), match.group(3), match.group(4)
+                  classes = re.search(r'\\bclass=["\\']([^"\\']*)["\\']', opening, re.I)
+                  class_text = classes.group(1) if classes else ''
+                  if 'sgb-heading' in class_text or 'sgb-heading__text' in inner:
+                      color = 'black'
+                  else:
+                      color_match = re.search(r'class=["\\']([^"\\']*\\bkeiko_(?:blue|yellow)\\b[^"\\']*)["\\']', inner, re.I)
+                      color = 'blue' if color_match and 'keiko_blue' in color_match.group(1) else ('yellow' if color_match else 'plain')
+                  opening = re.sub(r'\\sdata-heading-color=["\\'][^"\\']*["\\']', '', opening, flags=re.I)
+                  return opening + ' data-heading-color="' + color + '">' + inner + closing
+              html=re.sub(r'(<h2\\b[^>]*)(>)(.*?)(</h2>)',
+                          lambda m: mark_h2(m), html, flags=re.I|re.S)
               if re.search(r'</head>',html,re.I):
                   html=re.sub(r'</head>',lambda m: style+m.group(0),html,count=1,flags=re.I)
                   path.write_text(html,encoding='utf-8')
