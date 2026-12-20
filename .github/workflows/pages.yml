@@ -71,13 +71,15 @@ jobs:
           npm run build
       - name: Optimize generated image assets
         run: node site-src/scripts/optimize-images.mjs site-src/dist
+      - name: Generate branded social preview image
+        run: node site-src/scripts/create-og-image.mjs site-src/dist
       - name: Add social metadata and normalize image attributes
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
           root = Path('site-src/dist')
-          fallback = 'https://kumarismweb.github.io/kumarism/images/uploads/IMG_0085-1.jpeg'
+          fallback = 'https://kumarismweb.github.io/kumarism/images/og-kumarism.jpg'
           def has_meta(head, attr, key):
               pattern = r"""<meta\b(?=[^>]*\b""" + attr + r"""=["']""" + re.escape(key) + r"""["'])[^>]*>"""
               return re.search(pattern, head, re.I) is not None
