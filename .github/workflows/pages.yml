@@ -175,8 +175,8 @@ jobs:
                   continue
               if re.search(r'</head>', html, flags=re.I):
                   html = re.sub(r'</head>', style + '</head>', html, count=1, flags=re.I)
-              if re.search(r'<body\\b[^>]*>', html, flags=re.I):
-                  html = re.sub(r'(<body\\b[^>]*>)', r'\\1' + notice, html, count=1, flags=re.I)
+              if re.search(r'<body[^>]*>', html, flags=re.I):
+                  html = re.sub(r'(<body[^>]*>)', lambda match: match.group(1) + notice, html, count=1, flags=re.I)
               else:
                   html = notice + html
               if re.search(r'</body>', html, flags=re.I):
