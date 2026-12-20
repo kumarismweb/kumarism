@@ -79,8 +79,9 @@ jobs:
           from pathlib import Path
           import re
           from html import escape
+          from urllib.parse import urljoin
           root = Path('site-src/dist')
-          fallback = 'https://kumarismweb.github.io/kumarism/images/og-kumarism.jpg'
+          fallback = 'https://kumarismweb.github.io/kumarism/images/first-post.webp'
           def has_meta(head, attr, key):
               pattern = r"""<meta\b(?=[^>]*\b""" + attr + r"""=["']""" + re.escape(key) + r"""["'])[^>]*>"""
               return re.search(pattern, head, re.I) is not None
@@ -101,7 +102,16 @@ jobs:
               canonical_match = re.search(r"""<link\b(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']([^"']+)["'])[^>]*>""", head, re.I)
               page_url = canonical_match.group(1) if canonical_match else 'https://kumarismweb.github.io/kumarism/'
               image_match = re.search(r"""<meta\b(?=[^>]*\bproperty=["']og:image["'])(?=[^>]*\bcontent=["']([^"']+)["'])[^>]*>""", head, re.I)
-              image_url = image_match.group(1) if image_match else fallback
+              image_url = image_match.group(1).strip() if image_match else ''
+              if not image_url:
+                  article_image = re.search(r"""<img\b(?=[^>]*\bclass=["'][^"']*\barticle-thumbnail\b[^"']*["'])(?=[^>]*\bsrc=["']([^"']+)["'])[^>]*>""", html, re.I)
+                  if not article_image:
+                      article_image = re.search(r"""<img\b(?=[^>]*\bsrc=["']([^"']+)["'])[^>]*>""", html, re.I)
+                  if article_image:
+                      image_url = article_image.group(1).strip()
+              image_url = urljoin(page_url, image_url) if image_url else fallback
+              if not image_url.startswith(('https://', 'http://')):
+                  image_url = fallback
               article = '/articles/' in page_url
               entries = [
                   ('property','og:site_name','Kumarism くまりずむ'),
