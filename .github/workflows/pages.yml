@@ -182,7 +182,7 @@ jobs:
                   # Rewrite each original site-root prefix once. The negative lookaheads
                   # prevent an already rewritten /develop/ URL from being rewritten again.
                   data = data.replace('https://kumarismweb.github.io/kumarism/', 'https://kumarismweb.github.io/kumarism/develop/')
-                  data = re.sub(r'(?<!github\\.io)/kumarism/(?!develop/)', '/kumarism/develop/', data)
+                  data = re.sub(r'(?<![A-Za-z0-9.-])/kumarism/(?!develop/)', '/kumarism/develop/', data)
                   path.write_text(data, encoding='utf-8')
           PY
       - name: Verify editor post index
@@ -399,7 +399,11 @@ jobs:
             if(cover){cover.src=imageUrl;cover.onerror=()=>{if(cover.src!==fallbackImage)cover.src=fallbackImage;};}
             button.addEventListener('click',()=>{
               const title=document.querySelector('h1')?.textContent?.trim()||document.title;
-              const url=location.href.split('#')[0];
+              const shareUrl=new URL(location.href);
+            shareUrl.pathname=shareUrl.pathname.replace(/(?:\\/develop){2,}(?=\\/|$)/g,'/develop');
+            shareUrl.search='';
+            shareUrl.hash='';
+            const url=shareUrl.href;
               if(typeof navigator.share==='function'){
                 navigator.share({title,url}).catch(error=>{
                   if(error?.name!=='AbortError'&&status)status.textContent='共有を開始できませんでした。もう一度お試しください。';
