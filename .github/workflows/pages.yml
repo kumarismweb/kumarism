@@ -203,6 +203,32 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify deployed sitemap is publicly retrievable
+        run: |
+          set -euo pipefail
+          URL='https://kumarismweb.github.io/kumarism/sitemap.xml'
+          curl --fail --silent --show-error --location --retry 12 --retry-delay 5 --retry-all-errors \\
+            --dump-header /tmp/sitemap-headers.txt --output /tmp/sitemap.xml "$URL"
+          echo '--- Sitemap response headers ---'
+          cat /tmp/sitemap-headers.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          headers = Path('/tmp/sitemap-headers.txt').read_text(errors='replace').lower()
+          body = Path('/tmp/sitemap.xml').read_bytes()
+          if '200' not in headers.splitlines()[-1]:
+              raise SystemExit('Public sitemap did not return HTTP 200')
+          if not (b'application/xml' in headers.encode() or b'text/xml' in headers.encode() or b'application/octet-stream' in headers.encode()):
+              raise SystemExit('Unexpected sitemap Content-Type')
+          root = ET.fromstring(body)
+          ns = {'sm': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+          locs = [node.text or '' for node in root.findall('sm:url/sm:loc', ns)]
+          if not locs:
+              raise SystemExit('Public sitemap contains no URL entries')
+          if any(not url.startswith('https://kumarismweb.github.io/kumarism/') for url in locs):
+              raise SystemExit('Public sitemap contains an unexpected URL')
+          print(f'Public sitemap verified: {len(locs)} URLs')
+          PY
 # Rebuild public site after WordPress content migration.
 # Trigger rebuild for the dedicated Kumagoro favicon PNG.
 
