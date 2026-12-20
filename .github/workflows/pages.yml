@@ -117,12 +117,12 @@ jobs:
                   ('name','twitter:description',description),
                   ('name','twitter:image',image_url)
               ]
-              image_type = 'image/png' if re.search(r'\\.png(?:[?#]|$)', image_url, re.I) else ('image/webp' if re.search(r'\\.webp(?:[?#]|$)', image_url, re.I) else 'image/jpeg')
+              image_type = 'image/png' if re.search(r'\.png(?:[?#]|$)', image_url, re.I) else ('image/webp' if re.search(r'\.webp(?:[?#]|$)', image_url, re.I) else 'image/jpeg')
               entries.extend([
                   ('property','og:image:secure_url',image_url),
                   ('property','og:image:type',image_type)
               ])
-              dimensions = re.search(r'-(\\d+)x(\\d+)\\.(?:jpe?g|png|webp)(?:[?#]|$)', image_url, re.I)
+              dimensions = re.search(r'-(\d+)x(\d+)\.(?:jpe?g|png|webp)(?:[?#]|$)', image_url, re.I)
               if dimensions:
                   entries.extend([
                       ('property','og:image:width',dimensions.group(1)),
