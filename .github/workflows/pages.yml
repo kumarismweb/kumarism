@@ -34,7 +34,6 @@ jobs:
           ref: main
           path: pages-main
       - name: Checkout develop editor files
-        if: github.ref_name == 'develop'
         uses: actions/checkout@v4
         with:
           ref: develop
@@ -84,7 +83,7 @@ jobs:
           cp pages-main/src/main.js pages-main/src/style.css site-src/dist/src/
           touch site-src/dist/.nojekyll
       - name: Assemble develop preview under /develop/
-        if: github.ref_name == 'develop' && (github.event_name != 'schedule' || steps.due.outputs.due == 'true')
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           mkdir -p develop-preview
           cp -a site-src/dist/. develop-preview/
@@ -138,7 +137,7 @@ jobs:
             exit 1
           fi
       - name: Add migration notice and social links to every develop page
-        if: github.ref_name == 'develop' && (github.event_name != 'schedule' || steps.due.outputs.due == 'true')
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           python3 - <<'PY'
           from pathlib import Path
