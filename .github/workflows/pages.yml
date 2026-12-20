@@ -137,6 +137,58 @@ jobs:
             echo "Obsolete domain reference found in generated site."
             exit 1
           fi
+      - name: Add migration notice and social links to every develop page
+        if: github.ref_name == 'develop' && (github.event_name != 'schedule' || steps.due.outputs.due == 'true')
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path('site-src/dist/develop')
+          style = """
+          <style id="develop-migration-social-style">
+          .develop-migration-notice{box-sizing:border-box;padding:10px 18px;background:#eaf5fb;border-bottom:1px solid #c8e1ef;color:#24536c;text-align:center;font-size:14px;line-height:1.7}
+          .develop-migration-notice a{color:#17658f;font-weight:700;text-decoration:underline}
+          .develop-social-footer{box-sizing:border-box;padding:24px 18px;background:#f1f7fa;border-top:1px solid #d9e7ee;text-align:center;color:#35586a;font-size:14px}
+          .develop-social-footer strong{display:block;margin-bottom:10px;font-size:15px}
+          .develop-social-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+          .develop-social-links a{display:inline-flex;align-items:center;justify-content:center;min-width:112px;padding:9px 16px;border:1px solid #b7d0df;border-radius:999px;background:#fff;color:#24536c;font-weight:700;text-decoration:none}
+          .develop-social-links a:hover{background:#e4f1f8}
+          </style>
+          """
+          notice = ('<aside class="develop-migration-notice" role="status">'
+                    'このサイトは <strong>kumarism.jp</strong> から新しいサイトへの移行・整備を進めている開発版です。'
+                    '一部のページや表示は今後変更される場合があります。'
+                    '<a href="https://kumarism.jp/" target="_blank" rel="noopener noreferrer">旧サイトはこちら</a>'
+                    '</aside>')
+          footer = ('<footer class="develop-social-footer">'
+                    '<strong>Kumarism公式SNS</strong>'
+                    '<nav class="develop-social-links" aria-label="Kumarism公式SNS">'
+                    '<a href="https://www.instagram.com/kumarism2016/" target="_blank" rel="noopener noreferrer">Instagram</a>'
+                    '<a href="https://x.com/kumarism2016" target="_blank" rel="noopener noreferrer">X（旧Twitter）</a>'
+                    '</nav></footer>')
+
+          updated = 0
+          for path in root.rglob('*.html'):
+              html = path.read_text(encoding='utf-8')
+              if 'develop-migration-notice' in html or 'develop-social-footer' in html:
+                  continue
+              if re.search(r'</head>', html, flags=re.I):
+                  html = re.sub(r'</head>', style + '</head>', html, count=1, flags=re.I)
+              if re.search(r'<body\\b[^>]*>', html, flags=re.I):
+                  html = re.sub(r'(<body\\b[^>]*>)', r'\\1' + notice, html, count=1, flags=re.I)
+              else:
+                  html = notice + html
+              if re.search(r'</body>', html, flags=re.I):
+                  html = re.sub(r'</body>', footer + '</body>', html, count=1, flags=re.I)
+              else:
+                  html += footer
+              path.write_text(html, encoding='utf-8')
+              updated += 1
+          print(f'Added migration notice and official social links to {updated} develop HTML pages')
+          if updated == 0:
+              raise SystemExit('No develop HTML pages were updated')
+          PY
       - name: Upload Pages artifact
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         uses: actions/upload-pages-artifact@v3
