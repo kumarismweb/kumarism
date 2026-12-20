@@ -80,3 +80,17 @@
 .article-content .article-button-wrap{text-align:center;margin:1.7em 0}
 .article-content .article-button{display:inline-block;padding:.75em 1.6em;border:1px solid var(--brand);border-radius:999px;background:var(--brand);color:#fff!important;font-weight:700;text-decoration:none;box-shadow:0 3px 0 rgba(36,111,155,.18);transition:transform .15s,background .15s}
 .article-content .article-button:hover{background:var(--brand-dark);transform:translateY(-1px)}
+
+
+/* 見出しの青い丸・装飾マーカーを記事全体で無効化 */
+.article-content :is(h1,h2,h3,h4,h5,h6)::before,
+.article-content :is(h1,h2,h3,h4,h5,h6)::marker,
+.prose :is(h1,h2,h3,h4,h5,h6)::before,
+.prose :is(h1,h2,h3,h4,h5,h6)::marker {
+  content: none !important;
+  display: none !important;
+}
+.article-content :is(h1,h2,h3,h4,h5,h6) > :is(.heading-marker,.heading-icon,.heading-dot,.title-marker),
+.prose :is(h1,h2,h3,h4,h5,h6) > :is(.heading-marker,.heading-icon,.heading-dot,.title-marker) {
+  display: none !important;
+}
