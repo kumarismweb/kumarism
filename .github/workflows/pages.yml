@@ -186,8 +186,8 @@ jobs:
               else:
                   html = notice + html
               # Keep the SNS links inside the site's existing footer, not after </body>.
-              if re.search(r'<div[^>]+class=["'][^"']*footer-bottom', html, flags=re.I):
-                  html = re.sub(r'(<div[^>]+class=["'][^"']*footer-bottom[^>]*>)', footer + r'\\1', html, count=1, flags=re.I)
+              if re.search(r'<div[^>]*footer-bottom[^>]*>', html, flags=re.I):
+                  html = re.sub(r'(<div[^>]*footer-bottom[^>]*>)', lambda match: footer + match.group(1), html, count=1, flags=re.I)
               elif re.search(r'</footer>', html, flags=re.I):
                   html = re.sub(r'</footer>', footer + '</footer>', html, count=1, flags=re.I)
               elif re.search(r'</body>', html, flags=re.I):
