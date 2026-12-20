@@ -6,7 +6,7 @@ on:
   schedule:
     - cron: "0 * * * *"
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - "editor/**"
       - "src/**"
@@ -28,6 +28,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: pages
+      - name: Checkout main editor files
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: pages-main
+      - name: Checkout develop editor files
+        if: github.ref_name == 'develop'
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+          path: pages-develop
       - name: Checkout public site source
         uses: actions/checkout@v4
         with:
@@ -69,9 +80,32 @@ jobs:
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           mkdir -p site-src/dist/editor site-src/dist/src
-          cp pages/editor/index.html site-src/dist/editor/index.html
-          cp pages/src/main.js pages/src/style.css site-src/dist/src/
+          cp pages-main/editor/index.html site-src/dist/editor/index.html
+          cp pages-main/src/main.js pages-main/src/style.css site-src/dist/src/
           touch site-src/dist/.nojekyll
+      - name: Assemble develop preview under /develop/
+        if: github.ref_name == 'develop' && (github.event_name != 'schedule' || steps.due.outputs.due == 'true')
+        run: |
+          mkdir -p develop-preview
+          cp -a site-src/dist/. develop-preview/
+          mkdir -p site-src/dist/develop
+          cp -a develop-preview/. site-src/dist/develop/
+          cp pages-develop/editor/index.html site-src/dist/develop/editor/index.html
+          cp pages-develop/src/main.js pages-develop/src/style.css site-src/dist/develop/src/
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('site-src/dist/develop')
+          suffixes = {'.html', '.htm', '.css', '.js', '.mjs', '.json', '.xml', '.txt', '.svg', '.webmanifest'}
+          for path in root.rglob('*'):
+              if path.is_file() and path.suffix.lower() in suffixes:
+                  try:
+                      data = path.read_text(encoding='utf-8')
+                  except UnicodeDecodeError:
+                      continue
+                  data = data.replace('https://kumarismweb.github.io/kumarism/', 'https://kumarismweb.github.io/kumarism/develop/')
+                  data = data.replace('/kumarism/', '/kumarism/develop/')
+                  path.write_text(data, encoding='utf-8')
+          PY
       - name: Verify editor post index
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
