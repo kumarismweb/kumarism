@@ -78,6 +78,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
+          from html import escape
           root = Path('site-src/dist')
           fallback = 'https://kumarismweb.github.io/kumarism/images/og-kumarism.jpg'
           def has_meta(head, attr, key):
@@ -110,6 +111,9 @@ jobs:
                   ('property','og:description',description),
                   ('property','og:url',page_url),
                   ('property','og:image',image_url),
+                  ('property','og:image:width','1200'),
+                  ('property','og:image:height','630'),
+                  ('property','og:image:type','image/jpeg'),
                   ('property','og:image:alt','Kumarismの活動風景・熊本の魅力を紹介する写真'),
                   ('name','twitter:card','summary_large_image'),
                   ('name','twitter:title',title),
@@ -117,7 +121,7 @@ jobs:
                   ('name','twitter:image',image_url)
               ]
               for attr,key,value in entries:
-                  head = add_meta(head,attr,key,value.replace('&','&amp;').replace('"','&quot;'))
+                  head = add_meta(head,attr,key,escape(value, quote=True))
               html = html[:match.start(1)] + head + html[match.end(1):]
               def normalize_img(m):
                   tag = m.group(0)
