@@ -77,11 +77,11 @@ jobs:
           from pathlib import Path
           import re
           root = Path('site-src/dist')
-          pattern = re.compile(r'(href=[\"\'])([^\"\']*styles/site\\.css)(?:\\?[^\"\']*)?([\"\'])')
+          pattern = re.compile(r"""(href=["'])([^"']*styles/site[.]css)(?:[?][^"']*)?(["'])""")
           changed = 0
           for path in root.rglob('*.html'):
               html = path.read_text(encoding='utf-8')
-              updated, count = pattern.subn(r'\\1\\2?v=20261220-mobile2\\3', html)
+              updated, count = pattern.subn(lambda m: m.group(1) + m.group(2) + '?v=20261220-mobile2' + m.group(3), html)
               if count:
                   path.write_text(updated, encoding='utf-8')
                   changed += count
