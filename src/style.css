@@ -307,3 +307,61 @@
   .writing-area{padding:14px 9px 34px;}
   .post-title{font-size:24px;}
 }
+
+
+/* Mobile usability v2 — match the editor's real DOM and force readable sizing. */
+@media (max-width: 760px) {
+  html, body { min-width: 320px !important; width: 100% !important; max-width: 100% !important; overflow-x: hidden !important; font-size: 16px !important; -webkit-text-size-adjust: 100%; }
+  #app { width: 100% !important; max-width: 100% !important; overflow-x: clip; }
+  #app > header { min-height: 54px !important; height: auto !important; padding: 8px 10px !important; display: flex !important; flex-wrap: wrap !important; gap: 7px !important; }
+  #app > header .brand { font-size: 16px !important; }
+  #app > header #who { max-width: 34vw; font-size: 11px !important; overflow-wrap: anywhere; }
+  #app > header .btn { min-height: 40px !important; padding: 8px 10px !important; font-size: 13px !important; }
+  .layout { display: block !important; width: 100% !important; min-height: calc(100vh - 70px) !important; }
+  .workspace { display: flex !important; width: 100% !important; height: auto !important; min-height: 0 !important; flex-direction: row !important; gap: 7px !important; overflow-x: auto !important; padding: 8px 10px !important; border: 0 !important; border-bottom: 1px solid #dcdcde !important; }
+  .workspace p, .workspace .repo, .workspace hr, .workspace small { display: none !important; }
+  .workspace .nav { flex: 0 0 auto !important; width: auto !important; min-height: 40px !important; padding: 8px 12px !important; font-size: 13px !important; white-space: nowrap !important; }
+  .area { display: block !important; width: 100% !important; min-width: 0 !important; padding: 14px 10px !important; }
+  .head { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 10px !important; }
+  .head h1 { font-size: 22px !important; line-height: 1.4 !important; }
+  .area > .card { width: 100% !important; max-width: 100% !important; min-width: 0 !important; padding: 14px !important; overflow-x: auto !important; }
+  .area > .card table { width: 100% !important; min-width: 0 !important; font-size: 13px !important; }
+  .area > .card th, .area > .card td { padding: 9px 7px !important; overflow-wrap: anywhere; }
+  .login { display: grid !important; grid-template-columns: minmax(0,1fr) !important; width: 100% !important; max-width: 560px !important; gap: 18px !important; margin: 0 auto !important; padding: 28px 14px !important; }
+  .login h1 { font-size: clamp(27px, 8vw, 36px) !important; line-height: 1.35 !important; }
+  .login p, .login label { font-size: 15px !important; line-height: 1.75 !important; }
+  .login input { width: 100% !important; min-height: 48px !important; font-size: 16px !important; }
+  .login .btn { min-height: 46px !important; font-size: 15px !important; }
+  .editor-shell { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  .editing-post .editor-topbar { position: sticky !important; top: 0 !important; z-index: 60 !important; display: flex !important; flex-wrap: nowrap !important; width: 100% !important; min-height: 54px !important; height: 54px !important; gap: 5px !important; padding: 5px 7px !important; overflow: hidden !important; }
+  .editing-post .editor-topbar .editor-docname { display: none !important; }
+  .editing-post .editor-topbar .save-state { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; white-space: nowrap !important; font-size: 10px !important; }
+  .editing-post .editor-topbar .top-actions { display: flex !important; flex: 0 1 auto !important; gap: 4px !important; min-width: 0 !important; overflow-x: auto !important; }
+  .editing-post .editor-topbar .btn, .editing-post .editor-topbar .icon-btn { flex: 0 0 auto !important; min-width: 36px !important; min-height: 38px !important; padding: 6px 8px !important; font-size: 12px !important; white-space: nowrap !important; }
+  .editing-post .editor-workspace, .editing-post .editor-workspace.left-library-hidden, .editing-post .editor-workspace.right-settings-hidden, .editing-post .editor-workspace.left-library-hidden.right-settings-hidden { display: block !important; position: static !important; width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+  .editing-post .editor-workspace .writing-area { display: block !important; width: 100% !important; max-width: none !important; min-width: 0 !important; height: auto !important; min-height: calc(100vh - 54px) !important; padding: 18px 13px 40px !important; overflow: visible !important; }
+  .editing-post .editor-workspace .writing-inner { width: 100% !important; max-width: 100% !important; min-width: 0 !important; margin: 0 auto !important; }
+  .editing-post .post-title { display: block !important; width: 100% !important; max-width: 100% !important; min-height: 54px !important; font-size: 25px !important; line-height: 1.45 !important; }
+  .editing-post .block-toolbar { display: flex !important; flex-wrap: nowrap !important; width: 100% !important; max-width: 100% !important; overflow-x: auto !important; gap: 4px !important; padding: 7px 0 !important; -webkit-overflow-scrolling: touch; }
+  .editing-post .block-toolbar button { flex: 0 0 38px !important; min-width: 38px !important; min-height: 40px !important; font-size: 13px !important; }
+  .editing-post #visual-editor { display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; min-height: 55vh !important; height: auto !important; max-height: none !important; padding: 12px 0 !important; font-size: 16px !important; line-height: 1.9 !important; overflow: visible !important; overflow-wrap: anywhere !important; }
+  .editing-post #visual-editor img, .editing-post #visual-editor video, .editing-post #visual-editor iframe { max-width: 100% !important; }
+  .editing-post #visual-editor table { display: block !important; width: 100% !important; max-width: 100% !important; overflow-x: auto !important; }
+  .editing-post .editor-workspace .block-library, .editing-post .editor-workspace .settings-sidebar { position: fixed !important; top: 54px !important; bottom: 0 !important; z-index: 55 !important; width: min(290px, 86vw) !important; max-width: 86vw !important; height: auto !important; max-height: none !important; overflow-y: auto !important; padding: 12px !important; background: #fff !important; box-shadow: 0 8px 30px rgba(0,0,0,.22) !important; }
+  .editing-post .editor-workspace .block-library { left: 0 !important; right: auto !important; }
+  .editing-post .editor-workspace .settings-sidebar { right: 0 !important; left: auto !important; }
+  .editing-post .editor-workspace.left-library-hidden > .block-library, .editing-post .editor-workspace.right-settings-hidden > .settings-sidebar { display: none !important; }
+  .editing-post .editor-workspace:not(.left-library-hidden) > .block-library, .editing-post .editor-workspace:not(.right-settings-hidden) > .settings-sidebar { display: block !important; }
+  .editing-post .editor-bottom { display: none !important; }
+  input, select, textarea, button { max-width: 100%; }
+}
+@media (max-width: 420px) {
+  #app > header { padding: 7px 8px !important; }
+  #app > header .brand { font-size: 14px !important; }
+  .area { padding: 11px 8px !important; }
+  .area > .card { padding: 11px !important; }
+  .editing-post .editor-topbar { gap: 3px !important; padding: 4px 5px !important; }
+  .editing-post .editor-topbar .btn, .editing-post .editor-topbar .icon-btn { min-width: 33px !important; padding: 5px 6px !important; font-size: 11px !important; }
+  .editing-post .editor-workspace .writing-area { padding: 14px 10px 32px !important; }
+  .editing-post .post-title { font-size: 23px !important; }
+}
