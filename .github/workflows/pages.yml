@@ -194,6 +194,53 @@ jobs:
       - name: Verify every local URL and required asset
         working-directory: site-src
         run: npm run verify:pages-urls
+      - name: Check generated internal links for missing pages and assets
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote
+          root = Path('site-src/dist').resolve()
+          html_files = list(root.rglob('*.html'))
+          failures = []
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.values = []
+              def handle_starttag(self, tag, attrs):
+                  for key, value in attrs:
+                      if key in ('href','src','poster','action') and value:
+                          self.values.append(value.strip())
+          for page in html_files:
+              parser = Links()
+              parser.feed(page.read_text(encoding='utf-8'))
+              for value in parser.values:
+                  parts = urlsplit(value)
+                  if parts.scheme or parts.netloc or not parts.path:
+                      continue
+                  raw = unquote(parts.path)
+                  if raw.startswith('/kumarism/'):
+                      target = root / raw[len('/kumarism/'):]
+                  elif raw.startswith('/'):
+                      continue
+                  else:
+                      target = page.parent / raw
+                  target = target.resolve()
+                  if root not in target.parents and target != root:
+                      failures.append(f'{page.relative_to(root)}: unsafe local path {value}')
+                      continue
+                  candidates = [target]
+                  if raw.endswith('/') or target.is_dir():
+                      candidates = [target / 'index.html']
+                  elif not target.suffix:
+                      candidates = [target / 'index.html', target.with_suffix('.html')]
+                  if not any(candidate.is_file() for candidate in candidates):
+                      failures.append(f'{page.relative_to(root)}: missing {value}')
+          if failures:
+              print('\n'.join(failures[:200]))
+              raise SystemExit(f'{len(failures)} broken local links/assets detected')
+          print(f'Checked local links and assets in {len(html_files)} HTML pages.')
+          PY
       - name: Verify feed, sitemap and robots URLs
         run: |
           grep -q 'https://kumarismweb.github.io/kumarism/articles/' site-src/dist/rss.xml
