@@ -179,8 +179,10 @@ jobs:
                       data = path.read_text(encoding='utf-8')
                   except UnicodeDecodeError:
                       continue
+                  # Rewrite each original site-root prefix once. The negative lookaheads
+                  # prevent an already rewritten /develop/ URL from being rewritten again.
                   data = data.replace('https://kumarismweb.github.io/kumarism/', 'https://kumarismweb.github.io/kumarism/develop/')
-                  data = data.replace('/kumarism/', '/kumarism/develop/')
+                  data = re.sub(r'(?<!github\\.io)/kumarism/(?!develop/)', '/kumarism/develop/', data)
                   path.write_text(data, encoding='utf-8')
           PY
       - name: Verify editor post index
@@ -317,35 +319,28 @@ jobs:
 
           root = Path('site-src/dist/develop/articles')
           style = """<style id="develop-heading-hierarchy">
-          .article-content{counter-reset:develop-h4}
           .article-content h2,.article-content h3,.article-content h4,.article-content h5{box-sizing:border-box;position:relative;line-height:1.55;overflow-wrap:anywhere;scroll-margin-top:1.5rem}
-          /* h2 decoration follows its explicit text color, never its position in the article. */
-          .article-content h2{margin:2.45em 0 1em;padding:.7em 1em .7em 1.15em;border:1px solid #b9d9e8;border-left:9px solid #287da3;border-radius:3px 12px 12px 3px;background:linear-gradient(105deg,#e3f3fa 0%,#f6fbfd 72%,#fff 100%);color:#174e6b;font-size:1.55em;font-weight:850;letter-spacing:.015em;box-shadow:0 3px 0 rgba(39,112,145,.08)}
-          .article-content h2::before{content:"";position:absolute;left:-9px;top:12%;height:76%;width:3px;background:#f7fcff}
-          /* Blue: crisp framed heading */
-          .article-content h2[style*="color: #287da3"],.article-content h2[style*="color:#287da3"],.article-content h2:has([style*="color: #287da3"]),.article-content h2:has([style*="color:#287da3"]){color:#175a7a!important;border-left-color:#287da3;background:linear-gradient(105deg,#e3f3fa,#fff 82%)}
-          /* Green: soft green panel with double accent */
-          .article-content h2[style*="color: #39845b"],.article-content h2[style*="color:#39845b"],.article-content h2:has([style*="color: #39845b"]),.article-content h2:has([style*="color:#39845b"]){color:#286747!important;border:1px solid #b9d9c6;border-left:9px solid #39845b;border-radius:10px;background:linear-gradient(110deg,#e8f5ec,#fff 85%);box-shadow:inset 0 0 0 3px #f5fbf6}
-          /* Orange: warm underline and warm-tinted title */
-          .article-content h2[style*="color: #c47728"],.article-content h2[style*="color:#c47728"],.article-content h2:has([style*="color: #c47728"]),.article-content h2:has([style*="color:#c47728"]){color:#98571d!important;border:0;border-bottom:4px solid #d58a3d;border-radius:0;background:linear-gradient(90deg,#fff2e3,rgba(255,255,255,0) 88%);box-shadow:none}
-          .article-content h2[style*="color: #c47728"]::before,.article-content h2[style*="color:#c47728"],.article-content h2:has([style*="color: #c47728"])::before,.article-content h2:has([style*="color:#c47728"])::before{display:none}
-          /* Red: compact editorial label with a strong top rule */
-          .article-content h2[style*="color: #b94a48"],.article-content h2[style*="color:#b94a48"],.article-content h2:has([style*="color: #b94a48"]),.article-content h2:has([style*="color:#b94a48"]){color:#963b3a!important;border:0;border-top:3px solid #bd5a58;border-bottom:1px solid #e6c5c4;border-radius:0;background:#fff8f7;box-shadow:none}
-          .article-content h2[style*="color: #b94a48"]::before,.article-content h2[style*="color:#b94a48"],.article-content h2:has([style*="color: #b94a48"])::before,.article-content h2:has([style*="color:#b94a48"])::before{display:none}
-          /* Purple: inset frame and subtle violet background */
-          .article-content h2[style*="color: #8064a2"],.article-content h2[style*="color:#8064a2"],.article-content h2:has([style*="color: #8064a2"]),.article-content h2:has([style*="color:#8064a2"]){color:#60477f!important;border:1px solid #d1c5e1;border-left:7px double #8064a2;border-radius:8px;background:linear-gradient(110deg,#f1edf7,#fff 86%);box-shadow:inset 0 0 0 2px #faf8fc}
-          /* Gray: minimal typography with a dark lower rule */
-          .article-content h2[style*="color: #58636b"],.article-content h2[style*="color:#58636b"],.article-content h2:has([style*="color: #58636b"]),.article-content h2:has([style*="color:#58636b"]){color:#3f4b53!important;border:0;border-bottom:2px solid #89959c;border-radius:0;background:linear-gradient(90deg,#f0f2f3,transparent 90%);box-shadow:none}
-          @media(max-width:600px){.article-content h2{font-size:1.34em;padding:.55em .7em .55em .9em}}
+          /* SANGO heading block: black text uses a soft blue title panel and check icon. */
+          .article-content h2.sgb-heading:has(.sgb-heading__text){margin:2.5em 0 1em;padding:.72em 1em;border:1px solid #c9e1ed;border-left:6px solid #3288b8;border-radius:8px;background:linear-gradient(105deg,#eaf5fb 0%,#f7fbfd 72%,#fff 100%);color:#304653;font-size:1.42em;font-weight:800;box-shadow:0 3px 10px rgba(39,104,145,.07)}
+          .article-content h2.sgb-heading:has(.sgb-heading__text) .sgb-heading__inner{display:flex;align-items:center;gap:.55em;background:transparent!important;border:0!important}
+          .article-content h2.sgb-heading:has(.sgb-heading__text) .sgb-heading__text{color:#304653!important}
+          .article-content h2.sgb-heading:has(.sgb-heading__text) i{color:#3288b8!important}
+          /* Blue text headings (.keiko_blue): editorial underline, no filled card. */
+          .article-content h2:has(> .keiko_blue),.article-content h2:has(.keiko_blue){margin:2.35em 0 .9em;padding:0 0 .48em;border:0;border-bottom:2px solid #c8e2f0;border-radius:0;background:transparent;color:#287da3;font-size:1.52em;font-weight:850;letter-spacing:.01em;box-shadow:none}
+          .article-content h2:has(.keiko_blue)::after{content:"";position:absolute;left:0;bottom:-2px;width:min(5.5em,38%);height:4px;border-radius:4px;background:linear-gradient(90deg,#287da3,#79bad5)}
+          .article-content h2:has(.keiko_blue) .keiko_blue{color:#287da3!important}
+          /* Other explicit heading text colors keep their own visual identity. */
+          .article-content h2:has(.keiko_yellow){padding:.55em .8em;border:1px solid #efd9a7;border-left:6px solid #d6a33d;border-radius:5px;background:#fff9eb;color:#76571c;box-shadow:none}
+          .article-content h2:has(.keiko_yellow)::after{display:none}
+          /* Fallback for ordinary uncolored H2 headings. */
+          .article-content h2:not(.sgb-heading):not(:has(.keiko_blue)):not(:has(.keiko_yellow)){margin:2.35em 0 .9em;padding:.25em 0 .45em;border:0;border-bottom:1px solid #d9e5eb;border-radius:0;background:transparent;color:#304653;font-size:1.48em;font-weight:800;box-shadow:none}
           .article-content h3{margin:2em 0 .85em;padding:.15em 0 .48em .82em;border:0;border-bottom:1px solid #a8cadb;color:#286d8b;font-size:1.3em;font-weight:800}
           .article-content h3::before{content:"";position:absolute;left:0;top:.12em;bottom:.55em;width:5px;border-radius:5px;background:linear-gradient(180deg,#2d86ad,#8bc4d8)}
           .article-content h3::after{content:"";display:block;width:4.4em;margin-top:.45em;border-bottom:3px solid #4d9cbb}
-          .article-content h4{counter-increment:develop-h4;margin:1.65em 0 .65em;padding:.5em .8em .5em 3.1em;border:1px solid #d8e8ef;border-radius:8px;background:#f7fbfd;color:#315f76;font-size:1.12em;font-weight:780}
-          .article-content h4::before{content:counter(develop-h4,decimal-leading-zero);position:absolute;left:.72em;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;background:#347f9f;color:white;font-size:.72em;font-weight:800;letter-spacing:-.04em}
-          .article-content h5{display:table;margin:1.4em 0 .55em;padding:.24em .75em .24em 1.85em;border:1px dashed #9ebfce;border-radius:999px;background:#fff;color:#466e80;font-size:1em;font-weight:750;letter-spacing:.02em}
-          .article-content h5::before{content:"";position:absolute;left:.75em;top:50%;transform:translateY(-50%);width:.55em;height:.55em;border-radius:2px;background:#6da7bf;box-shadow:0 0 0 3px #e8f3f7}
+          .article-content h4{margin:1.65em 0 .65em;padding:.5em .8em;border:1px solid #d8e8ef;border-radius:8px;background:#f7fbfd;color:#315f76;font-size:1.12em;font-weight:780}
+          .article-content h5{display:table;margin:1.4em 0 .55em;padding:.24em .75em;border:1px dashed #9ebfce;border-radius:999px;background:#fff;color:#466e80;font-size:1em;font-weight:750;letter-spacing:.02em}
           .article-content h2+h3,.article-content h3+h4,.article-content h4+h5{margin-top:1.05em}
-          @media(max-width:600px){.article-content h2{font-size:1.34em;padding:.55em .7em .55em .9em}.article-content h3{font-size:1.17em}.article-content h4{font-size:1.04em;padding-left:2.8em}.article-content h5{font-size:.96em}}
+          @media(max-width:600px){.article-content h2{font-size:1.28em!important}.article-content h3{font-size:1.17em}.article-content h4{font-size:1.04em}.article-content h5{font-size:.96em}}
           </style>"""
           updated=0
           for path in root.rglob('index.html'):
