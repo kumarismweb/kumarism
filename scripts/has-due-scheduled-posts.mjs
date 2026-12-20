@@ -4,6 +4,18 @@ import path from 'node:path';
 const root = process.argv[2] || 'site-src';
 const lastDeploy = new Date(process.argv[3] || '1970-01-01T00:00:00Z').getTime();
 const now = Date.now();
+// If the public source repository has new commits since the last Pages deploy,
+// rebuild even when an article uses a backdated publication date. This is the
+// hourly fallback when repository_dispatch credentials are unavailable.
+import { execFileSync } from 'node:child_process';
+let sourceChanged = false;
+try {
+  const latestSourceCommit = Number(execFileSync('git', ['-C', root, 'log', '-1', '--format=%ct'], { encoding: 'utf8' }).trim()) * 1000;
+  sourceChanged = Number.isFinite(latestSourceCommit) && latestSourceCommit > lastDeploy;
+} catch (error) {
+  console.warn('Could not compare source revision with the last deployment:', error.message);
+}
+if (sourceChanged) console.log('Public source repository changed since the last Pages deployment.');
 const postsDir = path.join(root, 'src/content/posts');
 const scalar = (value) => {
   const v = value.trim();
@@ -13,7 +25,7 @@ const scalar = (value) => {
   if (v === 'false') return false;
   return v;
 };
-let due = false;
+let due = sourceChanged;
 for (const name of fs.readdirSync(postsDir).filter(n => n.endsWith('.md'))) {
   const raw = fs.readFileSync(path.join(postsDir, name), 'utf8');
   const match = raw.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
