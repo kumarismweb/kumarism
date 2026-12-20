@@ -337,12 +337,14 @@ jobs:
                   path.write_text(html,encoding='utf-8')
                   updated+=1
           print(f'Applied distinct h2-h5 designs to {updated} develop article pages.')
+          if updated == 0:
+              raise SystemExit('No develop article pages received the heading styles.')
           PY
       - name: Add native share button to develop article pages only
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          root = Path('site-src/dist/develop')
+          root = Path('site-src/dist/develop/articles')
           style = """<style id="develop-article-share-style">
           .develop-article-share{margin:38px 0 30px;padding:20px 22px;border:1px solid #dce8ee;border-radius:13px;background:#f4f9fc;text-align:center}
           .develop-article-share h2{margin:0 0 7px!important;padding:0!important;border:0!important;color:#29485c!important;font-size:17px!important;font-weight:700}
@@ -367,12 +369,33 @@ jobs:
             button.addEventListener('click',async()=>{
               const box=button.closest('.develop-article-share');
               const status=box.querySelector('[data-share-status]');
-              const shareData={title:document.querySelector('h1')?.textContent?.trim()||document.title,text:'Kumarismの記事を共有します。',url:location.href.split('#')[0]};
+              const shareData={title:document.querySelector('h1')?.textContent?.trim()||document.title,url:location.href.split('#')[0]};
               if(navigator.share){
-                try{await navigator.share(shareData);status.textContent='共有メニューを開きました。';}
-                catch(error){if(error?.name!=='AbortError')status.textContent='共有できませんでした。';}
+                try{
+                  const imageMeta=document.querySelector('meta[property="og:image"]');
+                  const imageUrl=imageMeta?.content;
+                  let imageFile=null;
+                  if(imageUrl){
+                    try{
+                      const response=await fetch(new URL(imageUrl,location.href).href,{mode:'cors',credentials:'omit'});
+                      if(response.ok){
+                        const blob=await response.blob();
+                        if(blob.type.startsWith('image/')){
+                          const extension=(blob.type.split('/')[1]||'jpeg').replace('jpeg','jpg').split('+')[0];
+                          imageFile=new File([blob],`kumarism-share.${extension}`,{type:blob.type});
+                        }
+                      }
+                    }catch(_){}
+                  }
+                  if(imageFile&&navigator.canShare?.({files:[imageFile]})){
+                    await navigator.share({...shareData,files:[imageFile]});
+                  }else{
+                    await navigator.share(shareData);
+                  }
+                  status.textContent='共有メニューを開きました。';
+                }catch(error){if(error?.name!=='AbortError')status.textContent='共有できませんでした。';}
               }else{
-                try{await navigator.clipboard.writeText(shareData.url);status.textContent='このブラウザは共有メニューに対応していないため、記事URLをコピーしました。';}
+                try{await navigator.clipboard.writeText(shareData.url);status.textContent='記事URLをコピーしました。';}
                 catch{status.textContent='このブラウザでは共有できません。アドレス欄からURLをコピーしてください。';}
               }
             });
@@ -380,9 +403,6 @@ jobs:
           </script>"""
           updated=0
           for path in root.rglob('index.html'):
-              parts=path.relative_to(root).parts
-              if len(parts)<3 or parts[-3]!='articles':
-                  continue
               html=path.read_text(encoding='utf-8')
               if 'develop-article-share' in html:
                   html=html.replace(style,'').replace(section,'').replace(script,'')
@@ -398,7 +418,9 @@ jobs:
               html=html.replace('</body>',script+'</body>',1)
               path.write_text(html,encoding='utf-8')
               updated+=1
-          print(f'Added one native share button to {updated} develop article pages only.')
+          print(f'Added one native share button with featured-image sharing to {updated} develop article pages only.')
+          if updated == 0:
+              raise SystemExit('No develop article pages received the share button.')
           PY
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
