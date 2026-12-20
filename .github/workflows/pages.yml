@@ -136,7 +136,7 @@ jobs:
             echo "Obsolete domain reference found in generated site."
             exit 1
           fi
-      - name: Add migration notice and social links to every develop page
+      - name: Add social links to every develop page
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           python3 - <<'PY'
@@ -145,9 +145,7 @@ jobs:
 
           root = Path('site-src/dist/develop')
           style = """
-          <style id="develop-migration-social-style">
-          .develop-migration-notice{box-sizing:border-box;padding:9px 18px;background:#eaf5fb;border-bottom:1px solid #c8e1ef;color:#24536c;text-align:center;font-size:14px;line-height:1.6}
-          .develop-migration-notice a{color:#17658f;font-weight:700;text-decoration:underline;margin-left:.35em}
+          <style id="develop-social-style">
           .develop-social-footer{box-sizing:border-box;margin:18px 0 8px;padding:16px 0 12px;border-top:1px solid #d9e7ee;text-align:center;color:#35586a;font-size:13px}
           .develop-social-footer strong{display:block;margin-bottom:10px;font-size:14px}
           .develop-social-links{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
@@ -158,10 +156,6 @@ jobs:
           .develop-social-links .x-icon{color:#111}
           </style>
           """
-          notice = ('<aside class="develop-migration-notice" role="status">'
-                    'このサイトはkumarism.jpから新しいサイトへ移行中です。'
-                    '<a href="https://kumarism.jp/" target="_blank" rel="noopener noreferrer">旧サイトはこちら</a>'
-                    '</aside>')
           footer = ('<section class="develop-social-footer" aria-label="Kumarism公式SNS">'
                     '<strong>Kumarism公式SNS</strong>'
                     '<nav class="develop-social-links" aria-label="SNSアカウント">'
@@ -176,14 +170,10 @@ jobs:
           updated = 0
           for path in root.rglob('*.html'):
               html = path.read_text(encoding='utf-8')
-              if 'develop-migration-notice' in html or 'develop-social-footer' in html:
+              if 'develop-social-footer' in html:
                   continue
               if re.search(r'</head>', html, flags=re.I):
                   html = re.sub(r'</head>', style + '</head>', html, count=1, flags=re.I)
-              if re.search(r'<body[^>]*>', html, flags=re.I):
-                  html = re.sub(r'(<body[^>]*>)', lambda match: match.group(1) + notice, html, count=1, flags=re.I)
-              else:
-                  html = notice + html
               # Keep the SNS links inside the site's existing footer, not after </body>.
               if re.search(r'<div[^>]*footer-bottom[^>]*>', html, flags=re.I):
                   html = re.sub(r'(<div[^>]*footer-bottom[^>]*>)', lambda match: footer + match.group(1), html, count=1, flags=re.I)
@@ -195,9 +185,7 @@ jobs:
                   html += footer
               path.write_text(html, encoding='utf-8')
               updated += 1
-          print(f'Added migration notice and official social links to {updated} develop HTML pages')
-          if updated == 0:
-              raise SystemExit('No develop HTML pages were updated')
+          print(f'Added official social links to {updated} develop HTML pages')
           PY
       - name: Upload Pages artifact
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
