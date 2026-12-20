@@ -69,6 +69,8 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
+      - name: Optimize generated image assets
+        run: node site-src/scripts/optimize-images.mjs site-src/dist
       - name: Add social metadata and normalize image attributes
         run: |
           python3 - <<'PY'
