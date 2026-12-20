@@ -349,16 +349,19 @@ jobs:
                   html=re.sub(r'<style id="develop-heading-hierarchy">.*?</style>','',html,flags=re.S)
               def mark_h2(match):
                   opening, inner, closing = match.group(1), match.group(3), match.group(4)
-                  classes = re.search(r'\\bclass=["\\']([^"\\']*)["\\']', opening, re.I)
+                  classes = re.search(r'class="([^"]*)"', opening, re.I)
                   class_text = classes.group(1) if classes else ''
                   if 'sgb-heading' in class_text or 'sgb-heading__text' in inner:
                       color = 'black'
+                  elif re.search(r'class="[^"]*\bkeiko_blue\b[^"]*"', inner, re.I):
+                      color = 'blue'
+                  elif re.search(r'class="[^"]*\bkeiko_yellow\b[^"]*"', inner, re.I):
+                      color = 'yellow'
                   else:
-                      color_match = re.search(r'class=["\\']([^"\\']*\\bkeiko_(?:blue|yellow)\\b[^"\\']*)["\\']', inner, re.I)
-                      color = 'blue' if color_match and 'keiko_blue' in color_match.group(1) else ('yellow' if color_match else 'plain')
-                  opening = re.sub(r'\\sdata-heading-color=["\\'][^"\\']*["\\']', '', opening, flags=re.I)
+                      color = 'plain'
+                  opening = re.sub(r'\sdata-heading-color="[^"]*"', '', opening, flags=re.I)
                   return opening + ' data-heading-color="' + color + '">' + inner + closing
-              html=re.sub(r'(<h2\\b[^>]*)(>)(.*?)(</h2>)',
+              html=re.sub(r'(<h2\b[^>]*)(>)(.*?)(</h2>)',
                           lambda m: mark_h2(m), html, flags=re.I|re.S)
               if re.search(r'</head>',html,re.I):
                   html=re.sub(r'</head>',lambda m: style+m.group(0),html,count=1,flags=re.I)
