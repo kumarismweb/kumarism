@@ -70,6 +70,25 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
+      - name: Version public stylesheet for mobile layout refresh
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('site-src/dist')
+          pattern = re.compile(r'(href=[\"\'])([^\"\']*styles/site\\.css)(?:\\?[^\"\']*)?([\"\'])')
+          changed = 0
+          for path in root.rglob('*.html'):
+              html = path.read_text(encoding='utf-8')
+              updated, count = pattern.subn(r'\\1\\2?v=20261220-mobile2\\3', html)
+              if count:
+                  path.write_text(updated, encoding='utf-8')
+                  changed += count
+          print(f'Updated stylesheet cache key in {changed} HTML references')
+          if changed < 5:
+              raise SystemExit('Expected to update multiple public pages, but too few stylesheet references were found.')
+          PY
       - name: Verify Kumagoro favicon
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
