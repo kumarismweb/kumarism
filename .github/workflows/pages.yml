@@ -216,7 +216,9 @@ jobs:
           import xml.etree.ElementTree as ET
           headers = Path('/tmp/sitemap-headers.txt').read_text(errors='replace').lower()
           body = Path('/tmp/sitemap.xml').read_bytes()
-          if '200' not in headers.splitlines()[-1]:
+          import re
+          statuses = re.findall(r'^http/\\S+\\s+(\\d{3})', headers, re.MULTILINE)
+          if not statuses or statuses[-1] != '200':
               raise SystemExit('Public sitemap did not return HTTP 200')
           if not (b'application/xml' in headers.encode() or b'text/xml' in headers.encode() or b'application/octet-stream' in headers.encode()):
               raise SystemExit('Unexpected sitemap Content-Type')
