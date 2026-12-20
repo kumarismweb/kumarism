@@ -307,53 +307,43 @@ jobs:
               updated += 1
           print(f'Added official social links to {updated} develop HTML pages')
           PY
-      - name: Add redesigned article share buttons to develop preview only
+      - name: Add native share button to develop article pages only
         run: |
           python3 - <<'PY'
           from pathlib import Path
           root = Path('site-src/dist/develop')
           style = """<style id="develop-article-share-style">
-          .develop-article-share{--share-ink:#29485c;--share-muted:#6b8290;margin:38px 0 30px;padding:25px 26px 23px;border:1px solid #dce8ee;border-radius:14px;background:linear-gradient(145deg,#f7fbfd 0%,#eef6fa 100%);box-shadow:0 5px 18px rgba(35,75,98,.055)}
-          .develop-article-share-head{display:flex;align-items:center;gap:11px;margin:0 0 7px}
-          .develop-article-share-mark{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#dcecf4;color:#285d78}
-          .develop-article-share-mark svg{width:19px;height:19px}
-          .develop-article-share h2{margin:0!important;padding:0!important;border:0!important;color:var(--share-ink)!important;font-size:17px!important;font-weight:750;line-height:1.4}
-          .develop-article-share-lead{margin:0 0 17px 47px;color:var(--share-muted);font-size:12px;line-height:1.6}
-          .develop-article-share-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-          .develop-article-share-link{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:48px;padding:9px 12px;border:1px solid #d8e3e9;border-radius:9px;background:#fff;color:#29485c!important;font:inherit;font-size:13px;font-weight:700;text-decoration:none!important;box-shadow:0 2px 5px rgba(35,75,98,.035);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
-          .develop-article-share-link:hover{transform:translateY(-2px);border-color:#a9c6d5;box-shadow:0 5px 12px rgba(35,75,98,.10);text-decoration:none!important}
-          .develop-article-share-link:focus-visible{outline:3px solid #b36b16;outline-offset:3px}
-          .develop-article-share-icon{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:8px;color:#fff}
-          .develop-article-share-icon svg{width:16px;height:16px;fill:currentColor}
-          .develop-article-share-x .develop-article-share-icon{background:#171717}
-          .develop-article-share-facebook .develop-article-share-icon{background:#1877f2}
-          .develop-article-share-line .develop-article-share-icon{background:#06c755}
-          .develop-article-share-copy .develop-article-share-icon{background:#e7f0f5;color:#315e76}
-          .develop-article-share-copy[aria-live]{}
-          .develop-article-share-status{min-height:18px;margin:10px 0 0;color:#39704e;font-size:12px;text-align:right}
-          @media(max-width:680px){.develop-article-share{margin:30px 0 24px;padding:19px 16px 16px;border-radius:12px}.develop-article-share-lead{margin-left:0;margin-bottom:14px}.develop-article-share-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.develop-article-share-link{min-height:46px;padding:8px 7px;font-size:12px}.develop-article-share-status{text-align:left}}
-          @media(prefers-reduced-motion:reduce){.develop-article-share-link{transition:none}.develop-article-share-link:hover{transform:none}}
+          .develop-article-share{margin:38px 0 30px;padding:20px 22px;border:1px solid #dce8ee;border-radius:13px;background:#f4f9fc;text-align:center}
+          .develop-article-share h2{margin:0 0 7px!important;padding:0!important;border:0!important;color:#29485c!important;font-size:17px!important;font-weight:700}
+          .develop-article-share p{margin:0 0 14px;color:#6b8290;font-size:13px}
+          .develop-article-share-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:150px;padding:11px 23px;border:0;border-radius:999px;background:#2f718f;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(35,75,98,.14);transition:background .18s,transform .18s}
+          .develop-article-share-button:hover{background:#245b75;transform:translateY(-1px)}
+          .develop-article-share-button:focus-visible{outline:3px solid #8ec9e5;outline-offset:3px}
+          .develop-article-share-button svg{width:19px;height:19px;flex:none}
+          .develop-article-share-status{min-height:1.4em;margin:10px 0 0!important;color:#496b7c!important;font-size:12px!important}
+          @media(prefers-reduced-motion:reduce){.develop-article-share-button{transition:none}}
           </style>"""
-          section = """<section class="develop-article-share" aria-label="この記事をシェア">
-          <div class="develop-article-share-head"><span class="develop-article-share-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg></span><h2>この記事をシェア</h2></div>
-          <p class="develop-article-share-lead">気に入ったら、ぜひシェアしてください。</p>
-          <div class="develop-article-share-links">
-          <a class="develop-article-share-link develop-article-share-x" data-share="x" href="#" target="_blank" rel="noopener noreferrer"><span class="develop-article-share-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></span><span>Xで共有</span></a>
-          <a class="develop-article-share-link develop-article-share-facebook" data-share="facebook" href="#" target="_blank" rel="noopener noreferrer"><span class="develop-article-share-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V22h3.4Z"/></svg></span><span>Facebook</span></a>
-          <a class="develop-article-share-link develop-article-share-line" data-share="line" href="#" target="_blank" rel="noopener noreferrer"><span class="develop-article-share-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.2 10.3c0-4-4-7.2-8.9-7.2S2.4 6.3 2.4 10.3c0 3.6 3.2 6.6 7.5 7.1.3.1.7.2.8.5.1.3.1.7 0 1l-.1.7c0 .2-.2.8.8.4 1-.4 5.3-3.1 7.2-5.3 1.3-1.4 1.9-2.8 1.9-4.4Z"/></svg></span><span>LINEで送る</span></a>
-          <button class="develop-article-share-link develop-article-share-copy" type="button" data-copy-share><span class="develop-article-share-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg></span><span data-copy-label>リンクをコピー</span></button>
-          </div><p class="develop-article-share-status" data-share-status role="status" aria-live="polite"></p></section>"""
+          section = """<section class="develop-article-share" aria-label="記事を共有">
+          <h2>この記事をシェア</h2>
+          <p>この記事を家族や友人に共有できます。</p>
+          <button class="develop-article-share-button" type="button" data-native-share>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg>
+          <span>共有する</span></button>
+          <p class="develop-article-share-status" data-share-status role="status" aria-live="polite"></p>
+          </section>"""
           script = """<script id="develop-article-share-script">
-          (()=>{document.querySelectorAll('.develop-article-share').forEach(box=>{
-            const url=location.href.split('#')[0],title=document.querySelector('h1')?.textContent?.trim()||document.title;
-            const enc=encodeURIComponent;
-            box.querySelector('[data-share="x"]').href='https://twitter.com/intent/tweet?url='+enc(url)+'&text='+enc(title);
-            box.querySelector('[data-share="facebook"]').href='https://www.facebook.com/sharer/sharer.php?u='+enc(url);
-            box.querySelector('[data-share="line"]').href='https://social-plugins.line.me/lineit/share?url='+enc(url);
-            box.querySelector('[data-copy-share]').addEventListener('click',async()=>{
-              const status=box.querySelector('[data-share-status]'),label=box.querySelector('[data-copy-label]');
-              try{await navigator.clipboard.writeText(url);label.textContent='コピーしました';status.textContent='記事のURLをコピーしました';}
-              catch{status.textContent='URLをコピーできませんでした。ブラウザのアドレス欄からコピーしてください。';}
+          (()=>{document.querySelectorAll('[data-native-share]').forEach(button=>{
+            button.addEventListener('click',async()=>{
+              const box=button.closest('.develop-article-share');
+              const status=box.querySelector('[data-share-status]');
+              const shareData={title:document.querySelector('h1')?.textContent?.trim()||document.title,text:'Kumarismの記事を共有します。',url:location.href.split('#')[0]};
+              if(navigator.share){
+                try{await navigator.share(shareData);status.textContent='共有メニューを開きました。';}
+                catch(error){if(error?.name!=='AbortError')status.textContent='共有できませんでした。';}
+              }else{
+                try{await navigator.clipboard.writeText(shareData.url);status.textContent='このブラウザは共有メニューに対応していないため、記事URLをコピーしました。';}
+                catch{status.textContent='このブラウザでは共有できません。アドレス欄からURLをコピーしてください。';}
+              }
             });
           });})();
           </script>"""
@@ -364,20 +354,20 @@ jobs:
                   continue
               html=path.read_text(encoding='utf-8')
               if 'develop-article-share' in html:
+                  html=html.replace(style,'').replace(section,'').replace(script,'')
+              if '</head>' not in html:
                   continue
-              if '</head>' in html:
-                  html=html.replace('</head>',style+'</head>',1)
+              html=html.replace('</head>',style+'</head>',1)
               if '<div class="article-bottom">' in html:
                   html=html.replace('<div class="article-bottom">',section+'<div class="article-bottom">',1)
               elif '</article>' in html:
                   html=html.replace('</article>',section+'</article>',1)
               else:
                   continue
-              if '</body>' in html:
-                  html=html.replace('</body>',script+'</body>',1)
+              html=html.replace('</body>',script+'</body>',1)
               path.write_text(html,encoding='utf-8')
               updated+=1
-          print(f'Redesigned share controls on {updated} develop article pages only.')
+          print(f'Added one native share button to {updated} develop article pages only.')
           PY
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
