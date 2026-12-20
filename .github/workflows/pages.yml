@@ -386,40 +386,47 @@ jobs:
             const fallbackImage=new URL('/kumarism/images/first-post.webp',location.origin).href;
             const imageUrl=articleImage?.currentSrc||articleImage?.src||metaImage||fallbackImage;
             if(cover)cover.src=imageUrl;
+            let sharedFile=null;
+            button.disabled=true;
+            button.setAttribute('aria-busy','true');
+            const prepareImage=(async()=>{
+              try{
+                const response=await fetch(imageUrl,{mode:'cors',credentials:'omit',cache:'force-cache'});
+                if(!response.ok)throw new Error('image fetch failed');
+                const sourceBlob=await response.blob();
+                if(!sourceBlob.type.startsWith('image/'))throw new Error('not an image');
+                let blob=sourceBlob;
+                try{
+                  const bitmap=await createImageBitmap(sourceBlob);
+                  const canvas=document.createElement('canvas');
+                  canvas.width=bitmap.width;canvas.height=bitmap.height;
+                  canvas.getContext('2d').drawImage(bitmap,0,0);
+                  blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9))||sourceBlob;
+                  bitmap.close?.();
+                }catch(_){}
+                const mime=blob.type.startsWith('image/')?blob.type:sourceBlob.type;
+                const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
+                sharedFile=new File([blob],'kumarism-article.'+ext,{type:mime});
+              }catch(_){}
+              button.disabled=false;
+              button.removeAttribute('aria-busy');
+              if(!sharedFile)status.textContent='画像を読み込めませんでした。記事URLを共有します。';
+            })();
             button.addEventListener('click',async()=>{
               const title=document.querySelector('h1')?.textContent?.trim()||document.title;
               const url=location.href.split('#')[0];
-              let sharedImage=null;
               try{
-                const response=await fetch(imageUrl,{mode:'cors',credentials:'omit',cache:'force-cache'});
-                if(response.ok){
-                  const sourceBlob=await response.blob();
-                  if(sourceBlob.type.startsWith('image/')){
-                    let blob=sourceBlob;
-                    try{
-                      const bitmap=await createImageBitmap(sourceBlob);
-                      const canvas=document.createElement('canvas');
-                      canvas.width=bitmap.width;canvas.height=bitmap.height;
-                      canvas.getContext('2d').drawImage(bitmap,0,0);
-                      blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9))||sourceBlob;
-                      bitmap.close?.();
-                    }catch(_){}
-                    const mime=blob.type.startsWith('image/')?blob.type:sourceBlob.type;
-                    const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
-                    sharedImage=new File([blob],`kumarism-article.${ext}`,{type:mime});
-                  }
-                }
-              }catch(_){}
-              try{
-                if(sharedImage&&navigator.canShare?.({files:[sharedImage]})){
-                  await navigator.share({files:[sharedImage],title,text:`${title}\n${url}`});
+                let sharePromise;
+                if(sharedFile&&navigator.canShare?.({files:[sharedFile]})){
+                  sharePromise=navigator.share({files:[sharedFile],title,text:title+'\n'+url});
                 }else if(navigator.share){
-                  await navigator.share({title,text:url,url});
+                  sharePromise=navigator.share({title,text:url,url});
                 }else{
                   await navigator.clipboard.writeText(url);
                   status.textContent='記事URLをコピーしました。';
                   return;
                 }
+                await sharePromise;
                 status.textContent='共有メニューを開きました。';
               }catch(error){if(error?.name!=='AbortError')status.textContent='共有できませんでした。URLをコピーして共有してください。';}
             });
