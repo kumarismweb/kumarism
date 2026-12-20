@@ -86,8 +86,10 @@ jobs:
       - name: Assemble develop preview under /develop/
         if: github.ref_name == 'develop' && (github.event_name != 'schedule' || steps.due.outputs.due == 'true')
         run: |
-          mkdir -p site-src/dist/develop/editor site-src/dist/develop/src
-          cp -a site-src/dist/. site-src/dist/develop/
+          mkdir -p develop-preview
+          cp -a site-src/dist/. develop-preview/
+          mkdir -p site-src/dist/develop
+          cp -a develop-preview/. site-src/dist/develop/
           cp pages-develop/editor/index.html site-src/dist/develop/editor/index.html
           cp pages-develop/src/main.js pages-develop/src/style.css site-src/dist/develop/src/
           python3 - <<'PY'
