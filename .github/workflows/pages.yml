@@ -58,14 +58,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Only inspect recent runs; paginating the full history is slow and
-          # can fail transiently with GitHub API 502 responses.
-          RUNS_JSON=$(curl --fail --silent --show-error --location \\
-            --retry 5 --retry-delay 2 --retry-max-time 30 --retry-all-errors \\
-            -H "Accept: application/vnd.github+json" \\
-            -H "Authorization: Bearer $GH_TOKEN" \\
-            -H "X-GitHub-Api-Version: 2022-11-28" \\
-            "https://api.github.com/repos/${{ github.repository }}/actions/runs?per_page=100")
+          # Fetch only recent runs and retry transient GitHub API failures.
+          RUNS_JSON=$(curl --fail --silent --show-error --location --retry 5 --retry-delay 2 --retry-max-time 30 --retry-all-errors -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/${{ github.repository }}/actions/runs?per_page=100")
           LAST_RUN=$(printf '%s' "$RUNS_JSON" | jq -r '[.workflow_runs[] | select(.name == "Build and deploy Kumarism Pages" and .conclusion == "success")] | sort_by(.created_at) | last | .created_at // "1970-01-01T00:00:00Z"')
           node pages/scripts/has-due-scheduled-posts.mjs site-src "$LAST_RUN"
       - name: Check editor JavaScript syntax
