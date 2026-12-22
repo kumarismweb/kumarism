@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '..');
+const source = fs.readFileSync(path.join(root, 'src/main.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'editor/index.html'), 'utf8');
+
+test('editor entry point loads the standalone editor assets', () => {
+  assert.match(html, /<div id="app"><\/div>/);
+  assert.match(html, /src="\.\.\/src\/main\.js/);
+  assert.match(html, /href="\.\.\/src\/style\.css/);
+  assert.match(html, /name="robots" content="noindex,nofollow"/);
+});
+
+test('core article workflows remain present', () => {
+  for (const name of ['connect', 'dashboard', 'listPosts', 'openFile', 'edit', 'renderEditor', 'readForm', 'preview', 'save', 'remove', 'loadTaxonomies', 'manageTaxonomy', 'logout']) {
+    assert.match(source, new RegExp('function\\s+' + name + '\\s*\\('), name + '() should remain available');
+  }
+  for (const selector of ['list-search', 'list-status', 'publish-now', 'date', 'slug-side', 'delete', 'preview', 'save']) {
+    assert.ok(source.includes('id="' + selector + '"'), 'missing editor control: ' + selector);
+  }
+});
+
+test('editor keeps media, table, map and HTML embed workflows', () => {
+  for (const name of ['openMediaPicker', 'uploadImage', 'insertHtmlEmbed', 'insertGoogleMapAtCursor', 'makeGoogleMapBlock', 'applyGoogleMap', 'resizeTable', 'setTableHeader', 'refreshEditorToc', 'showBlockInspector']) {
+    assert.ok(source.includes(name), name + ' should remain referenced');
+  }
+  assert.match(source, /article-html-embed/);
+  assert.match(source, /article-map/);
+  assert.match(source, /data-widget="table"/);
+  assert.match(source, /data-widget="toc"/);
+});
+
+test('embedded article HTML is sanitized and iframe hosts are restricted to HTTPS', () => {
+  assert.match(source, /DOMPurify\.sanitize/);
+  assert.match(source, /u\.protocol!=='https:'/);
+  for (const host of ['google.com', 'google.co.jp', 'youtube.com', 'youtube-nocookie.com', 'youtu.be', 'vimeo.com']) {
+    assert.ok(source.includes("'" + host + "'"), 'expected iframe host allowlist entry: ' + host);
+  }
+});
+
+test('article persistence retains frontmatter and GitHub create/update/delete operations', () => {
+  for (const field of ['title', 'slug', 'description', 'area', 'genres', 'keywords', 'publishedAt', 'author', 'thumbnail', 'draft']) {
+    assert.ok(source.includes('\\n' + field + ':'), 'frontmatter field ' + field + ' should be retained');
+  }
+  assert.match(source, /method:'PUT'/);
+  assert.match(source, /method:'DELETE'/);
+  assert.match(source, /予約投稿として保存しました/);
+  assert.match(source, /今すぐ公開する設定で保存しました/);
+});
