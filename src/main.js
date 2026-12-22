@@ -45,7 +45,7 @@ async function listPosts(){
  }catch(e){$('#body').innerHTML='<div class="error">記事一覧の取得に失敗しました：'+esc(e.message)+'</div>';}
 }
 async function openFile(slug){if(!confirmIfDirty())return;try{const d=await api(pathFor(slug));edit({...parse(decode(d.content)),slug,sha:d.sha});}catch(e){alert('記事を開けません：'+e.message);}}
-function edit(a){document.body.classList.add('editing-post');S.article={area:'熊本県内全域',genres:[],keywords:[],...a,area:a.area||a.category||'熊本県内全域',_originalPublishedAt:a.publishedAt||'',_originalDraft:a.draft!==false};S.sidebar='post';S.leftSidebar=false;S.preview=false;S.baseline=null;S.dirty=false;$('#heading').textContent=a.slug?'投稿を編集':'新規投稿';$('#new').hidden=true;$('#body').className='editor-shell';renderEditor();}
+function edit(a){document.body.classList.add('editing-post');S.article={area:'熊本県内全域',genres:[],keywords:[],...a,area:a.area||a.category||'熊本県内全域',_originalPublishedAt:a.publishedAt||'',_originalDraft:a.draft!==false};S.sidebar='hidden';S.leftSidebar=false;S.preview=false;S.baseline=null;S.dirty=false;$('#heading').textContent=a.slug?'投稿を編集':'新規投稿';$('#new').hidden=true;$('#body').className='editor-shell';renderEditor();}
 function renderEditor(){
  const a=S.article;
  $('#body').innerHTML='<div class="editor-topbar"><button id="back" class="icon-btn" title="投稿一覧へ戻る">←</button><span class="editor-docname">'+(a.slug?'投稿を編集':'新規投稿')+'</span><span id="save-state" class="save-state">未保存の変更</span><div class="top-actions"><button id="preview" class="btn">プレビュー</button><button id="save" class="btn primary">保存</button><button id="left-toggle" class="icon-btn" title="左サイドバーの表示切替">☰</button><button id="settings-toggle" class="icon-btn" title="右サイドバーの表示切替">⚙</button></div></div>'+
@@ -249,7 +249,7 @@ async function uploadImage(file){
 }
 function renderSidebarThumbnail(url){const panel=$('#thumbnail-preview');if(panel)panel.innerHTML='<img class="thumbnail-preview" src="'+esc(siteImageUrl(url))+'" alt="アイキャッチ画像プレビュー">';else{const old=$('.thumbnail-preview');if(old)old.src=siteImageUrl(url);}}
 function currentSnapshot(){if(!$('#visual-editor'))return '';try{return JSON.stringify({title:$('#title')?.value||'',slug:$('#slug-side')?.value||'',area:$('#area')?.value||'',genres:[...($('#genre-options')?.querySelectorAll('input[name=genre]:checked')||[])].map(x=>x.value),date:$('#date')?.value||'',description:$('#description')?.value||'',thumbnail:$('#thumbnail')?.value||'',content:htmlToMarkdown($('#visual-editor'))});}catch{return '';}}
-function markChanged(){S.dirty=S.baseline!==null&&currentSnapshot()!==S.baseline;const s=$('#save-state');if(s)s.textContent=S.dirty?'未保存の変更':'保存済み';}
+function markChanged(){S.dirty=!S.article?.slug||(S.baseline!==null&&currentSnapshot()!==S.baseline);const s=$('#save-state');if(s)s.textContent=S.dirty?'未保存の変更':'保存済み';}
 function confirmIfDirty(){if(!S.dirty)return true;const ok=confirm('保存されていない変更があります。保存されませんがよいですか？');if(ok){S.dirty=false;S.baseline=null;}return ok;}
 window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue='';}});
 function editorText(){return $('#visual-editor')?.innerText||'';}
