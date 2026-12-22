@@ -53,7 +53,7 @@ async function report(startDate) {
   const result = new Map();
   for (const row of data.rows || []) {
     const path = row.dimensionValues?.[0]?.value || '';
-    const match = path.match(/\\/articles\\/([^/?#]+)(?:\\/|$)/);
+    const match = path.match(new RegExp('/articles/([^/?#]+)(?:/|$)'));
     if (!match) continue;
     const count = Number(row.metricValues?.[0]?.value || 0);
     result.set(match[1], (result.get(match[1]) || 0) + count);
@@ -67,5 +67,5 @@ const articles = Object.fromEntries([...slugs].map(slug => [slug, {
   month: month.get(slug) || 0
 }]));
 fs.mkdirSync(output.slice(0, output.lastIndexOf('/')), { recursive: true });
-fs.writeFileSync(output, JSON.stringify({ updatedAt: new Date().toISOString(), month: monthStart.slice(0, 7), articles }, null, 2) + '\\n');
+fs.writeFileSync(output, JSON.stringify({ updatedAt: new Date().toISOString(), month: monthStart.slice(0, 7), articles }, null, 2) + '\n');
 console.log('Generated GA4 article views for ' + slugs.size + ' article slugs.');
