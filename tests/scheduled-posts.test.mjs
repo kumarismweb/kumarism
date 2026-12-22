@@ -12,7 +12,7 @@ function fixture(posts, commitAgeMs = 2 * 60 * 60 * 1000) {
   const postsDir = path.join(root, 'src/content/posts');
   fs.mkdirSync(postsDir, { recursive: true });
   for (const [name, frontmatter] of Object.entries(posts)) {
-    fs.writeFileSync(path.join(postsDir, name), '---\\n' + frontmatter + '\\n---\\n\\n本文\\n');
+    fs.writeFileSync(path.join(postsDir, name), '---\n' + frontmatter + '\n---\n\n本文\n');
   }
   const git = (args, env = {}) => {
     const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...env } });
@@ -42,24 +42,24 @@ function run(posts, lastDeployAgeMs = 60 * 60 * 1000, commitAgeMs) {
 
 test('does not trigger a build for an old publication date', () => {
   const date = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
-  assert.match(run({ 'old.md': 'slug: "old"\\npublishedAt: "' + date + '"\\ndraft: false' }).output, /due=false/);
+  assert.match(run({ 'old.md': 'slug: "old"\npublishedAt: "' + date + '"\ndraft: false' }).output, /due=false/);
 });
 
 test('triggers a build when a scheduled post becomes due after the last deployment', () => {
   const date = new Date(Date.now() - 30 * 60 * 1000).toISOString();
-  const result = run({ 'due.md': 'slug: "due"\\npublishedAt: "' + date + '"\\ndraft: false' });
+  const result = run({ 'due.md': 'slug: "due"\npublishedAt: "' + date + '"\ndraft: false' });
   assert.match(result.output, /due=true/);
   assert.match(result.stdout, /Scheduled post is due: due/);
 });
 
 test('does not publish a due post while it is still a draft', () => {
   const date = new Date(Date.now() - 30 * 60 * 1000).toISOString();
-  assert.match(run({ 'draft.md': 'slug: "draft"\\npublishedAt: "' + date + '"\\ndraft: true' }).output, /due=false/);
+  assert.match(run({ 'draft.md': 'slug: "draft"\npublishedAt: "' + date + '"\ndraft: true' }).output, /due=false/);
 });
 
 test('does not trigger a build for a future publication time', () => {
   const date = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-  assert.match(run({ 'future.md': 'slug: "future"\\npublishedAt: "' + date + '"\\ndraft: false' }).output, /due=false/);
+  assert.match(run({ 'future.md': 'slug: "future"\npublishedAt: "' + date + '"\ndraft: false' }).output, /due=false/);
 });
 
 test('triggers a build when the public source repository changed after deployment', () => {
