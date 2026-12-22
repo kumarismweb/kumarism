@@ -50,3 +50,11 @@ test('article persistence retains frontmatter and GitHub create/update/delete op
   assert.match(source, /予約投稿として保存しました/);
   assert.match(source, /今すぐ公開する設定で保存しました/);
 });
+test('new posts start unsaved and editor settings drawer starts hidden', () => {
+  assert.match(source, /S\.sidebar='hidden';S\.leftSidebar=false/);
+  assert.match(source, /S\.dirty=!S\.article\?\.slug\|\|\(S\.baseline!==null&&currentSnapshot\(\)!==S\.baseline\)/);
+});
+
+test('editor side drawers have bounded vertical scrolling', () => {
+  assert.match(fs.readFileSync(path.join(root, 'src/style.css'), 'utf8'), /overflow-y:auto!important; overscroll-behavior-y:contain/);
+});
