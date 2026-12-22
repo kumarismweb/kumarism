@@ -58,3 +58,19 @@ test('new posts start unsaved and editor settings drawer starts hidden', () => {
 test('editor side drawers have bounded vertical scrolling', () => {
   assert.match(fs.readFileSync(path.join(root, 'src/style.css'), 'utf8'), /overflow-y:auto!important; overscroll-behavior-y:contain/);
 });
+
+test('article editing is protected by shared expiring locks', () => {
+  for (const token of [
+    'LOCK_REGISTRY_PATH',
+    'mutateEditorLockRegistry',
+    'EDITOR_LOCK_TTL',
+    'acquireEditorLock(slug)',
+    'loadEditorLockStatuses',
+    'releaseEditorLock',
+    '編集中：',
+    'ロック確認不可'
+  ]) assert.ok(source.includes(token), 'missing shared editor lock behavior: ' + token);
+  assert.match(source, /disabled title=/);
+  assert.match(source, /EDITOR_LOCK_HEARTBEAT/);
+  assert.match(source, /current\.sha/);
+});
