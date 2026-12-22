@@ -57,7 +57,7 @@ jobs:
         id: due
         env:
           GH_TOKEN: ${{ github.token }}
-          GOATCOUNTER_ENABLED: ${{ env.GOATCOUNTER_API_TOKEN != '' }}
+          GOATCOUNTER_ENABLED: ${{ secrets.GOATCOUNTER_API_TOKEN != '' }}
           GOATCOUNTER_REFRESH: ${{ github.event.schedule == '30 0 * * *' }}
         run: |
           # Fetch only recent runs and retry transient GitHub API failures.
@@ -79,7 +79,6 @@ jobs:
           printf '%s\\n' '{"updatedAt":null,"month":null,"articles":{}}' > site-src/public/article-views.json
       - name: Fetch GoatCounter article visitor counts
         if: ${{ env.GOATCOUNTER_API_TOKEN != '' && (github.event_name != 'schedule' || steps.due.outputs.due == 'true') }}
-        env:
         run: node pages-main/scripts/fetch-goatcounter-article-views.mjs
       - name: Build and verify Astro site
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
