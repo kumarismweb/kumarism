@@ -67,7 +67,10 @@ test('editor login, authenticated dashboard, editing and preview work in a brows
     if (url.pathname === '/repos/kumarismweb/kumarism-claud/contents/src/content/taxonomies.json') {
       return route.fulfill({ status: 200, json: { sha: 'taxonomy-sha', content: taxonomy } });
     }
-    if (url.pathname === '/repos/kumarismweb/kumarism-claud/contents/src/content/posts') {\n      return route.fulfill({ status: 200, json: { sha: 'posts-sha', name: 'posts' } });\n    }\n    return route.fulfill({ status: 404, json: { message: 'Not Found' } });
+    if (url.pathname === '/repos/kumarismweb/kumarism-claud/contents/src/content/posts') {
+      return route.fulfill({ status: 200, json: { sha: 'posts-sha', name: 'posts' } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Not Found' } });
   });
   await page.route('**/editor-posts.json**', route => route.fulfill({
     status: 200, json: [
