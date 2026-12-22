@@ -66,6 +66,12 @@ jobs:
       - name: Generate editor post index
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node pages-main/scripts/generate-editor-index.mjs site-src
+      - name: Fetch GA4 article view counts
+        if: ${{ env.GA4_SERVICE_ACCOUNT_JSON != '' }}
+        env:
+          GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
+          GA4_PROPERTY_ID: '571255525'
+        run: node pages-main/scripts/fetch-ga4-article-views.mjs
       - name: Build and verify Astro site
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         working-directory: site-src
