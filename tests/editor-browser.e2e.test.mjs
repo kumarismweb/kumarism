@@ -96,11 +96,12 @@ test('editor login, authenticated dashboard, editing and preview work in a brows
   await page.locator('#new').click();
   await page.locator('#title').fill('ブラウザテスト記事');
   await page.locator('#visual-editor').fill('本文のテストです。');
-  await page.locator('[data-widget="h2"]').click();
-  await page.locator('#visual-editor').waitFor();
-  assert.match(await page.locator('#visual-editor').innerHTML(), /<h2>/);
+  // The editor intentionally starts with the block library collapsed.
+  assert.equal(await page.locator('.editor-workspace').evaluate(el => el.classList.contains('left-library-hidden')), true);
   await page.locator('#left-toggle').click();
   assert.equal(await page.locator('.editor-workspace').evaluate(el => el.classList.contains('left-library-hidden')), false);
+  await page.locator('[data-widget="h2"]').click();
+  assert.match(await page.locator('#visual-editor').innerHTML(), /<h2>/);
   await page.locator('#left-toggle').click();
   assert.equal(await page.locator('.editor-workspace').evaluate(el => el.classList.contains('left-library-hidden')), true);
 
