@@ -10,6 +10,7 @@ const script = path.resolve(import.meta.dirname, '../scripts/has-due-scheduled-p
 function fixture(posts, commitAgeMs = 2 * 60 * 60 * 1000) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kumarism-schedule-test-'));
   const postsDir = path.join(root, 'src/content/posts');
+  fs.writeFileSync(path.join(root, 'fixture.txt'), 'fixture');
   fs.mkdirSync(postsDir, { recursive: true });
   for (const [name, frontmatter] of Object.entries(posts)) {
     fs.writeFileSync(path.join(postsDir, name), '---\n' + frontmatter + '\n---\n\n本文\n');
