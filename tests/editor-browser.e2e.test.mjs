@@ -75,7 +75,7 @@ test('editor login, authenticated dashboard, editing and preview work in a brows
   }));
 
   await page.goto(origin + '/editor/');
-  await page.getByRole('heading', { name: '記事を書く。' }).waitFor();
+  await page.getByRole('heading', { name: /^記事を書く。/ }).waitFor();
   assert.equal(await page.locator('#token').count(), 1);
   await page.locator('#token').fill('invalid-test-token');
   await page.getByRole('button', { name: /GitHubに接続/ }).click();
