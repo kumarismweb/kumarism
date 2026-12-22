@@ -363,3 +363,6 @@
   .editing-post .editor-workspace .writing-area { padding: 14px 10px 32px !important; }
   .editing-post .post-title { font-size: 23px !important; }
 }
+
+/* Disabled controls communicate active editing locks and unavailable lock state. */
+.btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.25)}
