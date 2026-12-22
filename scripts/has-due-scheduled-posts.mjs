@@ -25,9 +25,9 @@ const scalar = (value) => {
   if (v === 'false') return false;
   return v;
 };
-const analyticsEnabled = process.env.GA4_ENABLED === 'true';
+const analyticsEnabled = process.env.GOATCOUNTER_ENABLED === 'true';
 const analyticsStale = analyticsEnabled && (!Number.isFinite(lastDeploy) || now - lastDeploy >= 24 * 60 * 60 * 1000);
-if (analyticsStale) console.log('GA4 article view data is due for its daily refresh.');
+if (analyticsStale) console.log('GoatCounter article visitor data is due for its daily refresh.');
 let due = sourceChanged || analyticsStale;
 for (const name of fs.readdirSync(postsDir).filter(n => n.endsWith('.md'))) {
   const raw = fs.readFileSync(path.join(postsDir, name), 'utf8');
