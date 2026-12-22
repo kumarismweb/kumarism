@@ -55,8 +55,10 @@ async function report(startDate) {
     const path = row.dimensionValues?.[0]?.value || '';
     const match = path.match(new RegExp('/articles/([^/?#]+)(?:/|$)'));
     if (!match) continue;
+    let slug = match[1];
+    try { slug = decodeURIComponent(slug); } catch {}
     const count = Number(row.metricValues?.[0]?.value || 0);
-    result.set(match[1], (result.get(match[1]) || 0) + count);
+    result.set(slug, (result.get(slug) || 0) + count);
   }
   return result;
 }
