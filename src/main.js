@@ -46,7 +46,7 @@ async function listPosts(){
  }catch(e){$('#body').innerHTML='<div class="error">記事一覧の取得に失敗しました：'+esc(e.message)+'</div>';}
 }
 async function openFile(slug){if(!confirmIfDirty())return;try{const d=await api(pathFor(slug));edit({...parse(decode(d.content)),slug,sha:d.sha});}catch(e){alert('記事を開けません：'+e.message);}}
-function edit(a){document.body.classList.add('editing-post');S.article={area:'熊本県内全域',genres:[],keywords:[],...a,area:a.area||a.category||'熊本県内全域',_originalPublishedAt:a.publishedAt||'',_originalDraft:a.draft!==false};S.sidebar='hidden';S.leftSidebar=false;S.preview=false;S.baseline=null;S.dirty=false;$('#heading').textContent=a.slug?'投稿を編集':'新規投稿';$('#new').hidden=true;$('#body').className='editor-shell';renderEditor();}
+function edit(a){document.body.classList.add('editing-post');S.article={area:'熊本県内全域',genres:[],keywords:[],...a,area:a.area||a.category||'熊本県内全域',_originalPublishedAt:a.publishedAt||'',_originalSlug:a.slug||'',_originalDraft:a.draft!==false};S.sidebar='hidden';S.leftSidebar=false;S.preview=false;S.baseline=null;S.dirty=false;$('#heading').textContent=a.slug?'投稿を編集':'新規投稿';$('#new').hidden=true;$('#body').className='editor-shell';renderEditor();}
 function renderEditor(){
  const a=S.article;
  $('#body').innerHTML='<div class="editor-topbar"><button id="back" class="icon-btn" title="投稿一覧へ戻る">←</button><span class="editor-docname">'+(a.slug?'投稿を編集':'新規投稿')+'</span><span id="save-state" class="save-state">未保存の変更</span><div class="top-actions"><button id="preview" class="btn">プレビュー</button><button id="save" class="btn primary">保存</button><button id="left-toggle" class="icon-btn" title="左サイドバーの表示切替">☰</button><button id="settings-toggle" class="icon-btn" title="右サイドバーの表示切替">⚙</button></div></div>'+
@@ -305,7 +305,7 @@ async function save(a=readForm()){
  }else a.draft=true;
  try{
   const path=pathFor(a.slug);
-  const expectedSha=a.sha||null;
+  const expectedSha=(a.slug===(a._originalSlug||'')?a.sha:null)||null;
   let current=null;
   try{current=await api(path);}
   catch(e){if(!String(e.message).includes('Not Found'))throw e;}
