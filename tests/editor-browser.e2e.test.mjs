@@ -101,7 +101,7 @@ test('editor login, authenticated dashboard, editing and preview work in a brows
   await page.locator('#left-toggle').click();
   assert.equal(await page.locator('.editor-workspace').evaluate(el => el.classList.contains('left-library-hidden')), false);
   await page.locator('[data-widget="h2"]').click();
-  assert.match(await page.locator('#visual-editor').innerHTML(), /<h2>/);
+  assert.match(await page.locator('#visual-editor').innerHTML(), /<h2\b/);
   await page.locator('#left-toggle').click();
   assert.equal(await page.locator('.editor-workspace').evaluate(el => el.classList.contains('left-library-hidden')), true);
 
