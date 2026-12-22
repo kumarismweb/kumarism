@@ -25,10 +25,6 @@ jobs:
   build-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout editor and Pages repository
-        uses: actions/checkout@v4
-        with:
-          path: pages
       - name: Checkout main editor files
         uses: actions/checkout@v4
         with:
@@ -61,11 +57,11 @@ jobs:
           # Fetch only recent runs and retry transient GitHub API failures.
           RUNS_JSON=$(curl --fail --silent --show-error --location --retry 5 --retry-delay 2 --retry-max-time 30 --retry-all-errors -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/${{ github.repository }}/actions/runs?per_page=100")
           LAST_RUN=$(printf '%s' "$RUNS_JSON" | jq -r '[.workflow_runs[] | select(.name == "Build and deploy Kumarism Pages" and .conclusion == "success")] | sort_by(.created_at) | last | .created_at // "1970-01-01T00:00:00Z"')
-          node pages/scripts/has-due-scheduled-posts.mjs site-src "$LAST_RUN"
+          node pages-main/scripts/has-due-scheduled-posts.mjs site-src "$LAST_RUN"
       - name: Check editor JavaScript syntax
-        run: node --check pages/src/main.js
+        run: node --check pages-main/src/main.js
       - name: Generate editor post index
-        run: node pages/scripts/generate-editor-index.mjs site-src
+        run: node pages-main/scripts/generate-editor-index.mjs site-src
       - name: Build and verify Astro site
         working-directory: site-src
         run: |
