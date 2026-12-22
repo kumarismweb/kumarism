@@ -17,7 +17,7 @@ const taxonomy = Buffer.from(JSON.stringify({
 
 async function startServer() {
   server = createServer(async (req, res) => {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const requestPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);\n    const pathname = requestPath.startsWith('/kumarism/') ? requestPath.slice('/kumarism'.length) : requestPath;
     const file = pathname.endsWith('/') ? resolve(root, '.' + pathname, 'index.html') : resolve(root, '.' + pathname);
     if (file !== root && !file.startsWith(root + sep)) {
       res.writeHead(403).end();
@@ -63,18 +63,18 @@ test('editor login, authenticated dashboard, editing and preview work in a brows
       if (!authenticated) return route.fulfill({ status: 401, json: { message: 'Bad credentials' } });
       return route.fulfill({ status: 200, json: { login: 'browser-test' } });
     }
-    if (url.pathname.endsWith('/src/content/taxonomies.json')) {
+    if (url.pathname === '/repos/kumarismweb/kumarism-claud/contents/src/content/taxonomies.json') {
       return route.fulfill({ status: 200, json: { sha: 'taxonomy-sha', content: taxonomy } });
     }
-    return route.fulfill({ status: 404, json: { message: 'Not Found' } });
+    if (url.pathname === '/repos/kumarismweb/kumarism-claud/contents/src/content/posts') {\n      return route.fulfill({ status: 200, json: { sha: 'posts-sha', name: 'posts' } });\n    }\n    return route.fulfill({ status: 404, json: { message: 'Not Found' } });
   });
-  await page.route('**/kumarism/editor-posts.json**', route => route.fulfill({
+  await page.route('**/editor-posts.json**', route => route.fulfill({
     status: 200, json: [
       { title: 'テスト記事', slug: 'test-article', area: '熊本市エリア', publishedAt: '2026-01-01T10:00:00+09:00', draft: false }
     ]
   }));
 
-  await page.goto(origin + '/editor/');
+  await page.goto(origin + '/kumarism/editor/');
   await page.getByRole('heading', { name: /^記事を書く。/ }).waitFor();
   assert.equal(await page.locator('#token').count(), 1);
   await page.locator('#token').fill('invalid-test-token');
