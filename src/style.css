@@ -172,6 +172,13 @@
 }
 .editing-post .editor-workspace .block-library{left:0}
 .editing-post .editor-workspace .settings-sidebar{right:0}
+/* Keep both editor drawers independently scrollable on desktop and mobile. */
+.editing-post .editor-workspace .block-library,
+.editing-post .editor-workspace .settings-sidebar{
+  box-sizing:border-box; height:calc(100dvh - 54px); min-height:0; max-height:calc(100dvh - 54px);
+  overflow-x:hidden!important; overflow-y:auto!important; overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch; scrollbar-gutter:stable;
+}
 .editing-post .editor-workspace.left-library-hidden>.block-library,
 .editing-post .editor-workspace.right-settings-hidden>.settings-sidebar{display:none!important}
 .editing-post .editor-workspace:not(.left-library-hidden)>.block-library{display:block}
