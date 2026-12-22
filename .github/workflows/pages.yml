@@ -25,6 +25,8 @@ concurrency:
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
+    env:
+      GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
     steps:
       - name: Checkout main editor files
         uses: actions/checkout@v4
@@ -68,10 +70,13 @@ jobs:
       - name: Generate editor post index
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node pages-main/scripts/generate-editor-index.mjs site-src
+      - name: Initialize article view data
+        run: |
+          mkdir -p site-src/public
+          printf '%s\\n' '{"updatedAt":null,"month":null,"articles":{}}' > site-src/public/article-views.json
       - name: Fetch GA4 article view counts
         if: ${{ env.GA4_SERVICE_ACCOUNT_JSON != '' }}
         env:
-          GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
           GA4_PROPERTY_ID: '571255525'
         run: node pages-main/scripts/fetch-ga4-article-views.mjs
       - name: Build and verify Astro site
