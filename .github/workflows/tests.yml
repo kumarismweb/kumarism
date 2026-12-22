@@ -30,5 +30,9 @@ jobs:
           node-version: 22
       - name: Check editor JavaScript syntax
         run: node --check src/main.js
-      - name: Run regression tests
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run regression and browser tests
         run: node --test tests/*.test.mjs
