@@ -294,8 +294,59 @@ function htmlToMarkdown(root){
 }
 function readForm(){const a=S.article,publishedAt=$('#date')?.value||'';return{...a,title:$('#title').value.trim(),slug:($('#slug-side')?.value??a.slug).trim().replace(/[^\p{L}\p{N}_-]/gu,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,100),publishedAt,area:$('#area')?.value||a.area||'熊本県内全域',genres:[...($('#genre-options')?.querySelectorAll('input[name=genre]:checked')||[])].map(x=>x.value),thumbnail:$('#thumbnail')?.value.trim()??a.thumbnail,description:$('#description')?.value.trim()??a.description,draft:!publishedAt,content:htmlToMarkdown($('#visual-editor'))};}
 function preview(){const a=readForm();S.article={...S.article,...a};S.preview=true;$('#heading').textContent='プレビュー';$('#body').className='preview-shell';$('#body').innerHTML='<div class="editor-topbar"><button id="return" class="btn">← 編集に戻る</button><span class="save-state">公開サイトと同じCSSでプレビュー</span><button id="savePreview" class="btn primary">GitHubに保存</button></div><iframe id="preview-frame" title="公開サイトのプレビュー" class="public-preview-frame"></iframe>';const previewDocument=new DOMParser().parseFromString(sanitizeArticleContent(marked.parse(a.content)),'text/html');refreshEditorToc(previewDocument.body);const content=previewDocument.body.innerHTML;const thumb=a.thumbnail?(a.thumbnail.startsWith('http')?a.thumbnail:siteImageUrl(a.thumbnail)):'';const doc='<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="https://kumarismweb.github.io/kumarism/"><link rel="stylesheet" href="styles/site.css?v=20261207-6"><style>body{margin:0}.article-layout{width:min(820px,calc(100% - 32px));display:block;margin:28px auto 60px}.article-panel{padding:clamp(20px,3vw,36px)}.article-content{font-size:16px;line-height:2.05}.article-content h2{margin:2.2em 0 1em;padding:.35em .65em;border-left:4px solid #3288b8;border-radius:8px;background:#eaf5fb;color:#2b3d4b;font-size:1.45em;line-height:1.55;scroll-margin-top:1.5rem}.article-content h3{margin:1.8em 0 .8em;color:#246f9b;font-size:1.2em;line-height:1.6;scroll-margin-top:1.5rem}.article-content [id]{scroll-margin-top:1.5rem}.article-content .article-map{position:relative;width:min(100%,640px);max-width:640px;aspect-ratio:16/9;max-height:360px;margin:1.5em auto;overflow:hidden;border-radius:8px;background:#edf3f7;border:1px solid #dce5eb}.article-content .article-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.article-content .article-map-link{display:block;width:max-content;max-width:100%;margin:0 auto 1em;font-size:12px}</style></head><body><main class="article-layout"><article class="article-panel"><header class="article-heading"><span class="page-kicker">'+esc(a.area||'熊本県内全域')+'</span><h1>'+esc(a.title)+'</h1>'+(thumb?'<img class="article-thumbnail" src="'+esc(thumb)+'" alt="'+esc(a.title)+'">':'')+'</header><div class="content article-content">'+content+'</div></article></main></body></html>';$('#preview-frame').srcdoc=doc;$('#return').onclick=()=>{S.preview=false;$('#heading').textContent=S.article?.slug?'投稿を編集':'新規投稿';$('#body').className='editor-shell';renderEditor();};$('#savePreview').onclick=()=>save(a);}async function publishNow(){if(!S.article)return;const a=readForm();if(!confirm('この記事を今すぐ公開しますか？\n公開状態でGitHubに保存し、サイト更新を待ちます。'))return;a.publishedAt=localDateTimeCurrent();a.draft=false;a._publishImmediately=true;await save(a);}
-async function save(a=readForm()){if(!a.title||!a.slug||!a.content)return alert('タイトル・スラッグ・本文を入力してください');if(a._publishImmediately){a.publishedAt=localDateTimeCurrent();a.draft=false;}else if(a.publishedAt){const timestamp=new Date(storedDateTime(a.publishedAt)).getTime();const unchangedExistingDate=a._originalDraft===false&&a._originalPublishedAt===a.publishedAt;if(!Number.isFinite(timestamp)||timestamp<=Date.now()&&!unchangedExistingDate)return alert('予約投稿には現在より後の日時を指定してください。');a.draft=false;}else a.draft=true;try{const path=pathFor(a.slug);let sha;try{sha=(await api(path)).sha;}catch(e){if(!String(e.message).includes('Not Found'))throw e;}const body={message:(sha?'CMS: update ':'CMS: create ')+a.slug,content:encode(frontmatter(a))};if(sha)body.sha=sha;await api(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});S.dirty=false;S.baseline=null;const deletedSlugs=JSON.parse(localStorage.getItem('km_deleted_slugs')||'[]').filter(slug=>slug!==a.slug);localStorage.setItem('km_deleted_slugs',JSON.stringify(deletedSlugs));alert(a._publishImmediately?'今すぐ公開する設定で保存しました。サイトの再ビルド後に反映されます。':a.draft?'下書きを保存しました。':(new Date(storedDateTime(a.publishedAt)).getTime()>Date.now()?'予約投稿として保存しました。指定時刻から通常1時間以内に公開されます。':'公開済み記事を保存しました。サイトの再ビルド後に反映されます。'));S.article={...a};await listPosts();}catch(e){alert('保存失敗：'+e.message);}}
-async function remove(){if(!S.article?.slug||!confirm('この記事をGitHubから削除しますか？'))return;const slug=S.article.slug;try{const p=pathFor(slug),d=await api(p);await api(p,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'CMS: delete '+slug,sha:d.sha})});const deletedSlugs=JSON.parse(localStorage.getItem('km_deleted_slugs')||'[]');if(!deletedSlugs.includes(slug))deletedSlugs.push(slug);localStorage.setItem('km_deleted_slugs',JSON.stringify(deletedSlugs));alert('削除しました。この記事は一覧から直ちに非表示になります。公開サイトからの削除は自動ビルド後に反映されます。');await listPosts();}catch(e){alert('削除失敗：'+e.message);}}
+async function save(a=readForm()){
+ if(!a.title||!a.slug||!a.content)return alert('タイトル・スラッグ・本文を入力してください');
+ if(a._publishImmediately){a.publishedAt=localDateTimeCurrent();a.draft=false;}
+ else if(a.publishedAt){
+  const timestamp=new Date(storedDateTime(a.publishedAt)).getTime();
+  const unchangedExistingDate=a._originalDraft===false&&a._originalPublishedAt===a.publishedAt;
+  if(!Number.isFinite(timestamp)||timestamp<=Date.now()&&!unchangedExistingDate)return alert('予約投稿には現在より後の日時を指定してください。');
+  a.draft=false;
+ }else a.draft=true;
+ try{
+  const path=pathFor(a.slug);
+  const expectedSha=a.sha||null;
+  let current=null;
+  try{current=await api(path);}
+  catch(e){if(!String(e.message).includes('Not Found'))throw e;}
+  if(expectedSha&&!current){
+   alert('保存を中止しました。この記事は編集中にGitHub上から削除されています。編集中の内容はこの画面に残しています。投稿一覧から最新状態を確認してください。');
+   return;
+  }
+  if(!expectedSha&&current){
+   alert('保存を中止しました。同じスラッグの記事が既に存在します。投稿一覧を更新して、既存記事を開き直してください。');
+   return;
+  }
+  if(expectedSha&&current.sha!==expectedSha){
+   alert('更新競合を検出したため保存を中止しました。この記事は編集中に別の更新が行われています。編集中の内容はこの画面に残しています。内容をコピーしてから最新記事を開き直し、必要な変更を反映してください。');
+   return;
+  }
+  const body={message:(expectedSha?'CMS: update ':'CMS: create ')+a.slug,content:encode(frontmatter(a))};
+  if(expectedSha)body.sha=expectedSha;
+  const saved=await api(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  a.sha=saved.content?.sha||expectedSha;
+  S.dirty=false;S.baseline=null;
+  const deletedSlugs=JSON.parse(localStorage.getItem('km_deleted_slugs')||'[]').filter(slug=>slug!==a.slug);
+  localStorage.setItem('km_deleted_slugs',JSON.stringify(deletedSlugs));
+  alert(a._publishImmediately?'今すぐ公開する設定で保存しました。サイトの再ビルド後に反映されます。':a.draft?'下書きを保存しました。':(new Date(storedDateTime(a.publishedAt)).getTime()>Date.now()?'予約投稿として保存しました。指定時刻から通常1時間以内に公開されます。':'公開済み記事を保存しました。サイトの再ビルド後に反映されます。'));
+  S.article={...a};await listPosts();
+ }catch(e){alert('保存失敗：'+e.message);}
+}
+async function remove(){
+ if(!S.article?.slug||!confirm('この記事をGitHubから削除しますか？'))return;
+ const slug=S.article.slug,expectedSha=S.article.sha;
+ if(!expectedSha)return alert('記事の読み込み時の更新情報がありません。投稿一覧から開き直してください。');
+ try{
+  const p=pathFor(slug),latest=await api(p);
+  if(latest.sha!==expectedSha)return alert('削除を中止しました。この記事は編集中に別の更新が行われています。最新記事を確認してから、必要なら再度削除してください。');
+  await api(p,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'CMS: delete '+slug,sha:expectedSha})});
+  const deletedSlugs=JSON.parse(localStorage.getItem('km_deleted_slugs')||'[]');
+  if(!deletedSlugs.includes(slug))deletedSlugs.push(slug);
+  localStorage.setItem('km_deleted_slugs',JSON.stringify(deletedSlugs));
+  alert('削除しました。この記事は一覧から直ちに非表示になります。公開サイトからの削除は自動ビルド後に反映されます。');
+  await listPosts();
+ }catch(e){alert('削除失敗：'+e.message);}
+}
 
 const TAXONOMY_PATH='/repos/'+REPO+'/contents/src/content/taxonomies.json';
 async function loadTaxonomies(){try{const d=await api(TAXONOMY_PATH);S.taxonomySha=d.sha;const data=JSON.parse(decode(d.content));S.taxonomies={categories:Array.isArray(data.categories)&&data.categories.length?data.categories:AREA_OPTIONS,genres:Array.isArray(data.genres)&&data.genres.length?data.genres:GENRES};}catch(e){S.taxonomySha=null;S.taxonomies={categories:[...AREA_OPTIONS],genres:[...GENRES]};}}
