@@ -30,7 +30,6 @@ const { access_token: accessToken } = await tokenResponse.json();
 const propertyId = process.env.GA4_PROPERTY_ID || '571255525';
 const today = new Date();
 const monthStart = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-01';
-const date = today.toISOString().slice(0, 10);
 
 async function report(startDate) {
   const response = await fetch('https://analyticsdata.googleapis.com/v1beta/properties/' + propertyId + ':runReport', {
@@ -67,7 +66,6 @@ const articles = Object.fromEntries([...slugs].map(slug => [slug, {
   total: total.get(slug) || 0,
   month: month.get(slug) || 0
 }]));
-fs.mkdirSync(new URL('../', 'file://' + process.cwd() + '/'), { recursive: true });
 fs.mkdirSync(output.slice(0, output.lastIndexOf('/')), { recursive: true });
 fs.writeFileSync(output, JSON.stringify({ updatedAt: new Date().toISOString(), month: monthStart.slice(0, 7), articles }, null, 2) + '\\n');
 console.log('Generated GA4 article views for ' + slugs.size + ' article slugs.');
