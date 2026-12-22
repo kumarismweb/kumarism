@@ -17,7 +17,8 @@ const taxonomy = Buffer.from(JSON.stringify({
 
 async function startServer() {
   server = createServer(async (req, res) => {
-    const requestPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);\n    const pathname = requestPath.startsWith('/kumarism/') ? requestPath.slice('/kumarism'.length) : requestPath;
+    const requestPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const pathname = requestPath.startsWith('/kumarism/') ? requestPath.slice('/kumarism'.length) : requestPath;
     const file = pathname.endsWith('/') ? resolve(root, '.' + pathname, 'index.html') : resolve(root, '.' + pathname);
     if (file !== root && !file.startsWith(root + sep)) {
       res.writeHead(403).end();
