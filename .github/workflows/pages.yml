@@ -12,6 +12,7 @@ on:
       - "editor/**"
       - "src/**"
       - "scripts/**"
+      - "tests/**"
       - ".github/workflows/pages.yml"
 permissions:
   contents: read
@@ -60,6 +61,8 @@ jobs:
           node pages-main/scripts/has-due-scheduled-posts.mjs site-src "$LAST_RUN"
       - name: Check editor JavaScript syntax
         run: node --check pages-main/src/main.js
+      - name: Run editor and scheduled-publication regression tests
+        run: node --test pages-main/tests/*.test.mjs
       - name: Generate editor post index
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node pages-main/scripts/generate-editor-index.mjs site-src
