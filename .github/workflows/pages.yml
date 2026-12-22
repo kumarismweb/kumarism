@@ -60,23 +60,23 @@ jobs:
           node pages-main/scripts/has-due-scheduled-posts.mjs site-src "$LAST_RUN"
       - name: Check editor JavaScript syntax
         run: node --check pages-main/src/main.js
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Generate editor post index
+      - name: Generate editor post index
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node pages-main/scripts/generate-editor-index.mjs site-src
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Build and verify Astro site
+      - name: Build and verify Astro site
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         working-directory: site-src
         run: |
           npm install --no-audit --no-fund
           npm run build
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Optimize generated image assets
+      - name: Optimize generated image assets
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node site-src/scripts/optimize-images.mjs site-src/dist
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Generate branded social preview image
+      - name: Generate branded social preview image
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node site-src/scripts/create-og-image.mjs site-src/dist
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Add social metadata and normalize image attributes
+      - name: Add social metadata and normalize image attributes
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -157,8 +157,8 @@ Add social metadata and normalize image attributes
               path.write_text(html,encoding='utf-8')
           print('Open Graph/Twitter metadata and image alt/loading attributes checked across generated pages.')
           PY
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Version public stylesheet for mobile layout refresh
+      - name: Version public stylesheet for mobile layout refresh
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -176,20 +176,20 @@ Version public stylesheet for mobile layout refresh
           if changed < 5:
               raise SystemExit('Expected to update multiple public pages, but too few stylesheet references were found.')
           PY
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Verify Kumagoro favicon
+      - name: Verify Kumagoro favicon
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           test -s site-src/dist/favicon.png
           grep -q 'favicon.png' site-src/dist/index.html
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Include independent editor route
+      - name: Include independent editor route
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           mkdir -p site-src/dist/editor site-src/dist/src
           cp pages-main/editor/index.html site-src/dist/editor/index.html
           cp pages-main/src/main.js pages-main/src/style.css site-src/dist/src/
           touch site-src/dist/.nojekyll
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Assemble develop preview under /develop/
+      - name: Assemble develop preview under /develop/
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           mkdir -p develop-preview
           cp -a site-src/dist/. develop-preview/
@@ -214,8 +214,8 @@ Assemble develop preview under /develop/
                   data = re.sub(r'(?<![A-Za-z0-9.-])/kumarism/(?!develop/)', '/kumarism/develop/', data)
                   path.write_text(data, encoding='utf-8')
           PY
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Verify editor post index
+      - name: Verify editor post index
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -228,12 +228,12 @@ Verify editor post index
           if (!html.includes('main.js?v=20261207-9')) throw new Error('Editor HTML does not reference the cache-busted JavaScript');
           console.log('Editor index verified: ' + posts.length + ' posts');
           NODE
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Verify every local URL and required asset
+      - name: Verify every local URL and required asset
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         working-directory: site-src
         run: npm run verify:pages-urls
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Report legacy internal links without blocking deployment
+      - name: Report legacy internal links without blocking deployment
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           python3 - <<'PY'
           from html.parser import HTMLParser
@@ -281,22 +281,22 @@ Report legacy internal links without blocking deployment
               print('\\n'.join(failures[:50]))
               print('Continuing deployment; this advisory check does not block publishing.')
           PY
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Verify feed, sitemap and robots URLs
+      - name: Verify feed, sitemap and robots URLs
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           grep -q 'https://kumarismweb.github.io/kumarism/articles/' site-src/dist/rss.xml
           grep -q '<loc>https://kumarismweb.github.io/kumarism/' site-src/dist/sitemap.xml
           grep -q 'Sitemap: https://kumarismweb.github.io/kumarism/sitemap.xml' site-src/dist/robots.txt
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Report obsolete production-domain references
+      - name: Report obsolete production-domain references
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           if grep -R -n -F --include='*.html' --include='*.xml' --include='*.txt' --include='*.css' --include='*.js' -e 'kumarism.jp' -e 'auth.kumarism.jp' site-src/dist | sed 's#https://kumarism.jp/wp-content/uploads/2026/07/IMG_0085-1.jpeg##g' | grep -F 'kumarism.jp'; then
             echo "::warning::Legacy production-domain text remains in generated content. Deployment will continue; review these references separately."
           else
             echo "No obsolete production-domain references found."
           fi
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Add social links to every develop page
+      - name: Add social links to every develop page
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -346,8 +346,8 @@ Add social links to every develop page
               updated += 1
           print(f'Added official social links to {updated} develop HTML pages')
           PY
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Apply distinct heading designs to develop articles only
+      - name: Apply distinct heading designs to develop articles only
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -406,8 +406,8 @@ Apply distinct heading designs to develop articles only
           if updated == 0:
               raise SystemExit('No develop article pages received the heading styles.')
           PY
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Add native share button to develop article pages only
+      - name: Add native share button to develop article pages only
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -495,17 +495,17 @@ Add native share button to develop article pages only
           if updated == 0:
               raise SystemExit('No develop article pages received the share button.')
           PY
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Upload Pages artifact
+      - name: Upload Pages artifact
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site-src/dist
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Deploy to GitHub Pages
+      - name: Deploy to GitHub Pages
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
-      - name:         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
-Verify deployed sitemap is publicly retrievable
+      - name: Verify deployed sitemap is publicly retrievable
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
           set -euo pipefail
           URL='https://kumarismweb.github.io/kumarism/sitemap.xml'
