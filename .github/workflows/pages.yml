@@ -285,7 +285,12 @@ jobs:
           if (posts.some(post => !post.slug || !post.title)) throw new Error('Editor index contains an entry without title or slug');
           const html = fs.readFileSync('site-src/dist/editor/index.html', 'utf8');
           if (!html.includes('main.js?v=20261223-published-status2')) throw new Error('Editor HTML does not reference the cache-busted JavaScript');
-          console.log('Editor index verified: ' + posts.length + ' posts');
+          const testPath = 'site-src/dist/develop/editor-posts.json';
+          if (!fs.existsSync(testPath)) throw new Error('Develop test editor index is missing');
+          const testPosts = JSON.parse(fs.readFileSync(testPath, 'utf8'));
+          if (!Array.isArray(testPosts) || !testPosts.some(post => post.slug === 'editor-test-post')) throw new Error('Develop editor does not contain its isolated test article');
+          if (testPosts.some(post => posts.some(production => production.slug === post.slug))) throw new Error('Production article leaked into the develop test editor index');
+          console.log('Editor indexes verified: ' + posts.length + ' production posts, ' + testPosts.length + ' isolated test posts');
           NODE
       - name: Verify every local URL and required asset
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
