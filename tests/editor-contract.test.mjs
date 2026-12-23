@@ -53,7 +53,13 @@ test('article persistence retains frontmatter and GitHub create/update/delete op
   assert.match(source, /公開サイトから取り下げ、下書きとして保存します/);
   assert.match(source, /a\.draft=true;[\s\S]{0,100}await save\(a\)/);
 });
-test('articles with a publication date are not misclassified as drafts', () => {\n  assert.match(source, /const normalizedDraft=a\\.draft===true&&!a\\.publishedAt/);\n  assert.match(source, /const isDraft=a\\.draft===true&&!a\\.publishedAt/);\n  assert.match(source, /a\\.slug&&!isDraft\\?/);\n});\n\ntest('new posts start unsaved and editor settings drawer starts hidden', () => {
+test('articles with a publication date are not misclassified as drafts', () => {
+  assert.match(source, /const normalizedDraft=a\.draft===true&&!a\.publishedAt/);
+  assert.match(source, /const isDraft=a\.draft===true&&!a\.publishedAt/);
+  assert.match(source, /a\.slug&&!isDraft\?/);
+});
+
+test('new posts start unsaved and editor settings drawer starts hidden', () => {
   assert.match(source, /S\.sidebar='hidden';S\.leftSidebar=false/);
   assert.match(source, /S\.dirty=!S\.article\?\.slug\|\|\(S\.baseline!==null&&currentSnapshot\(\)!==S\.baseline\)/);
 });
