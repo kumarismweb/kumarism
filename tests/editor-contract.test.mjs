@@ -56,7 +56,9 @@ test('article persistence retains frontmatter and GitHub create/update/delete op
 test('articles with a publication date are not misclassified as drafts', () => {
   assert.match(source, /const normalizedDraft=a\.draft===true&&!a\.publishedAt/);
   assert.match(source, /const isDraft=a\.draft===true&&!a\.publishedAt/);
-  assert.match(source, /a\.slug&&!isDraft\?/);
+  assert.ok(source.includes('const isPublished=!!a.slug&&!isDraft&&!isFuture&&!!a.publishedAt;'));
+  assert.ok(source.includes('通常の保存では公開状態を維持します。'));
+  assert.ok(source.includes("dateInput?dateInput.value:(a.publishedAt||'')"));
 });
 
 test('new posts start unsaved and editor settings drawer starts hidden', () => {
@@ -90,4 +92,14 @@ test('same editor code routes production and develop to isolated content branche
   assert.ok(source.includes('src/content/test-posts'), 'develop test content folder should be isolated');
   assert.match(source, /body\.branch=CONTENT_BRANCH/);
   assert.match(source, /SITE_DATA_BASE\+'editor-posts\.json/);
+});
+
+
+test('published articles show an unpublish action instead of draft publication controls', () => {
+  const settings = source.slice(source.indexOf('function postSettings(a){'), source.indexOf('function updatePublishSummary'));
+  assert.match(settings, /isPublished\s*\?/);
+  assert.match(settings, /id="unpublish"/);
+  assert.ok(!settings.slice(settings.indexOf("const publishPanel=isPublished"), settings.indexOf(": '<div class=\"panel\"><h3>公開設定")).includes('id="date"'));
+  assert.ok(!settings.slice(settings.indexOf("const publishPanel=isPublished"), settings.indexOf(": '<div class=\"panel\"><h3>公開設定")).includes('id="publish-now"'));
+  assert.ok(settings.includes('id="date"') && settings.includes('id="publish-now"'), 'draft and scheduled articles retain publication controls');
 });
