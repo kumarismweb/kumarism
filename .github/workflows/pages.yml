@@ -284,7 +284,7 @@ jobs:
           if (!Array.isArray(posts) || posts.length < 400) throw new Error('Editor index is incomplete: ' + (posts?.length ?? 'invalid'));
           if (posts.some(post => !post.slug || !post.title)) throw new Error('Editor index contains an entry without title or slug');
           const html = fs.readFileSync('site-src/dist/editor/index.html', 'utf8');
-          if (!html.includes('main.js?v=20261223-published-status2')) throw new Error('Editor HTML does not reference the cache-busted JavaScript');
+          if (!html.includes('main.js?v=20261223-unified-branch2')) throw new Error('Editor HTML does not reference the cache-busted JavaScript');
           const testPath = 'site-src/dist/develop/editor-posts.json';
           if (!fs.existsSync(testPath)) throw new Error('Develop test editor index is missing');
           const testPosts = JSON.parse(fs.readFileSync(testPath, 'utf8'));
