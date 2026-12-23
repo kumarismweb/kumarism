@@ -73,7 +73,7 @@ jobs:
       - name: Generate separate develop editor article index
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
-          node pages-develop/scripts/generate-editor-index.mjs site-src-develop
+          EDITOR_POSTS_DIR=src/content/test-posts node pages-develop/scripts/generate-editor-index.mjs site-src-develop
       - name: Check editor and GoatCounter script syntax
         run: |
           node --check pages-main/src/main.js
