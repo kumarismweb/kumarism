@@ -7,6 +7,15 @@ if (!token) throw new Error('GOATCOUNTER_API_TOKEN is not configured');
 const base = 'https://kumarism.goatcounter.com/api/v0';
 const output = process.env.GOATCOUNTER_OUTPUT || 'site-src/public/article-views.json';
 
+const authHeaders = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
+const preflight = await fetch(base + '/me', { headers: authHeaders });
+if (!preflight.ok) {
+  const detail = (await preflight.text()).slice(0, 500);
+  throw new Error('GoatCounter API preflight failed at /api/v0/me: HTTP ' + preflight.status + ' ' + detail + '. Verify the GoatCounter site code and API token.');
+}
+const account = await preflight.json();
+console.log('Connected to GoatCounter API; authenticated account/site metadata received.');
+
 function tokyoParts(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit',
@@ -32,7 +41,7 @@ async function getPathStats(start) {
     for (const id of excluded) url.searchParams.append('exclude_paths', String(id));
 
     const response = await fetch(url, {
-      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }
+      headers: authHeaders
     });
     if (!response.ok) {
       const detail = (await response.text()).slice(0, 500);
