@@ -86,6 +86,35 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
+      - name: Install GoatCounter tracking on every public page
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('site-src/dist')
+          snippet = '<script data-goatcounter="https://kumarism.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+          pages = list(root.rglob('*.html'))
+          updated = 0
+          for path in pages:
+              html = path.read_text(encoding='utf-8')
+              if 'gc.zgo.at/count.js' in html:
+                  continue
+              if '</head>' not in html.lower():
+                  raise SystemExit(f'Cannot install GoatCounter: missing </head> in {path}')
+              import re
+              html, count = re.subn(r'</head>', snippet + '</head>', html, count=1, flags=re.I)
+              if count != 1:
+                  raise SystemExit(f'Could not install GoatCounter in {path}')
+              path.write_text(html, encoding='utf-8')
+              updated += 1
+          article_pages = [p for p in pages if 'articles' in p.parts]
+          print(f'GoatCounter tracking present on {updated} additional pages; {len(article_pages)} article-page files checked.')
+          if not article_pages:
+              raise SystemExit('No article pages found while installing GoatCounter tracking.')
+          missing = [p for p in article_pages if 'gc.zgo.at/count.js' not in p.read_text(encoding='utf-8')]
+          if missing:
+              raise SystemExit(f'GoatCounter tracking missing from {len(missing)} article pages.')
+          PY
       - name: Optimize generated image assets
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node site-src/scripts/optimize-images.mjs site-src/dist
