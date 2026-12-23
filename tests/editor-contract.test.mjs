@@ -50,7 +50,7 @@ test('article persistence retains frontmatter and GitHub create/update/delete op
   assert.match(source, /予約投稿として保存しました/);
   assert.match(source, /今すぐ公開する設定で保存しました/);
   assert.match(source, /async function unpublishArticle\(/);
-  assert.match(source, /公開サイトから取り下げ、下書きとして保存します/);
+  assert.match(source, /公開サイトから取り下げ、下書きに戻します/);
   assert.match(source, /a\.draft=true;[\s\S]{0,100}await save\(a\)/);
 });
 test('articles with a publication date are not misclassified as drafts', () => {
