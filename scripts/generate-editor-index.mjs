@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const sourceRoot = process.argv[2] || 'site-src';
-const postsDir = path.join(sourceRoot, 'src/content/posts');
+const postsDir = path.join(sourceRoot, process.env.EDITOR_POSTS_DIR || 'src/content/posts');
 const publicDir = path.join(sourceRoot, 'public');
 
 function scalar(value) {
