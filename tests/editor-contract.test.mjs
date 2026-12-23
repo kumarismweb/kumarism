@@ -103,3 +103,27 @@ test('published articles show an unpublish action instead of draft publication c
   assert.ok(!settings.slice(settings.indexOf("const publishPanel=isPublished"), settings.indexOf(": '<div class=\"panel\"><h3>公開設定")).includes('id="publish-now"'));
   assert.ok(settings.includes('id="date"') && settings.includes('id="publish-now"'), 'draft and scheduled articles retain publication controls');
 });
+
+
+test('develop editor can resolve and open its isolated test article', () => {
+  assert.match(source, /const CONTENT_BRANCH=IS_DEVELOP_EDITOR\?'develop':'main'/);
+  assert.match(source, /const FOLDER=IS_DEVELOP_EDITOR\?'src\\/content\\/test-posts':'src\\/content\\/posts'/);
+  assert.match(source, /const pathFor=slug=>['"][^'"]*contents\\/['"]\\+FOLDER\\+['"]\\/['"]\\+encodeURIComponent\\(slug\\)\\+['"]\\.md['"]/);
+  assert.match(source, /async function openFile\\(slug\\)[\\s\\S]*?const d=await api\\(pathFor\\(slug\\)\\);[\\s\\S]*?edit\\(\\{\\.\\.\\.parse\\(decode\\(d\\.content\\)\\),slug,sha:d\\.sha\\}\\)/);
+  assert.match(source, /requestPath\\+='\\?ref='\\+CONTENT_BRANCH/);
+});
+
+test('develop test article fixture exists and its slug maps to the file opened by the editor', t => {
+  const fixture = path.join(root, '..', 'site-content-develop', 'src', 'content', 'test-posts', 'editor-test-post.md');
+  const lockFile = path.join(root, '..', 'site-content-develop', 'src', 'content', '.editor-locks.json');
+  if (!fs.existsSync(fixture) || !fs.existsSync(lockFile)) {
+    t.skip('develop content checkout is supplied by the regression-test workflow');
+    return;
+  }
+  const article = fs.readFileSync(fixture, 'utf8');
+  const frontmatter = article.match(/^---\\s*\\n([\\s\\S]*?)\\n---/);
+  assert.ok(frontmatter, 'test article must have valid frontmatter');
+  assert.match(frontmatter[1], /^slug:\\s*["']?editor-test-post["']?\\s*$/m);
+  const registry = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
+  assert.ok(registry && registry.locks && typeof registry.locks === 'object', 'editor lock registry must be valid JSON');
+});
