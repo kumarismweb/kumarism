@@ -114,7 +114,7 @@ test('develop editor can resolve and open its isolated test article', () => {
 });
 
 test('develop test article fixture exists and its slug maps to the file opened by the editor', t => {
-  const fixture = path.join(root, '..', 'site-content-develop', 'src', 'content', 'test-posts', 'editor-test-post.md');
+  const fixture = path.join(root, 'site-content-develop', 'src', 'content', 'test-posts', 'editor-test-post.md');
   const lockFile = path.join(root, '..', 'site-content-develop', 'src', 'content', '.editor-locks.json');
   if (!fs.existsSync(fixture) || !fs.existsSync(lockFile)) {
     t.skip('develop content checkout is supplied by the regression-test workflow');
