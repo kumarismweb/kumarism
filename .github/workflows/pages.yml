@@ -101,7 +101,7 @@ jobs:
               if 'gc.zgo.at/count.js' in html:
                   continue
               if '</head>' not in html.lower():
-                  raise SystemExit(f'Cannot install GoatCounter: missing </head> in {path}')
+                  continue  # e.g. Google Search Console verification HTML, not a rendered page
               import re
               html, count = re.subn(r'</head>', snippet + '</head>', html, count=1, flags=re.I)
               if count != 1:
