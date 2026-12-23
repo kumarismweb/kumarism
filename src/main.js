@@ -2,7 +2,10 @@ import { marked } from 'https://esm.sh/marked@15.0.12';
 import DOMPurify from 'https://esm.sh/dompurify@3.2.6';
 
 const $=s=>document.querySelector(s), app=$('#app');
-const REPO='kumarismweb/kumarism-claud', FOLDER='src/content/posts';
+const IS_DEVELOP_EDITOR=/\/develop\/editor(?:\/|$)/.test(location.pathname);
+const CONTENT_BRANCH=IS_DEVELOP_EDITOR?'develop':'main';
+const SITE_DATA_BASE=IS_DEVELOP_EDITOR?'/kumarism/develop/':'/kumarism/';
+const REPO='kumarismweb/kumarism-claud', FOLDER=IS_DEVELOP_EDITOR?'src/content/test-posts':'src/content/posts';
 const S={token:sessionStorage.getItem('km_github_token')||'',login:'',files:[],article:null,sidebar:'hidden',leftSidebar:false,taxonomies:{categories:[],genres:[]},taxonomySha:null,preview:false,dirty:false,baseline:null,editorLock:null,editorLockLost:false,editorLockTimer:null,lockListTimer:null,lockStatuses:{},lockStatusReady:false};
 const AREA_OPTIONS=['熊本県内全域','熊本地域','荒尾・玉名地域','山鹿・鹿本地域','菊池地域','阿蘇地域','宇城地域','上益城地域','八代地域','水俣・芦北地域','人吉・球磨地域','天草地域','熊本市エリア','玉名・荒尾・山鹿','南阿蘇・高森・西原村','小国・南小国・産山','人吉・水俣・葦北・球磨','菊池・合志','球磨地域','天草郡','天草エリア','熊本市中央区','熊本市東区','熊本市西区','熊本市南区','熊本市北区','荒尾市','玉名市','玉東町','南関町','長洲町','和水町','山鹿市','菊池市','合志市','大津町','菊陽町','阿蘇市','南阿蘇村','高森町','西原村','小国町','南小国町','産山村','宇土市','宇城市','美里町','益城町','御船町','嘉島町','甲佐町','山都町','八代市','氷川町','水俣市','芦北町','津奈木町','人吉市','錦町','多良木町','湯前町','水上村','相良村','五木村','山江村','球磨村','あさぎり町','天草市','上天草市','苓北町'];
 const GENRES=['食べる','観光','宿泊','体験','イベント','文化・歴史','自然','買い物'];
@@ -13,9 +16,6 @@ const dateTimeInput=value=>{if(!value)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(va
 const storedDateTime=value=>{if(!value)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(value))return value+'T00:00:00+09:00';if(/[zZ]|[+-]\d{2}:\d{2}$/.test(value))return value;return value+':00+09:00';};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function sanitizeArticleContent(raw){const clean=DOMPurify.sanitize(raw,{ADD_TAGS:['iframe'],ADD_ATTR:['src','title','loading','referrerpolicy','allowfullscreen','frameborder','width','height','class','style','data-map-url','contenteditable','target','rel'],ADD_URI_SAFE_ATTR:['src']});const doc=new DOMParser().parseFromString(clean,'text/html');doc.querySelectorAll('iframe').forEach(frame=>{try{const u=new URL(frame.getAttribute('src')||'');const host=u.hostname.toLowerCase();const allowed=['google.com','google.co.jp','youtube.com','youtube-nocookie.com','youtu.be','vimeo.com'];if(u.protocol!=='https:'||!allowed.some(d=>host===d||host.endsWith('.'+d)))frame.remove();}catch{frame.remove();}});return doc.body.innerHTML;}
-const IS_DEVELOP_EDITOR=/\/develop\/editor(?:\/|$)/.test(location.pathname);
-const CONTENT_BRANCH=IS_DEVELOP_EDITOR?'develop':'main';
-const SITE_DATA_BASE=IS_DEVELOP_EDITOR?'/kumarism/develop/':'/kumarism/';
 const api=async(path,opt={})=>{
  let requestPath=path;
  const method=String(opt.method||'GET').toUpperCase();
