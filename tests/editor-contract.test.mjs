@@ -18,7 +18,7 @@ test('core article workflows remain present', () => {
   for (const name of ['connect', 'dashboard', 'listPosts', 'openFile', 'edit', 'renderEditor', 'readForm', 'preview', 'save', 'remove', 'loadTaxonomies', 'manageTaxonomy', 'logout']) {
     assert.match(source, new RegExp('function\\s+' + name + '\\s*\\('), name + '() should remain available');
   }
-  for (const selector of ['list-search', 'list-status', 'publish-now', 'date', 'slug-side', 'delete', 'preview', 'save']) {
+  for (const selector of ['list-search', 'list-status', 'publish-now', 'unpublish', 'date', 'slug-side', 'delete', 'preview', 'save']) {
     assert.ok(source.includes('id="' + selector + '"'), 'missing editor control: ' + selector);
   }
 });
@@ -49,6 +49,9 @@ test('article persistence retains frontmatter and GitHub create/update/delete op
   assert.match(source, /method:'DELETE'/);
   assert.match(source, /予約投稿として保存しました/);
   assert.match(source, /今すぐ公開する設定で保存しました/);
+  assert.match(source, /async function unpublishArticle\(/);
+  assert.match(source, /公開サイトから取り下げ、下書きとして保存します/);
+  assert.match(source, /a\.draft=true;[\s\S]{0,100}await save\(a\)/);
 });
 test('new posts start unsaved and editor settings drawer starts hidden', () => {
   assert.match(source, /S\.sidebar='hidden';S\.leftSidebar=false/);
