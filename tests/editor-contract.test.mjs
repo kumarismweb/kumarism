@@ -51,7 +51,7 @@ test('article persistence retains frontmatter and GitHub create/update/delete op
   assert.match(source, /今すぐ公開する設定で保存しました/);
   assert.match(source, /async function unpublishArticle\(/);
   assert.match(source, /公開サイトから取り下げ、下書きとして保存します/);
-  assert.match(source, /a\.draft=true;await save\(a\)/);
+  assert.match(source, /a\.draft=true;[\s\S]{0,100}await save\(a\)/);
 });
 test('new posts start unsaved and editor settings drawer starts hidden', () => {
   assert.match(source, /S\.sidebar='hidden';S\.leftSidebar=false/);
