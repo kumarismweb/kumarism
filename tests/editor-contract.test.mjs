@@ -83,3 +83,11 @@ test('article editing is protected by shared expiring locks', () => {
   assert.match(source, /EDITOR_LOCK_HEARTBEAT/);
   assert.match(source, /current\.sha/);
 });
+
+test('same editor code routes production and develop to isolated content branches', () => {
+  assert.match(source, /IS_DEVELOP_EDITOR=.*develop\\/editor/);
+  assert.match(source, /CONTENT_BRANCH=IS_DEVELOP_EDITOR\?'develop':'main'/);
+  assert.match(source, /src\\/content\\/test-posts/);
+  assert.match(source, /body\.branch=CONTENT_BRANCH/);
+  assert.match(source, /SITE_DATA_BASE\+'editor-posts\.json/);
+});
