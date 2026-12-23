@@ -40,18 +40,29 @@ async function getPathStats(start) {
     }
 
     const data = await response.json();
-    const hits = Array.isArray(data.hits) ? data.hits : [];
+    if (!data || !Array.isArray(data.hits)) {
+      throw new Error('GoatCounter API returned an unexpected response: expected a hits array.');
+    }
+
+    const hits = data.hits;
     for (const hit of hits) {
-      const match = String(hit.path || '').match(/\/(?:kumarism\/)?articles\/([^/?#]+)(?:\/|$)/);
+      const rawPath = String(hit.path || '');
+      const match = rawPath.match(/\/(?:kumarism\/)?articles\/([^/?#]+)(?:\/|$)/);
       if (!match) continue;
       let slug = match[1];
       try { slug = decodeURIComponent(slug); } catch {}
-      counts.set(slug, (counts.get(slug) || 0) + Number(hit.count || 0));
+      const count = Number(hit.count);
+      if (!Number.isFinite(count) || count < 0) {
+        throw new Error('GoatCounter returned an invalid visitor count for ' + rawPath);
+      }
+      counts.set(slug, (counts.get(slug) || 0) + count);
     }
 
     if (!data.more || !hits.length) return counts;
     for (const hit of hits) if (hit.path_id != null) excluded.add(hit.path_id);
-    if (excluded.size === 0) return counts;
+    if (excluded.size === 0) {
+      throw new Error('GoatCounter reports more paths but supplied no path IDs for pagination.');
+    }
   }
 
   throw new Error('GoatCounter path statistics pagination exceeded the safety limit.');
@@ -76,4 +87,7 @@ fs.writeFileSync(output, JSON.stringify({
   articles
 }, null, 2) + '\n');
 
-console.log('Generated GoatCounter article visitor statistics for ' + slugs.size + ' article slugs.');
+console.log('GoatCounter returned ' + slugs.size + ' article paths; visitor statistics written for ' + slugs.size + ' article slugs.');
+if (slugs.size === 0) {
+  console.warn('No article visits are recorded yet. Confirm the public-page tracking script is deployed and allow new visits to accumulate.');
+}
