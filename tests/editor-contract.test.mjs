@@ -107,7 +107,7 @@ test('published articles show an unpublish action instead of draft publication c
 
 test('develop editor can resolve and open its isolated test article', () => {
   assert.ok(source.includes("const CONTENT_BRANCH=IS_DEVELOP_EDITOR?'develop':'main'"));
-  assert.ok(source.includes("const FOLDER=IS_DEVELOP_EDITOR?'src/content/test-posts':'src/content/posts'"));
+  assert.ok(source.includes("FOLDER=IS_DEVELOP_EDITOR?'src/content/test-posts':'src/content/posts'"));
   assert.ok(source.includes("const pathFor=slug=>'/repos/'+REPO+'/contents/'+FOLDER+'/'+encodeURIComponent(slug)+'.md'"));
   assert.ok(source.includes('const d=await api(pathFor(slug));edit({...parse(decode(d.content)),slug,sha:d.sha});'));
   assert.ok(source.includes("requestPath+=(requestPath.includes('?')?'&':'?')+'ref='+CONTENT_BRANCH"));
