@@ -79,6 +79,7 @@ jobs:
           printf '%s\\n' '{"updatedAt":null,"month":null,"articles":{}}' > site-src/public/article-views.json
       - name: Fetch GoatCounter article visitor counts
         if: ${{ env.GOATCOUNTER_API_TOKEN != '' && (github.event_name != 'schedule' || steps.due.outputs.due == 'true') }}
+        continue-on-error: true
         run: node pages-main/scripts/fetch-goatcounter-article-views.mjs
       - name: Build and verify Astro site
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
