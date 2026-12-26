@@ -72,7 +72,11 @@ test('editor side drawers have bounded vertical scrolling', () => {
 
 
 test('transient lock-status polling failures preserve the last verified snapshot and rely on atomic acquisition', () => {
-  const poll = source.slice(source.indexOf('S.lockListTimer=setInterval'), source.indexOf('EDITOR_LOCK_POLL);', source.indexOf('S.lockListTimer=setInterval')) + 'EDITOR_LOCK_POLL);');
+  const start = source.indexOf('S.lockListTimer=setInterval');
+  const marker = 'EDITOR_LOCK_POLL);';
+  const end = source.indexOf(marker, start);
+  assert.ok(start >= 0 && end > start, 'lock polling interval should exist');
+  const poll = source.slice(start, end + marker.length);
   assert.match(poll, /catch\(e\)\{console\.warn/);
   assert.doesNotMatch(poll, /S\.lockStatusReady=false/);
   assert.match(source, /const acquired=await acquireEditorLock\(slug\)/);
@@ -118,7 +122,8 @@ test('develop editor can resolve and open its isolated test article', () => {
   assert.ok(source.includes("const CONTENT_BRANCH=IS_DEVELOP_EDITOR?'develop':'main'"));
   assert.ok(source.includes("FOLDER=IS_DEVELOP_EDITOR?'src/content/test-posts':'src/content/posts'"));
   assert.ok(source.includes("const pathFor=slug=>'/repos/'+REPO+'/contents/'+FOLDER+'/'+encodeURIComponent(slug)+'.md'"));
-  assert.ok(source.includes('const d=await api(pathFor(slug));edit({...parse(decode(d.content)),slug,sha:d.sha});'));
+  assert.ok(source.includes('stage=\'記事ファイルの取得\';const d=await api(pathFor(slug));'));
+  assert.ok(source.includes('const article=parse(decode(d.content));edit({...article,slug,sha:d.sha});'));
   assert.ok(source.includes("requestPath+=(requestPath.includes('?')?'&':'?')+'ref='+CONTENT_BRANCH"));
 });
 
