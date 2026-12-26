@@ -70,6 +70,15 @@ test('editor side drawers have bounded vertical scrolling', () => {
   assert.match(fs.readFileSync(path.join(root, 'src/style.css'), 'utf8'), /overflow-y:auto!important; overscroll-behavior-y:contain/);
 });
 
+
+test('transient lock-status polling failures preserve the last verified snapshot and rely on atomic acquisition', () => {
+  const poll = source.slice(source.indexOf('S.lockListTimer=setInterval'), source.indexOf('EDITOR_LOCK_POLL);', source.indexOf('S.lockListTimer=setInterval')) + 'EDITOR_LOCK_POLL);');
+  assert.match(poll, /catch\(e\)\{console\.warn/);
+  assert.doesNotMatch(poll, /S\.lockStatusReady=false/);
+  assert.match(source, /const acquired=await acquireEditorLock\(slug\)/);
+  assert.match(source, /async function acquireEditorLock\(slug\)/);
+});
+
 test('article editing is protected by shared expiring locks', () => {
   for (const token of [
     'LOCK_REGISTRY_PATH',
