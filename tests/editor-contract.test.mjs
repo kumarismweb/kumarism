@@ -141,6 +141,15 @@ test('develop test article fixture exists and its slug maps to the file opened b
 });
 
 
+test('lock registry cache busting is applied before branch ref and writes valid JSON whitespace', () => {
+  const apiStart = source.indexOf('const api=async(path,opt={})=>{');
+  const apiEnd = source.indexOf('const pathFor=', apiStart);
+  const api = source.slice(apiStart, apiEnd);
+  assert.ok(api.indexOf("if(path===LOCK_REGISTRY_PATH&&method==='GET')") < api.indexOf("if(requestPath.startsWith('/repos/'+REPO+'/contents/')"), 'lock cache-buster must run before ref is appended');
+  assert.match(api, /cache:method==='GET'\?'no-store'/);
+  assert.ok(source.includes("JSON.stringify({locks:result.locks},null,2)+'\\n'"), 'registry must end with a real newline escape, not literal backslash-n');
+});
+
 test('editor lock writes bypass cached registry reads and retry stale SHA conflicts with backoff', () => {
   assert.match(source, /_lock_read='\+Date\.now\(\)/);
   assert.match(source, /const maxAttempts=8/);
