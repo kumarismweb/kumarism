@@ -97,6 +97,18 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
+      - name: Build isolated develop site from develop test articles
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
+        working-directory: site-src-develop
+        run: |
+          # Astro reads src/content/posts. In this disposable checkout only,
+          # replace that collection with the develop-only test-posts fixture.
+          rm -rf src/content/posts
+          mkdir -p src/content/posts
+          cp -a src/content/test-posts/. src/content/posts/
+          test -n "$(find src/content/posts -maxdepth 1 -type f -name '*.md' -print -quit)"
+          npm install --no-audit --no-fund
+          npm run build
       - name: Install GoatCounter tracking on every public page
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
@@ -245,17 +257,18 @@ jobs:
           cp pages-main/editor/index.html site-src/dist/editor/index.html
           cp pages-main/src/main.js pages-main/src/style.css site-src/dist/src/
           touch site-src/dist/.nojekyll
-      - name: Assemble develop preview under /develop/
+      - name: Assemble isolated develop site under /develop/
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
-          mkdir -p develop-preview
-          cp -a site-src/dist/. develop-preview/
+          # Use the independently built test-content site, not a copy of production dist.
           mkdir -p site-src/dist/develop
-          cp -a develop-preview/. site-src/dist/develop/
+          cp -a site-src-develop/dist/. site-src/dist/develop/
+          mkdir -p site-src/dist/develop/editor site-src/dist/develop/src
           cp pages-develop/editor/index.html site-src/dist/develop/editor/index.html
           cp pages-develop/src/main.js pages-develop/src/style.css site-src/dist/develop/src/
-          cp site-src-develop/public/editor-posts.json site-src/dist/develop/editor-posts.json
-          cp site-src-develop/public/media-library.json site-src/dist/develop/media-library.json
+          test -s site-src/dist/develop/editor-posts.json
+          test -s site-src/dist/develop/media-library.json
+          touch site-src/dist/develop/.nojekyll
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -290,7 +303,14 @@ jobs:
           const testPosts = JSON.parse(fs.readFileSync(testPath, 'utf8'));
           if (!Array.isArray(testPosts) || !testPosts.some(post => post.slug === 'editor-test-post')) throw new Error('Develop editor does not contain its isolated test article');
           if (testPosts.some(post => posts.some(production => production.slug === post.slug))) throw new Error('Production article leaked into the develop test editor index');
-          console.log('Editor indexes verified: ' + posts.length + ' production posts, ' + testPosts.length + ' isolated test posts');
+          const developHome = fs.readFileSync('site-src/dist/develop/index.html', 'utf8');
+          const developList = fs.readFileSync('site-src/dist/develop/articles/index.html', 'utf8');
+          const developArticle = 'site-src/dist/develop/articles/editor-test-post/index.html';
+          if (!developHome.includes('【テスト】編集室の動作確認用記事')) throw new Error('Develop homepage does not render the test article');
+          if (!developList.includes('【テスト】編集室の動作確認用記事')) throw new Error('Develop article list does not render the test article');
+          if (!fs.existsSync(developArticle)) throw new Error('Develop article detail page was not generated from test content');
+          if (developHome.includes('CMSテスト') || developList.includes('CMSテスト')) throw new Error('Production article content leaked into the develop site');
+          console.log('Editor and public indexes verified: ' + posts.length + ' production posts; ' + testPosts.length + ' isolated develop posts, rendered on homepage/list/detail');
           NODE
       - name: Verify every local URL and required asset
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
