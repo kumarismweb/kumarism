@@ -56,7 +56,7 @@ async function listPosts(){
   let articleViews={},articleViewsReady=false;try{const vr=await fetch(SITE_DATA_BASE+'article-views.json?'+Date.now(),{cache:'no-store'});if(vr.ok){const data=await vr.json();articleViews=data.articles&&typeof data.articles==='object'?data.articles:{};articleViewsReady=true;}}catch{articleViews={};}
   S.lockStatuses=await loadEditorLockStatuses();S.lockStatusReady=true;
   $('#body').innerHTML='<div class="post-list-tools"><input id="list-search" type="search" placeholder="タイトル・スラッグ・エリアで検索"><select id="list-status"><option value="">すべての状態</option><option value="draft">下書き</option><option value="published">公開</option><option value="scheduled">予約公開</option></select><button type="button" id="manage-categories" class="btn">カテゴリーを管理</button></div><div id="post-table-wrap"></div>';
-  const draw=()=>{const q=$('#list-search').value.trim().toLowerCase(),state=$('#list-status').value;const visible=S.files.filter(f=>{const status=f.draft?'draft':(new Date(storedDateTime(f.publishedAt)).getTime()>Date.now()?'scheduled':'published');return (!state||state===status)&&(!q||[f.title,f.slug,f.area,f.category].join(' ').toLowerCase().includes(q));});$('#post-table-wrap').innerHTML=visible.length?'<table><thead><tr><th>記事</th><th>エリア</th><th>状態</th><th>公開日時</th><th>閲覧者数（累計）</th><th>閲覧者数（月間）</th><th></th></tr></thead><tbody>'+visible.map(f=>{const status=f.draft?'draft':(new Date(storedDateTime(f.publishedAt)).getTime()>Date.now()?'scheduled':'published');const label=status==='draft'?'下書き':status==='scheduled'?'予約公開':'公開';const lock=S.lockStatuses[f.slug];const locked=!!lock&&lock.sessionId!==EDITOR_SESSION_ID&&lock.login!==S.login;const unavailable=!S.lockStatusReady;const editLabel=unavailable?'ロック確認不可':locked?'編集中：'+(lock.login||'別のユーザー'):'編集';return '<tr><td>'+esc(f.title||f.slug)+'<small>'+esc(f.slug)+'</small></td><td>'+esc(f.area||f.category||'熊本県内全域')+'</td><td><span class="status '+(status==='draft'?'is-draft':status==='scheduled'?'is-scheduled':'is-published')+'">'+label+'</span></td><td>'+esc(f.publishedAt||'—')+'</td><td class="view-count">'+(articleViewsReady&&articleViews[f.slug]?Number(articleViews[f.slug].total||0).toLocaleString('ja-JP'):'—')+'</td><td class="view-count">'+(articleViewsReady&&articleViews[f.slug]?Number(articleViews[f.slug].month||0).toLocaleString('ja-JP'):'—')+'</td><td><button class="btn small" data-slug="'+esc(f.slug)+'" '+(locked||unavailable?'disabled title="'+esc(unavailable?'編集ロックの状態を確認できません':editLabel)+'"':'')+'>'+esc(editLabel)+'</button></td></tr>';}).join('')+'</tbody></table>':'<p class="empty-state">条件に一致する記事がありません。</p>';$('#post-table-wrap').querySelectorAll('[data-slug]').forEach(b=>b.onclick=()=>openFile(b.dataset.slug));};
+  const draw=()=>{const q=$('#list-search').value.trim().toLowerCase(),state=$('#list-status').value;const visible=S.files.filter(f=>{const status=f.draft?'draft':(new Date(storedDateTime(f.publishedAt)).getTime()>Date.now()?'scheduled':'published');return (!state||state===status)&&(!q||[f.title,f.slug,f.area,f.category].join(' ').toLowerCase().includes(q));});$('#post-table-wrap').innerHTML=visible.length?'<table><thead><tr><th>記事</th><th>エリア</th><th>状態</th><th>公開日時</th><th>閲覧者数（累計）</th><th>閲覧者数（月間）</th><th></th></tr></thead><tbody>'+visible.map(f=>{const status=f.draft?'draft':(new Date(storedDateTime(f.publishedAt)).getTime()>Date.now()?'scheduled':'published');const label=status==='draft'?'下書き':status==='scheduled'?'予約公開':'公開';const lock=S.lockStatuses[f.slug];const locked=!!lock&&Number(lock.expiresAt)>Date.now()&&!sameEditorLogin(lock.login,S.login);const unavailable=!S.lockStatusReady;const editLabel=locked?'編集中：'+(lock.login||'別のユーザー'):unavailable?'状態を再確認して編集':'編集';return '<tr><td>'+esc(f.title||f.slug)+'<small>'+esc(f.slug)+'</small></td><td>'+esc(f.area||f.category||'熊本県内全域')+'</td><td><span class="status '+(status==='draft'?'is-draft':status==='scheduled'?'is-scheduled':'is-published')+'">'+label+'</span></td><td>'+esc(f.publishedAt||'—')+'</td><td class="view-count">'+(articleViewsReady&&articleViews[f.slug]?Number(articleViews[f.slug].total||0).toLocaleString('ja-JP'):'—')+'</td><td class="view-count">'+(articleViewsReady&&articleViews[f.slug]?Number(articleViews[f.slug].month||0).toLocaleString('ja-JP'):'—')+'</td><td><button class="btn small" data-slug="'+esc(f.slug)+'" '+(locked?'disabled title="'+esc(editLabel)+'"':'')+'>'+esc(editLabel)+'</button></td></tr>';}).join('')+'</tbody></table>':'<p class="empty-state">条件に一致する記事がありません。</p>';$('#post-table-wrap').querySelectorAll('[data-slug]').forEach(b=>b.onclick=()=>openFile(b.dataset.slug));};
   $('#list-search').oninput=draw;$('#list-status').onchange=draw;$('#manage-categories').onclick=()=>manageTaxonomy('categories');draw();S.lockListTimer=setInterval(async()=>{try{S.lockStatuses=await loadEditorLockStatuses();S.lockStatusReady=true;}catch(e){console.warn('Editor lock status refresh failed; keeping the last verified lock snapshot. Opening an article still performs an authoritative lock acquisition:',e);}if($('#post-table-wrap'))draw();},EDITOR_LOCK_POLL);
  }catch(e){$('#body').innerHTML='<div class="error">記事一覧の取得に失敗しました：'+esc(e.message)+'</div>';}
 }
@@ -382,6 +382,7 @@ async function remove(){
 
 
 const LOCK_REGISTRY_PATH='/repos/'+REPO+'/contents/src/content/.editor-locks.json';
+function sameEditorLogin(a,b){return !!a&&!!b&&String(a).trim().toLowerCase()===String(b).trim().toLowerCase();}
 const EDITOR_LOCK_TTL=7*60*1000,EDITOR_LOCK_HEARTBEAT=2*60*1000,EDITOR_LOCK_POLL=20000;
 const EDITOR_SESSION_ID=(()=>{try{return crypto.randomUUID();}catch{return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}})();
 async function readEditorLockRegistry(){
@@ -404,7 +405,7 @@ async function acquireEditorLock(slug){
  const now=Date.now(),previous=S.editorLock;
  const result=await mutateEditorLockRegistry(locks=>{
   const existing=locks[slug];
-  if(existing&&Number(existing.expiresAt)>now&&existing.sessionId!==EDITOR_SESSION_ID&&existing.login!==S.login)
+  if(existing&&Number(existing.expiresAt)>now&&!sameEditorLogin(existing.login,S.login))
    return {write:false,value:{ok:false,owner:existing}};
   const lock={login:S.login||'不明なユーザー',sessionId:EDITOR_SESSION_ID,updatedAt:new Date(now).toISOString(),expiresAt:now+EDITOR_LOCK_TTL};
   locks[slug]=lock;
@@ -424,8 +425,8 @@ async function renewEditorLock(){
  try{
   const renewed=await mutateEditorLockRegistry(locks=>{
    const existing=locks[current.slug];
-   if(!existing||existing.sessionId!==EDITOR_SESSION_ID)return {write:false,value:false};
-   const lock={...existing,updatedAt:new Date(now).toISOString(),expiresAt:now+EDITOR_LOCK_TTL};
+   if(!existing||!sameEditorLogin(existing.login,current.login))return {write:false,value:false};
+   const lock={...existing,login:S.login||existing.login,sessionId:EDITOR_SESSION_ID,updatedAt:new Date(now).toISOString(),expiresAt:now+EDITOR_LOCK_TTL};
    locks[current.slug]=lock;
    return {write:true,locks,message:'renew editor lock '+current.slug,value:lock};
   });
@@ -454,7 +455,7 @@ async function releaseEditorLock(lock=S.editorLock){
  try{
   await mutateEditorLockRegistry(locks=>{
    const existing=locks[lock.slug];
-   if(!existing||existing.sessionId!==EDITOR_SESSION_ID)return {write:false,value:false};
+   if(!existing||!sameEditorLogin(existing.login,lock.login))return {write:false,value:false};
    delete locks[lock.slug];
    return {write:true,locks,message:'release editor lock '+lock.slug,value:true};
   });
