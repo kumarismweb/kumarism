@@ -20,6 +20,7 @@ const api=async(path,opt={})=>{
  let requestPath=path;
  const method=String(opt.method||'GET').toUpperCase();
  if(requestPath.startsWith('/repos/'+REPO+'/contents/')&&method==='GET'&&!/[?&]ref=/.test(requestPath))requestPath+=(requestPath.includes('?')?'&':'?')+'ref='+CONTENT_BRANCH;
+ if(requestPath===LOCK_REGISTRY_PATH&&method==='GET')requestPath+=(requestPath.includes('?')?'&':'?')+'_lock_read='+Date.now()+'-'+Math.random().toString(36).slice(2);
  let requestOpt={...opt};
  if(requestPath.startsWith('/repos/'+REPO+'/contents/')&&['PUT','DELETE'].includes(method)&&typeof requestOpt.body==='string'){
   try{const body=JSON.parse(requestOpt.body);body.branch=CONTENT_BRANCH;requestOpt.body=JSON.stringify(body);}catch{}
@@ -391,15 +392,22 @@ async function readEditorLockRegistry(){
  return {sha:d.sha,locks:parsed&&parsed.locks&&typeof parsed.locks==='object'?parsed.locks:{}};
 }
 async function mutateEditorLockRegistry(mutator){
- for(let attempt=0;attempt<5;attempt++){
+ const maxAttempts=8;
+ for(let attempt=0;attempt<maxAttempts;attempt++){
   const current=await readEditorLockRegistry();
   const result=mutator({...current.locks});
   if(!result.write)return result.value;
-  const body={message:'CMS: '+result.message,content:encode(JSON.stringify({locks:result.locks},null,2)+'\n'),sha:current.sha};
+  const body={message:'CMS: '+result.message,content:encode(JSON.stringify({locks:result.locks},null,2)+'\\n'),sha:current.sha};
   try{await api(LOCK_REGISTRY_PATH,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return result.value;}
-  catch(e){if(attempt<4&&/sha|conflict|does not match|reference/i.test(String(e.message)))continue;throw e;}
+  catch(e){
+   const conflict=/sha|conflict|does not match|reference|already exists/i.test(String(e.message));
+   if(!conflict||attempt===maxAttempts-1)throw e;
+   // Another editor or heartbeat updated the registry after our GET.
+   // Back off before a cache-busted GET so the next attempt uses the latest SHA.
+   await new Promise(resolve=>setTimeout(resolve,150*Math.pow(2,Math.min(attempt,4))+Math.floor(Math.random()*100)));
+  }
  }
- throw Error('編集ロックの更新が競合しました。少し待ってから再試行してください。');
+ throw Error('編集ロックの更新が競合しました。最新状態を再取得しても更新できませんでした。少し待ってから再試行してください。');
 }
 async function acquireEditorLock(slug){
  const now=Date.now(),previous=S.editorLock;
