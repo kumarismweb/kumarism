@@ -19,13 +19,13 @@ function sanitizeArticleContent(raw){const clean=DOMPurify.sanitize(raw,{ADD_TAG
 const api=async(path,opt={})=>{
  let requestPath=path;
  const method=String(opt.method||'GET').toUpperCase();
+ if(path===LOCK_REGISTRY_PATH&&method==='GET')requestPath+='?_lock_read='+Date.now()+'-'+Math.random().toString(36).slice(2);
  if(requestPath.startsWith('/repos/'+REPO+'/contents/')&&method==='GET'&&!/[?&]ref=/.test(requestPath))requestPath+=(requestPath.includes('?')?'&':'?')+'ref='+CONTENT_BRANCH;
- if(requestPath===LOCK_REGISTRY_PATH&&method==='GET')requestPath+=(requestPath.includes('?')?'&':'?')+'_lock_read='+Date.now()+'-'+Math.random().toString(36).slice(2);
  let requestOpt={...opt};
  if(requestPath.startsWith('/repos/'+REPO+'/contents/')&&['PUT','DELETE'].includes(method)&&typeof requestOpt.body==='string'){
   try{const body=JSON.parse(requestOpt.body);body.branch=CONTENT_BRANCH;requestOpt.body=JSON.stringify(body);}catch{}
  }
- const r=await fetch('https://api.github.com'+requestPath,{...requestOpt,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+S.token,...(opt.headers||{})}});
+ const r=await fetch('https://api.github.com'+requestPath,{...requestOpt,cache:method==='GET'?'no-store':requestOpt.cache,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+S.token,...(opt.headers||{})}});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||'GitHub API '+r.status);return d;
 };
 const pathFor=slug=>'/repos/'+REPO+'/contents/'+FOLDER+'/'+encodeURIComponent(slug)+'.md';
@@ -397,7 +397,7 @@ async function mutateEditorLockRegistry(mutator){
   const current=await readEditorLockRegistry();
   const result=mutator({...current.locks});
   if(!result.write)return result.value;
-  const body={message:'CMS: '+result.message,content:encode(JSON.stringify({locks:result.locks},null,2)+'\\n'),sha:current.sha};
+  const body={message:'CMS: '+result.message,content:encode(JSON.stringify({locks:result.locks},null,2)+'\n'),sha:current.sha};
   try{await api(LOCK_REGISTRY_PATH,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return result.value;}
   catch(e){
    const conflict=/sha|conflict|does not match|reference|already exists/i.test(String(e.message));
