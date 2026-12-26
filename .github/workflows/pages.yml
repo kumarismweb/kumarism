@@ -77,9 +77,12 @@ jobs:
       - name: Check editor and GoatCounter script syntax
         run: |
           node --check pages-main/src/main.js
+          node --check pages-develop/src/main.js
           node --check pages-main/scripts/fetch-goatcounter-article-views.mjs
       - name: Run editor and scheduled-publication regression tests
-        run: node --test pages-main/tests/*.test.mjs
+        run: |
+          node --test pages-main/tests/*.test.mjs
+          node --test pages-develop/tests/*.test.mjs
       - name: Generate editor post index
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node pages-main/scripts/generate-editor-index.mjs site-src
