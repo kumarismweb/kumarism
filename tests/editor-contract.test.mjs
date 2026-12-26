@@ -92,7 +92,7 @@ test('article editing is protected by shared expiring locks', () => {
     'loadEditorLockStatuses',
     'releaseEditorLock',
     '編集中：',
-    'ロック確認不可'
+    '状態を再確認して編集'
   ]) assert.ok(source.includes(token), 'missing shared editor lock behavior: ' + token);
   assert.match(source, /disabled title=/);
   assert.match(source, /EDITOR_LOCK_HEARTBEAT/);
