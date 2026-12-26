@@ -141,6 +141,13 @@ test('develop test article fixture exists and its slug maps to the file opened b
 });
 
 
+test('editor lock writes bypass cached registry reads and retry stale SHA conflicts with backoff', () => {
+  assert.match(source, /_lock_read='\+Date\.now\(\)/);
+  assert.match(source, /const maxAttempts=8/);
+  assert.match(source, /await new Promise\(resolve=>setTimeout\(resolve,150\*Math\.pow\(2,/);
+  assert.match(source, /const conflict=\/sha\|conflict\|does not match/);
+});
+
 test('same GitHub account can re-enter and manage its editor lock across page sessions', () => {
   assert.match(source, /function sameEditorLogin\(a,b\)/);
   assert.match(source, /!sameEditorLogin\(existing\.login,S\.login\)/);
