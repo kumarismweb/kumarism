@@ -139,3 +139,19 @@ test('develop test article fixture exists and its slug maps to the file opened b
   const registry = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
   assert.ok(registry && registry.locks && typeof registry.locks === 'object', 'editor lock registry must be valid JSON');
 });
+
+
+test('same GitHub account can re-enter and manage its editor lock across page sessions', () => {
+  assert.match(source, /function sameEditorLogin\(a,b\)/);
+  assert.match(source, /!sameEditorLogin\(existing\.login,S\.login\)/);
+  assert.match(source, /!sameEditorLogin\(existing\.login,current\.login\)/);
+  assert.match(source, /!sameEditorLogin\(existing\.login,lock\.login\)/);
+  assert.match(source, /const locked=!!lock&&Number\(lock\.expiresAt\)>Date\.now\(\)&&!sameEditorLogin\(lock\.login,S\.login\)/);
+  assert.match(source, /\(locked\?'disabled title=/);
+  assert.doesNotMatch(source, /locked\|\|unavailable\?'disabled/);
+});
+
+test('unknown lock-list status does not block the authoritative edit attempt', () => {
+  assert.match(source, /状態を再確認して編集/);
+  assert.match(source, /const acquired=await acquireEditorLock\(slug\)/);
+});
