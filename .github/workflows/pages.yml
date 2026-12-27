@@ -98,6 +98,19 @@ jobs:
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         working-directory: site-src
         run: |
+          # Keep drafts in editor-posts.json, but never feed them to Astro's public content collection.
+          # Astro validates dates before getStaticPaths filters draft entries, so empty draft dates must be removed from this disposable build checkout.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          posts = Path('src/content/posts')
+          for path in posts.glob('*.md'):
+              raw = path.read_text(encoding='utf-8')
+              match = re.match(r'^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)', raw)
+              if match and re.search(r"(?m)^draft:\s*(?:true|[\"']true[\"'])\s*$", match.group(1)):
+                  path.unlink()
+                  print(f'Excluded draft from public build: {path.name}')
+          PY
           npm install --no-audit --no-fund
           npm run build
       - name: Build isolated develop site from develop test articles
@@ -110,6 +123,18 @@ jobs:
           mkdir -p src/content/posts
           cp -a src/content/test-posts/. src/content/posts/
           test -n "$(find src/content/posts -maxdepth 1 -type f -name '*.md' -print -quit)"
+          # Drafts remain available in the editor index but are excluded from the public develop-site build.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          posts = Path('src/content/posts')
+          for path in posts.glob('*.md'):
+              raw = path.read_text(encoding='utf-8')
+              match = re.match(r'^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)', raw)
+              if match and re.search(r"(?m)^draft:\s*(?:true|[\"']true[\"'])\s*$", match.group(1)):
+                  path.unlink()
+                  print(f'Excluded draft from develop build: {path.name}')
+          PY
           npm install --no-audit --no-fund
           npm run build
       - name: Install GoatCounter tracking on every public page
