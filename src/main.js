@@ -82,12 +82,12 @@ function editorBackupKey(article){return 'km_editor_backup:'+CONTENT_BRANCH+':'+
 function edit(a){
  document.body.classList.add('editing-post');
  const originalPublishedAt=a.publishedAt||'',originalDraft=a.draft===true,originalSlug=a.slug||'';
- const key=editorBackupKey(a);
+ const key=editorBackupKey(a);let recovered=false;
  try{
   const backup=JSON.parse(localStorage.getItem(key)||'null');
   if(backup&&backup.article&&backup.baseSha===(a.sha||null)&&Number(backup.savedAt)>Date.now()-30*24*60*60*1000){
    if(confirm('この端末に未保存の編集内容があります（'+new Date(backup.savedAt).toLocaleString('ja-JP')+'）。復元しますか？')){
-    a={...a,...backup.article,sha:a.sha||null};
+    a={...a,...backup.article,sha:a.sha||null};recovered=true;
    }else localStorage.removeItem(key);
   }
  }catch(e){console.warn('Local editor recovery data could not be read:',e);}
@@ -95,7 +95,7 @@ function edit(a){
  const normalizedDraft=a.draft===true;
  const normalizedPublishedAt=normalizedDraft?'':(a.publishedAt||'');
  S.article={area:'熊本県内全域',genres:[],keywords:[],...a,publishedAt:normalizedPublishedAt,draft:normalizedDraft,area:a.area||a.category||'熊本県内全域',_originalPublishedAt:originalPublishedAt,_originalSlug:originalSlug,_originalDraft:originalDraft};
- S.sidebar='hidden';S.leftSidebar=false;S.preview=false;S.baseline=null;S.dirty=false;
+ S.sidebar='hidden';S.leftSidebar=false;S.preview=false;S.baseline=recovered?'__recovered_backup__':null;S.dirty=false;
  $('#heading').textContent=a.slug?'投稿を編集':'新規投稿';$('#new').hidden=true;$('#body').className='editor-shell';renderEditor();
 }
 function renderEditor(){
