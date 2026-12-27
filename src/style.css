@@ -366,3 +366,7 @@
 
 /* Disabled controls communicate active editing locks and unavailable lock state. */
 .btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.25)}
+
+/* Local recovery and editor quality-of-life improvements */
+.backup-state{font-size:10px;color:#32815c;padding:4px 8px;border:1px solid #d7e9df;border-radius:999px;background:#f3faf6;white-space:nowrap}
+@media(max-width:760px){.backup-state{display:none}}
