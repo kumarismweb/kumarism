@@ -152,8 +152,7 @@ jobs:
             if (!slug || slug.includes('/') || slug.includes('\\\\')) {
               throw new Error('Invalid draft slug in develop editor index: ' + slug);
             }
-            const articleDir = path.join(root, 'articles', slug);
-            fs.rmSync(articleDir, { recursive: true, force: true });
+            fs.rmSync(path.join(root, 'articles', slug), { recursive: true, force: true });
           }
           const htmlFiles = [];
           const walk = dir => {
@@ -165,8 +164,19 @@ jobs:
           };
           walk(root);
           for (const post of drafts) {
-            const escaped = String(post.slug).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\          npm install --no-audit --no-fund
-          npm run build
+            const marker = 'articles/' + String(post.slug) + '/';
+            for (const file of htmlFiles) {
+              const html = fs.readFileSync(file, 'utf8');
+              if (html.includes(marker)) {
+                throw new Error('Draft article is still linked from public develop HTML: ' + post.slug + ' (' + path.relative(root, file) + ')');
+              }
+            }
+            if (fs.existsSync(path.join(root, 'articles', String(post.slug), 'index.html'))) {
+              throw new Error('Draft article page remains in public develop output: ' + post.slug);
+            }
+          }
+          console.log('Verified ' + drafts.length + ' draft articles are absent from all public develop pages and links.');
+          NODE
       - name: Install GoatCounter tracking on every public page');
             const link = new RegExp('articles/' + escaped + '(?:/|[?#"\\\\\\s])');
             for (const file of htmlFiles) {
