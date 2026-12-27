@@ -187,10 +187,12 @@ test('editor keeps a branch-isolated local recovery copy and restores only again
   assert.match(source, /function editorBackupKey\(article\)/);
   assert.match(source, /km_editor_backup:/);
   assert.match(source, /function scheduleLocalBackup\(/);
-  assert.match(source, /localStorage\.setItem\(S\.backupKey/);
+  assert.match(source, /localStorage\.setItem\(S\.backupKey\|\|editorBackupKey/);
   assert.match(source, /backup\.baseSha===\(a\.sha\|\|null\)/);
   assert.match(source, /復元しますか/);
   assert.match(source, /localStorage\.removeItem\(S\.backupKey\)/);
   assert.match(source, /e\.key\.toLowerCase\(\)!=='s'/);
   assert.match(source, /id="backup-state"/);
+  assert.match(source, /beforeunload',e=>\{if\(S\.dirty\)\{writeLocalBackup\(\)/);
+  assert.match(source, /if\(S\.backupKey\)localStorage\.removeItem\(S\.backupKey\);S\.dirty=false/);
 });
