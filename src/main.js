@@ -298,26 +298,28 @@ async function uploadImage(file){
 }
 function renderSidebarThumbnail(url){const panel=$('#thumbnail-preview');if(panel)panel.innerHTML='<img class="thumbnail-preview" src="'+esc(siteImageUrl(url))+'" alt="アイキャッチ画像プレビュー">';else{const old=$('.thumbnail-preview');if(old)old.src=siteImageUrl(url);}}
 function currentSnapshot(){if(!$('#visual-editor'))return '';try{return JSON.stringify({title:$('#title')?.value||'',slug:$('#slug-side')?.value||'',area:$('#area')?.value||'',genres:[...($('#genre-options')?.querySelectorAll('input[name=genre]:checked')||[])].map(x=>x.value),date:$('#date')?.value||'',description:$('#description')?.value||'',thumbnail:$('#thumbnail')?.value||'',content:htmlToMarkdown($('#visual-editor'))});}catch{return '';}}
+function writeLocalBackup(){
+ if(!S.dirty||!S.article||!$('#visual-editor'))return false;
+ try{
+  const article=readForm();
+  const backup={savedAt:Date.now(),baseSha:S.article.sha||null,article};
+  localStorage.setItem(S.backupKey||editorBackupKey(S.article),JSON.stringify(backup));
+  const status=$('#backup-state');if(status)status.textContent='この端末に自動バックアップ済み';
+  return true;
+ }catch(e){console.warn('Local editor backup failed:',e);const status=$('#backup-state');if(status)status.textContent='自動バックアップに失敗';return false;}
+}
 function scheduleLocalBackup(){
  if(S.backupTimer)clearTimeout(S.backupTimer);
  if(!S.dirty){if(S.backupKey)localStorage.removeItem(S.backupKey);const status=$('#backup-state');if(status)status.textContent='自動バックアップなし';return;}
- S.backupTimer=setTimeout(()=>{
-  try{
-   if(!S.dirty||!S.article||!$('#visual-editor'))return;
-   const article=readForm();
-   const backup={savedAt:Date.now(),baseSha:S.article.sha||null,article};
-   localStorage.setItem(S.backupKey||editorBackupKey(S.article),JSON.stringify(backup));
-   const status=$('#backup-state');if(status)status.textContent='この端末に自動バックアップ済み';
-  }catch(e){console.warn('Local editor backup failed:',e);const status=$('#backup-state');if(status)status.textContent='自動バックアップに失敗';}
- },650);
+ S.backupTimer=setTimeout(()=>{S.backupTimer=null;writeLocalBackup();},650);
 }
 function markChanged(){
  S.dirty=!S.article?.slug||(S.baseline!==null&&currentSnapshot()!==S.baseline);
  const s=$('#save-state');if(s)s.textContent=S.dirty?'未保存の変更':'保存済み';
  scheduleLocalBackup();
 }
-function confirmIfDirty(){if(!S.dirty)return true;const ok=confirm('保存されていない変更があります。保存されませんがよいですか？');if(ok){S.dirty=false;S.baseline=null;}return ok;}
-window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue='';}});
+function confirmIfDirty(){if(!S.dirty)return true;const ok=confirm('保存されていない変更があります。保存されませんがよいですか？');if(ok){if(S.backupTimer)clearTimeout(S.backupTimer);S.backupTimer=null;if(S.backupKey)localStorage.removeItem(S.backupKey);S.dirty=false;S.baseline=null;}return ok;}
+window.addEventListener('beforeunload',e=>{if(S.dirty){writeLocalBackup();e.preventDefault();e.returnValue='';}});
 window.addEventListener('keydown',e=>{
  const command=e.ctrlKey||e.metaKey;
  if(!command||e.altKey||e.key.toLowerCase()!=='s'||!document.body.classList.contains('editing-post')||!$('#visual-editor'))return;
