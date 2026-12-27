@@ -193,6 +193,7 @@ test('editor keeps a branch-isolated local recovery copy and restores only again
   assert.match(source, /localStorage\.removeItem\(S\.backupKey\)/);
   assert.match(source, /e\.key\.toLowerCase\(\)!=='s'/);
   assert.match(source, /id="backup-state"/);
+  assert.match(source, /S\.baseline=recovered\?/);
   assert.match(source, /beforeunload',e=>\{if\(S\.dirty\)\{writeLocalBackup\(\)/);
   assert.match(source, /if\(S\.backupKey\)localStorage\.removeItem\(S\.backupKey\);S\.dirty=false/);
 });
