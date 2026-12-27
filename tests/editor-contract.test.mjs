@@ -117,7 +117,7 @@ test('same editor code routes production and develop to isolated content branche
 });
 
 
-test('publication controls live in a selectable dedicated sidebar tab', () => {
+test('opening the settings drawer removes the hidden class from the sidebar itself', () => {\n  assert.match(source, /\\$\\('\#settings-toggle'\\)\\.onclick=[\\s\\S]*?classList\\.toggle\\('sidebar-hidden',hidden\\)/);\n  assert.match(source, /\\$\\('\#settings-toggle'\\)\\.onclick=[\\s\\S]*?classList\\.toggle\\('right-settings-hidden',hidden\\)/);\n  assert.match(fs.readFileSync(path.join(root, 'src/style.css'), 'utf8'), /\\.sidebar-hidden\\{display:none\\}/);\n});\n\ntest('publication controls live in a selectable dedicated sidebar tab', () => {
   assert.match(source, /data-tab="publish"/);
   assert.match(source, /S\.sidebar==='publish'\?publishSettings\(a\)/);
   const settings = source.slice(source.indexOf('function publishSettings(a){'), source.indexOf('function postSettings(a){'));
