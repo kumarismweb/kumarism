@@ -196,3 +196,13 @@ test('editor keeps a branch-isolated local recovery copy and restores only again
   assert.match(source, /beforeunload',e=>\{if\(S\.dirty\)\{writeLocalBackup\(\)/);
   assert.match(source, /if\(S\.backupKey\)localStorage\.removeItem\(S\.backupKey\);S\.dirty=false/);
 });
+
+
+test('dashboard reports the latest deployment state for the editor branch without changing content repository routing', () => {
+  assert.match(source, /const SITE_REPO='kumarismweb\/kumarism'/);
+  assert.match(source, /async function refreshDeployStatus\(/);
+  assert.match(source, /actions\/runs\?branch='\+CONTENT_BRANCH/);
+  assert.match(source, /Build and deploy Kumarism Pages/);
+  assert.match(source, /id="deploy-status"/);
+  assert.match(source, /const REPO='kumarismweb\/kumarism-claud'/);
+});
