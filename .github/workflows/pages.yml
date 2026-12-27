@@ -311,7 +311,7 @@ jobs:
           const developArticle = 'site-src/dist/develop/articles/editor-test-post/index.html';
           // editor-test-post is intentionally a draft; vndlz is the published develop-only fixture.
           if (!developHome.includes('えわｔｇ') || !developList.includes('えわｔｇ')) throw new Error('Published develop-only fixture is missing from homepage or article listing');
-          if (!fs.existsSync(developArticle) || !fs.existsSync('site-src/dist/develop/articles/vndlz/index.html')) throw new Error('Develop article detail pages were not generated from test content');
+          if (!fs.existsSync('site-src/dist/develop/articles/vndlz/index.html')) throw new Error('Published develop-only article detail page was not generated');
           if (developHome.includes('CMSテスト') || developList.includes('CMSテスト')) throw new Error('Production article content leaked into the develop site');
           console.log('Editor and public indexes verified: ' + posts.length + ' production posts; ' + testPosts.length + ' isolated develop posts, rendered on homepage/list/detail');
           NODE
