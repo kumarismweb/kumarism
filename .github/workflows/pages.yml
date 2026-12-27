@@ -177,20 +177,6 @@ jobs:
           }
           console.log('Verified ' + drafts.length + ' draft articles are absent from all public develop pages and links.');
           NODE
-      - name: Install GoatCounter tracking on every public page');
-            const link = new RegExp('articles/' + escaped + '(?:/|[?#"\\\\\\s])');
-            for (const file of htmlFiles) {
-              const html = fs.readFileSync(file, 'utf8');
-              if (link.test(html)) {
-                throw new Error('Draft article is still linked from public develop HTML: ' + post.slug + ' (' + path.relative(root, file) + ')');
-              }
-            }
-            if (fs.existsSync(path.join(root, 'articles', String(post.slug), 'index.html'))) {
-              throw new Error('Draft article page remains in public develop output: ' + post.slug);
-            }
-          }
-          console.log('Verified ' + drafts.length + ' draft articles are absent from all public develop pages and links.');
-          NODE
       - name: Install GoatCounter tracking on every public page
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
