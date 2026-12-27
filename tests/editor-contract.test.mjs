@@ -117,13 +117,16 @@ test('same editor code routes production and develop to isolated content branche
 });
 
 
-test('published articles show an unpublish action instead of draft publication controls', () => {
-  const settings = source.slice(source.indexOf('function postSettings(a){'), source.indexOf('function updatePublishSummary'));
+test('publication controls live in a selectable dedicated sidebar tab', () => {
+  assert.match(source, /data-tab="publish"/);
+  assert.match(source, /S\.sidebar==='publish'\?publishSettings\(a\)/);
+  const settings = source.slice(source.indexOf('function publishSettings(a){'), source.indexOf('function postSettings(a){'));
   assert.match(settings, /isPublished\s*\?/);
   assert.match(settings, /id="unpublish"/);
-  assert.ok(!settings.slice(settings.indexOf("const publishPanel=isPublished"), settings.indexOf(": '<div class=\"panel\"><h3>公開設定")).includes('id="date"'));
-  assert.ok(!settings.slice(settings.indexOf("const publishPanel=isPublished"), settings.indexOf(": '<div class=\"panel\"><h3>公開設定")).includes('id="publish-now"'));
-  assert.ok(settings.includes('id="date"') && settings.includes('id="publish-now"'), 'draft and scheduled articles retain publication controls');
+  assert.match(settings, /id="date"/);
+  assert.match(settings, /id="publish-now"/);
+  const post = source.slice(source.indexOf('function postSettings(a){'), source.indexOf('function updatePublishSummary'));
+  assert.ok(!post.includes('id="date"') && !post.includes('id="publish-now"'), 'publication controls are not duplicated in the post tab');
 });
 
 
