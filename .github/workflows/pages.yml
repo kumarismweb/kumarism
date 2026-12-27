@@ -380,6 +380,9 @@ jobs:
             const draft = /^draft:\s*(?:true|["']true["'])\s*$/m.test(raw);
             return { slug, title, draft };
           });
+          if (sourceSlugs.some(post => !post.draft)) {
+            throw new Error('Develop test articles must remain drafts; publishing them to the public develop site is not allowed by the current deployment policy.');
+          }
           if (testPosts.length !== sourceSlugs.length) throw new Error('Develop editor index count does not match source files: ' + testPosts.length + ' vs ' + sourceSlugs.length);
           for (const source of sourceSlugs) {
             const indexed = testPosts.find(post => post.slug === source.slug);
