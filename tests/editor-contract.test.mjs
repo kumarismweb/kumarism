@@ -215,3 +215,12 @@ test('stale local backups are opened only as copy-only recovery and cannot overw
   assert.match(source, /if\(S\.conflictRecovery\)\{alert/);
   assert.match(source, /S\.editorLockLost\|\|S\.conflictRecovery/);
 });
+
+
+test('public site builds exclude draft files only after the editor index has been generated', () => {
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/pages.yml'), 'utf8');
+  assert.match(workflow, /Generate editor post index[\s\S]*?Build and verify Astro site/);
+  assert.match(workflow, /Excluded draft from public build/);
+  assert.match(workflow, /Excluded draft from develop build/);
+  assert.match(workflow, /draft:\\s\*\(\?:true/);
+});
