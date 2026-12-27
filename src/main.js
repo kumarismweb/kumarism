@@ -6,7 +6,7 @@ const IS_DEVELOP_EDITOR=/\/develop\/editor(?:\/|$)/.test(location.pathname);
 const CONTENT_BRANCH=IS_DEVELOP_EDITOR?'develop':'main';
 const SITE_DATA_BASE=IS_DEVELOP_EDITOR?'/kumarism/develop/':'/kumarism/';
 const REPO='kumarismweb/kumarism-claud', FOLDER=IS_DEVELOP_EDITOR?'src/content/test-posts':'src/content/posts';
-const S={token:sessionStorage.getItem('km_github_token')||'',login:'',files:[],article:null,sidebar:'hidden',leftSidebar:false,taxonomies:{categories:[],genres:[]},taxonomySha:null,preview:false,dirty:false,baseline:null,editorLock:null,editorLockLost:false,editorLockTimer:null,lockListTimer:null,lockStatuses:{},lockStatusReady:false};
+const S={token:sessionStorage.getItem('km_github_token')||'',login:'',files:[],article:null,sidebar:'hidden',leftSidebar:false,taxonomies:{categories:[],genres:[]},taxonomySha:null,preview:false,dirty:false,baseline:null,editorLock:null,editorLockLost:false,editorLockTimer:null,lockListTimer:null,lockStatuses:{},lockStatusReady:false,backupKey:null,backupTimer:null};
 const AREA_OPTIONS=['熊本県内全域','熊本地域','荒尾・玉名地域','山鹿・鹿本地域','菊池地域','阿蘇地域','宇城地域','上益城地域','八代地域','水俣・芦北地域','人吉・球磨地域','天草地域','熊本市エリア','玉名・荒尾・山鹿','南阿蘇・高森・西原村','小国・南小国・産山','人吉・水俣・葦北・球磨','菊池・合志','球磨地域','天草郡','天草エリア','熊本市中央区','熊本市東区','熊本市西区','熊本市南区','熊本市北区','荒尾市','玉名市','玉東町','南関町','長洲町','和水町','山鹿市','菊池市','合志市','大津町','菊陽町','阿蘇市','南阿蘇村','高森町','西原村','小国町','南小国町','産山村','宇土市','宇城市','美里町','益城町','御船町','嘉島町','甲佐町','山都町','八代市','氷川町','水俣市','芦北町','津奈木町','人吉市','錦町','多良木町','湯前町','水上村','相良村','五木村','山江村','球磨村','あさぎり町','天草市','上天草市','苓北町'];
 const GENRES=['食べる','観光','宿泊','体験','イベント','文化・歴史','自然','買い物'];
 const localInputValue=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
@@ -62,10 +62,28 @@ async function listPosts(){
  }catch(e){$('#body').innerHTML='<div class="error">記事一覧の取得に失敗しました：'+esc(e.message)+'</div>';}
 }
 async function openFile(slug){if(!confirmIfDirty())return;let stage='編集ロックの取得';try{const acquired=await acquireEditorLock(slug);if(!acquired.ok){alert('この記事は現在 '+(acquired.owner.login||'別のユーザー')+' が編集中です。編集ロックが解除されるまでお待ちください。');S.lockStatuses=await loadEditorLockStatuses();S.lockStatusReady=true;await listPosts();return;}stage='記事ファイルの取得';const d=await api(pathFor(slug));if(!d||!d.content)throw Error('記事ファイルの内容が空です（'+pathFor(slug)+'）');stage='記事データの解析と編集画面の表示';const article=parse(decode(d.content));edit({...article,slug,sha:d.sha});}catch(e){console.error('Article open failed:',{slug,stage,error:e});await releaseEditorLock();alert('記事を開けません（'+stage+'）：'+e.message);}}
-function edit(a){document.body.classList.add('editing-post');const normalizedDraft=a.draft===true;const normalizedPublishedAt=normalizedDraft?'':(a.publishedAt||'');S.article={area:'熊本県内全域',genres:[],keywords:[],...a,publishedAt:normalizedPublishedAt,draft:normalizedDraft,area:a.area||a.category||'熊本県内全域',_originalPublishedAt:normalizedPublishedAt,_originalSlug:a.slug||'',_originalDraft:normalizedDraft};S.sidebar='hidden';S.leftSidebar=false;S.preview=false;S.baseline=null;S.dirty=false;$('#heading').textContent=a.slug?'投稿を編集':'新規投稿';$('#new').hidden=true;$('#body').className='editor-shell';renderEditor();}
+function editorBackupKey(article){return 'km_editor_backup:'+CONTENT_BRANCH+':'+(article.slug||'new');}
+function edit(a){
+ document.body.classList.add('editing-post');
+ const key=editorBackupKey(a);
+ try{
+  const backup=JSON.parse(localStorage.getItem(key)||'null');
+  if(backup&&backup.article&&backup.baseSha===(a.sha||null)&&Number(backup.savedAt)>Date.now()-30*24*60*60*1000){
+   if(confirm('この端末に未保存の編集内容があります（'+new Date(backup.savedAt).toLocaleString('ja-JP')+'）。復元しますか？')){
+    a={...a,...backup.article,sha:a.sha||null};
+   }else localStorage.removeItem(key);
+  }
+ }catch(e){console.warn('Local editor recovery data could not be read:',e);}
+ S.backupKey=key;
+ const normalizedDraft=a.draft===true;
+ const normalizedPublishedAt=normalizedDraft?'':(a.publishedAt||'');
+ S.article={area:'熊本県内全域',genres:[],keywords:[],...a,publishedAt:normalizedPublishedAt,draft:normalizedDraft,area:a.area||a.category||'熊本県内全域',_originalPublishedAt:normalizedPublishedAt,_originalSlug:a.slug||'',_originalDraft:normalizedDraft};
+ S.sidebar='hidden';S.leftSidebar=false;S.preview=false;S.baseline=null;S.dirty=false;
+ $('#heading').textContent=a.slug?'投稿を編集':'新規投稿';$('#new').hidden=true;$('#body').className='editor-shell';renderEditor();
+}
 function renderEditor(){
  const a=S.article;
- $('#body').innerHTML='<div class="editor-topbar"><button id="back" class="icon-btn" title="投稿一覧へ戻る">←</button><span class="editor-docname">'+(a.slug?'投稿を編集':'新規投稿')+'</span><span id="save-state" class="save-state">未保存の変更</span><span id="editor-lock-status" class="save-state">'+(S.editorLock?'編集中ロック取得済み':'新規記事：保存時にロック取得')+'</span><div class="top-actions"><button id="preview" class="btn">プレビュー</button><button id="save" class="btn primary">保存</button><button id="left-toggle" class="icon-btn" title="左サイドバーの表示切替">☰</button><button id="settings-toggle" class="icon-btn" title="右サイドバーの表示切替">⚙</button></div></div>'+
+ $('#body').innerHTML='<div class="editor-topbar"><button id="back" class="icon-btn" title="投稿一覧へ戻る">←</button><span class="editor-docname">'+(a.slug?'投稿を編集':'新規投稿')+'</span><span id="save-state" class="save-state">未保存の変更</span><span id="backup-state" class="backup-state" title="GitHubへの保存とは別に、この端末のブラウザーへ一時保存します">自動バックアップ待機中</span><span id="editor-lock-status" class="save-state">'+(S.editorLock?'編集中ロック取得済み':'新規記事：保存時にロック取得')+'</span><div class="top-actions"><button id="preview" class="btn">プレビュー</button><button id="save" class="btn primary">保存</button><button id="left-toggle" class="icon-btn" title="左サイドバーの表示切替">☰</button><button id="settings-toggle" class="icon-btn" title="右サイドバーの表示切替">⚙</button></div></div>'+
  '<div class="editor-workspace '+(S.leftSidebar?'':'left-library-hidden')+' '+(S.sidebar==='hidden'?'right-settings-hidden':'')+'"><aside class="block-library"><div class="library-heading"><div class="library-heading-row"><strong>ブロック</strong><button type="button" id="library-close" class="library-close" aria-label="左サイドバーを閉じる" title="閉じる">×</button></div><span>クリックすると本文のカーソル位置に挿入</span></div><div class="library-group"><h4>テキスト</h4><button data-widget="h2">H2 見出し</button><button data-widget="h3">H3 小見出し</button><button data-widget="paragraph">¶ 段落</button><button data-widget="ul">☷ 箇条書き</button><button data-widget="quote">❝ 引用</button><button data-widget="hr">― 区切り線</button></div><div class="library-group"><h4>構造・メディア</h4><button data-widget="table">▦ 表</button><button data-widget="toc">☷ 目次</button><button data-widget="image">▧ 画像</button><button data-widget="media">▧ メディアライブラリ</button><button data-widget="map">⌖ Googleマップ</button><button data-widget="html">&lt;/&gt; HTML埋め込み</button><button data-widget="columns">▥ 2カラム</button></div><div class="library-group"><h4>SANGO風パーツ</h4><button data-widget="callout">▤ ボックス</button><button data-widget="infobox">▣ 情報ボックス</button><button data-widget="tip">✓ ポイント</button><button data-widget="warning">⚠ 注意書き</button><button data-widget="button">▣ ボタン</button><button data-widget="balloon">● 吹き出し</button><button data-widget="faq">？ FAQ</button><button data-widget="linkcard">↗ リンクカード</button></div><div class="library-footnote">挿入したパーツは本文上で直接編集できます。選択すると右側に設定が表示されます。</div></aside><section class="writing-area"><div class="writing-inner"><input id="title" class="post-title" value="'+esc(a.title)+'" placeholder="タイトルを追加" aria-label="タイトル"><div class="block-toolbar" aria-label="ブロックツールバー"><button data-insert="h2" title="見出し2">H2</button><button data-insert="h3" title="見出し3">H3</button><i></i><button data-insert="bold" title="太字"><b>B</b></button><button data-insert="italic" title="斜体"><i>I</i></button><button data-insert="quote" title="引用">❝</button><button data-insert="ul" title="リスト">☷</button><button data-insert="link" title="リンク">🔗</button><button data-insert="image" title="PCから画像を選んで本文に挿入">画像を追加</button><button data-insert="html" title="HTMLコードを挿入">HTML</button><button data-insert="hr" title="区切り">—</button></div><div class="content-label">本文 <span>ブロックを直接編集できます</span></div><div id="visual-editor" class="content-editor visual-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="ここに文章を入力してください">'+sanitizeArticleContent(marked.parse(a.content||''))+'</div><div class="editor-hint">文章をクリックしてそのまま編集できます。画像は「画像」ボタンからPC内のファイルを選ぶだけで挿入できます。</div><input id="body-image-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden></div></section>'+
  '<aside class="settings-sidebar '+(S.sidebar==='hidden'?'sidebar-hidden':'')+'"><div class="sidebar-tabs"><button data-tab="post" class="'+(S.sidebar==='post'?'selected':'')+'">投稿</button><button data-tab="block" class="'+(S.sidebar==='block'?'selected':'')+'">ブロック</button></div><div id="sidebar-content">'+(S.sidebar==='post'?postSettings(a):blockSettings())+'</div></aside></div>'+
  '<div class="editor-bottom"><span>単語数：<b id="word-count">0</b></span><span>文字数：<b id="char-count">0</b></span><span>GitHub保存先：'+FOLDER+'</span></div>';
@@ -279,9 +297,34 @@ async function uploadImage(file){
 }
 function renderSidebarThumbnail(url){const panel=$('#thumbnail-preview');if(panel)panel.innerHTML='<img class="thumbnail-preview" src="'+esc(siteImageUrl(url))+'" alt="アイキャッチ画像プレビュー">';else{const old=$('.thumbnail-preview');if(old)old.src=siteImageUrl(url);}}
 function currentSnapshot(){if(!$('#visual-editor'))return '';try{return JSON.stringify({title:$('#title')?.value||'',slug:$('#slug-side')?.value||'',area:$('#area')?.value||'',genres:[...($('#genre-options')?.querySelectorAll('input[name=genre]:checked')||[])].map(x=>x.value),date:$('#date')?.value||'',description:$('#description')?.value||'',thumbnail:$('#thumbnail')?.value||'',content:htmlToMarkdown($('#visual-editor'))});}catch{return '';}}
-function markChanged(){S.dirty=!S.article?.slug||(S.baseline!==null&&currentSnapshot()!==S.baseline);const s=$('#save-state');if(s)s.textContent=S.dirty?'未保存の変更':'保存済み';}
+function scheduleLocalBackup(){
+ if(S.backupTimer)clearTimeout(S.backupTimer);
+ if(!S.dirty){if(S.backupKey)localStorage.removeItem(S.backupKey);const status=$('#backup-state');if(status)status.textContent='自動バックアップなし';return;}
+ S.backupTimer=setTimeout(()=>{
+  try{
+   if(!S.dirty||!S.article||!$('#visual-editor'))return;
+   const article=readForm();
+   const backup={savedAt:Date.now(),baseSha:S.article.sha||null,article};
+   localStorage.setItem(S.backupKey||editorBackupKey(S.article),JSON.stringify(backup));
+   const status=$('#backup-state');if(status)status.textContent='この端末に自動バックアップ済み';
+  }catch(e){console.warn('Local editor backup failed:',e);const status=$('#backup-state');if(status)status.textContent='自動バックアップに失敗';}
+ },650);
+}
+function markChanged(){
+ S.dirty=!S.article?.slug||(S.baseline!==null&&currentSnapshot()!==S.baseline);
+ const s=$('#save-state');if(s)s.textContent=S.dirty?'未保存の変更':'保存済み';
+ scheduleLocalBackup();
+}
 function confirmIfDirty(){if(!S.dirty)return true;const ok=confirm('保存されていない変更があります。保存されませんがよいですか？');if(ok){S.dirty=false;S.baseline=null;}return ok;}
 window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue='';}});
+window.addEventListener('keydown',e=>{
+ const command=e.ctrlKey||e.metaKey;
+ if(!command||e.altKey||e.key.toLowerCase()!=='s'||!document.body.classList.contains('editing-post')||!$('#visual-editor'))return;
+ e.preventDefault();if(!S.editorLockLost)save(readForm());
+});
+window.addEventListener('online',()=>{const status=$('#backup-state');if(status)status.title='オンラインに戻りました。保存時にGitHubへ接続します。';});
+window.addEventListener('offline',()=>{const status=$('#backup-state');if(status)status.textContent='オフライン：端末内に保存';});
+
 function editorText(){return $('#visual-editor')?.innerText||'';}
 function updateCounts(){const t=editorText();if($('#word-count'))$('#word-count').textContent=(t.match(/[A-Za-z0-9一-龯ぁ-んァ-ヶ]+/g)||[]).length;if($('#char-count'))$('#char-count').textContent=t.length;}
 function insertWidget(type){
@@ -358,6 +401,7 @@ async function save(a=readForm()){
   if(expectedSha)body.sha=expectedSha;
   const saved=await api(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   a.sha=saved.content?.sha||expectedSha;
+  if(S.backupTimer)clearTimeout(S.backupTimer);S.backupTimer=null;if(S.backupKey)localStorage.removeItem(S.backupKey);
   S.dirty=false;S.baseline=null;
   const deletedSlugs=JSON.parse(localStorage.getItem('km_deleted_slugs')||'[]').filter(slug=>slug!==a.slug);
   localStorage.setItem('km_deleted_slugs',JSON.stringify(deletedSlugs));
