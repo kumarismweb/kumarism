@@ -56,7 +56,8 @@ test('article persistence retains frontmatter and GitHub create/update/delete op
 test('articles with a publication date are not misclassified as drafts', () => {
   assert.match(source, /const normalizedDraft=a\.draft===true;/);
   assert.match(source, /const isDraft=a\.draft===true;/);
-  assert.ok(source.includes('const isPublished=!!a.slug&&!isDraft&&!isFuture&&!!a.publishedAt;'));
+  assert.ok(source.includes('const isPublished=!!a.slug&&!isDraft&&!isFuture;'));
+  assert.ok(source.includes('else if(a._originalDraft===false){'));
   assert.ok(source.includes('通常の保存では公開状態を維持します。'));
   assert.ok(source.includes("dateInput?dateInput.value:(a.publishedAt||'')"));
 });
@@ -175,10 +176,12 @@ test('unknown lock-list status does not block the authoritative edit attempt', (
 test('drafts never receive an implicit publication date and only explicit scheduling can publish them', () => {
   assert.ok(source.includes("JSON.stringify(a.draft?'':(a.publishedAt||''))"), 'draft frontmatter must always have an empty publication date');
   assert.match(source, /publishedAt:normalizedPublishedAt,draft:normalizedDraft/);
-  assert.match(source, /draft:dateInput\?!publishedAt:\(a\.draft===true\|\|!publishedAt\)/);
+  assert.match(source, /draft:dateInput\?!publishedAt:\(a\.draft===true\)/);
   assert.match(source, /else if\(a\.draft===true\)\{a\.publishedAt='';a\.draft=true;\}/);
   assert.match(source, /else if\(a\.publishedAt\)\{/);
   assert.ok(source.includes("a._publishImmediately"), 'immediate publication must remain an explicit action');
+  assert.ok(source.includes('>公開する</button>'), 'immediate publication action is clearly labeled');
+  assert.ok(source.includes('a._originalDraft===false'), 'ordinary saves preserve previously published state even when publishedAt is empty');
   assert.ok(source.includes("指定日時に自動で公開されます。"), 'explicit future dates retain scheduled publication behavior');
 });
 
