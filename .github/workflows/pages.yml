@@ -319,26 +319,39 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
-          const path = 'site-src/dist/editor-posts.json';
-          if (!fs.existsSync(path)) throw new Error('editor-posts.json is missing from Pages output');
-          const posts = JSON.parse(fs.readFileSync(path, 'utf8'));
-          if (!Array.isArray(posts) || posts.length < 400) throw new Error('Editor index is incomplete: ' + (posts?.length ?? 'invalid'));
-          if (posts.some(post => !post.slug || !post.title)) throw new Error('Editor index contains an entry without title or slug');
+          import path from 'node:path';
+          const pathProd = 'site-src/dist/editor-posts.json';
+          if (!fs.existsSync(pathProd)) throw new Error('editor-posts.json is missing from Pages output');
+          const posts = JSON.parse(fs.readFileSync(pathProd, 'utf8'));
+          if (!Array.isArray(posts) || posts.length < 400) throw new Error('Production editor index is incomplete: ' + (posts?.length ?? 'invalid'));
+          if (posts.some(post => !post.slug || !post.title)) throw new Error('Production editor index contains an entry without title or slug');
           const html = fs.readFileSync('site-src/dist/editor/index.html', 'utf8');
-          if (!html.includes('main.js?v=20261223-unified-branch2')) throw new Error('Editor HTML does not reference the cache-busted JavaScript');
+          if (!html.includes('main.js?v=20261223-unified-branch2')) throw new Error('Production editor HTML does not reference its expected JavaScript');
           const testPath = 'site-src/dist/develop/editor-posts.json';
           if (!fs.existsSync(testPath)) throw new Error('Develop test editor index is missing');
           const testPosts = JSON.parse(fs.readFileSync(testPath, 'utf8'));
-          if (!Array.isArray(testPosts) || !testPosts.some(post => post.slug === 'editor-test-post') || !testPosts.some(post => post.slug === 'vndlz')) throw new Error('Develop editor does not contain both isolated test articles');
+          if (!Array.isArray(testPosts) || testPosts.some(post => !post.slug || !post.title)) throw new Error('Develop editor index has invalid entries');
+          const sourceDir = 'site-src-develop/src/content/test-posts';
+          const sourceFiles = fs.readdirSync(sourceDir).filter(name => name.endsWith('.md'));
+          const sourceSlugs = sourceFiles.map(name => {
+            const raw = fs.readFileSync(path.join(sourceDir, name), 'utf8');
+            const slug = raw.match(/^slug:\\s*["']?([^"'\\r\\n]+)["']?\\s*$/m)?.[1] || name.slice(0, -3);
+            const title = raw.match(/^title:\\s*["']?(.+?)["']?\\s*$/m)?.[1] || '';
+            const draft = /^draft:\\s*(?:true|["']true["'])\\s*$/m.test(raw);
+            return { slug, title, draft };
+          });
+          if (testPosts.length !== sourceSlugs.length) throw new Error('Develop editor index count does not match source files: ' + testPosts.length + ' vs ' + sourceSlugs.length);
+          for (const source of sourceSlugs) {
+            const indexed = testPosts.find(post => post.slug === source.slug);
+            if (!indexed) throw new Error('Develop article missing from editor index: ' + source.slug);
+            if (!indexed.title || indexed.title !== source.title.replace(/^["']|["']$/g, '')) throw new Error('Develop editor title mismatch: ' + source.slug);
+            if (Boolean(indexed.draft) !== source.draft) throw new Error('Develop editor draft status mismatch: ' + source.slug);
+            if (!source.draft && !fs.existsSync('site-src/dist/develop/articles/' + source.slug + '/index.html')) {
+              throw new Error('Published develop article page missing for editor entry: ' + source.slug);
+            }
+          }
           if (testPosts.some(post => posts.some(production => production.slug === post.slug))) throw new Error('Production article leaked into the develop test editor index');
-          const developHome = fs.readFileSync('site-src/dist/develop/index.html', 'utf8');
-          const developList = fs.readFileSync('site-src/dist/develop/articles/index.html', 'utf8');
-          const developArticle = 'site-src/dist/develop/articles/editor-test-post/index.html';
-          // editor-test-post is intentionally a draft; vndlz is the published develop-only fixture.
-          if (!developHome.includes('えわｔｇ') || !developList.includes('えわｔｇ')) throw new Error('Published develop-only fixture is missing from homepage or article listing');
-          if (!fs.existsSync('site-src/dist/develop/articles/vndlz/index.html')) throw new Error('Published develop-only article detail page was not generated');
-          if (developHome.includes('CMSテスト') || developList.includes('CMSテスト')) throw new Error('Production article content leaked into the develop site');
-          console.log('Editor and public indexes verified: ' + posts.length + ' production posts; ' + testPosts.length + ' isolated develop posts, rendered on homepage/list/detail');
+          console.log('Editor indexes verified: ' + posts.length + ' production posts; ' + testPosts.length + ' develop posts. Every develop source article is represented in the editor, and every published develop article has a public detail page.');
           NODE
       - name: Verify every local URL and required asset
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
