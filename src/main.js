@@ -65,6 +65,7 @@ async function openFile(slug){if(!confirmIfDirty())return;let stage='編集ロ�
 function editorBackupKey(article){return 'km_editor_backup:'+CONTENT_BRANCH+':'+(article.slug||'new');}
 function edit(a){
  document.body.classList.add('editing-post');
+ const originalPublishedAt=a.publishedAt||'',originalDraft=a.draft===true,originalSlug=a.slug||'';
  const key=editorBackupKey(a);
  try{
   const backup=JSON.parse(localStorage.getItem(key)||'null');
@@ -77,7 +78,7 @@ function edit(a){
  S.backupKey=key;
  const normalizedDraft=a.draft===true;
  const normalizedPublishedAt=normalizedDraft?'':(a.publishedAt||'');
- S.article={area:'熊本県内全域',genres:[],keywords:[],...a,publishedAt:normalizedPublishedAt,draft:normalizedDraft,area:a.area||a.category||'熊本県内全域',_originalPublishedAt:normalizedPublishedAt,_originalSlug:a.slug||'',_originalDraft:normalizedDraft};
+ S.article={area:'熊本県内全域',genres:[],keywords:[],...a,publishedAt:normalizedPublishedAt,draft:normalizedDraft,area:a.area||a.category||'熊本県内全域',_originalPublishedAt:originalPublishedAt,_originalSlug:originalSlug,_originalDraft:originalDraft};
  S.sidebar='hidden';S.leftSidebar=false;S.preview=false;S.baseline=null;S.dirty=false;
  $('#heading').textContent=a.slug?'投稿を編集':'新規投稿';$('#new').hidden=true;$('#body').className='editor-shell';renderEditor();
 }
