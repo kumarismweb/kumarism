@@ -53,6 +53,14 @@ test('article persistence retains frontmatter and GitHub create/update/delete op
   assert.match(source, /公開サイトから取り下げ、下書きに戻します/);
   assert.match(source, /a\.draft=true;[\s\S]{0,100}await save\(a\)/);
 });
+test('editor publication status matches the public site's draft/date rules', () => {
+  assert.match(source, /function publicationStatus\(post,now=Date\.now\(\)\)/);
+  assert.match(source, /Date\.parse\(post\.publishedAt\|\|''\)/);
+  assert.match(source, /status==='invalid'\?'公開日時未設定':'公開'/);
+  assert.match(source, /<option value="invalid">公開日時未設定<\/option>/);
+  assert.doesNotMatch(source, /new Date\(storedDateTime\(f\.publishedAt\)\)\.getTime\(\)>Date\.now\(\)/);
+});
+
 test('articles with a publication date are not misclassified as drafts', () => {
   assert.match(source, /const normalizedDraft=a\.draft===true;/);
   assert.match(source, /const isDraft=a\.draft===true;/);
