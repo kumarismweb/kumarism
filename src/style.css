@@ -370,3 +370,15 @@
 /* Local recovery and editor quality-of-life improvements */
 .backup-state{font-size:10px;color:#32815c;padding:4px 8px;border:1px solid #d7e9df;border-radius:999px;background:#f3faf6;white-space:nowrap}
 @media(max-width:760px){.backup-state{display:none}}
+
+/* Branch-specific GitHub Pages deployment feedback */
+.deployment-status{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 16px;padding:10px 13px;background:#fff;border:1px solid #dcdcde;border-radius:6px;font-size:11px;color:#646970}
+.deployment-indicator{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:#50575e}
+.deployment-indicator i{width:8px;height:8px;border-radius:50%;background:#8c8f94}
+.deployment-indicator.success{color:#16794b}.deployment-indicator.success i{background:#22a06b}
+.deployment-indicator.running{color:#8a5b00}.deployment-indicator.running i{background:#dba617}
+.deployment-indicator.failure{color:#b32d2e}.deployment-indicator.failure i{background:#d63638}
+.deployment-indicator.cancelled{color:#646970}
+.deployment-meta{font-variant-numeric:tabular-nums}
+.deployment-status a{margin-left:auto;color:#2271b1;text-decoration:none;font-weight:700}
+.deployment-status a:hover{text-decoration:underline}
