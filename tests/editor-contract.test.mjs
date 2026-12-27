@@ -181,3 +181,16 @@ test('drafts never receive an implicit publication date and only explicit schedu
   assert.ok(source.includes("a._publishImmediately"), 'immediate publication must remain an explicit action');
   assert.ok(source.includes("指定日時に自動で公開されます。"), 'explicit future dates retain scheduled publication behavior');
 });
+
+
+test('editor keeps a branch-isolated local recovery copy and restores only against the same base revision', () => {
+  assert.match(source, /function editorBackupKey\(article\)/);
+  assert.match(source, /km_editor_backup:/);
+  assert.match(source, /function scheduleLocalBackup\(/);
+  assert.match(source, /localStorage\.setItem\(S\.backupKey/);
+  assert.match(source, /backup\.baseSha===\(a\.sha\|\|null\)/);
+  assert.match(source, /復元しますか/);
+  assert.match(source, /localStorage\.removeItem\(S\.backupKey\)/);
+  assert.match(source, /e\.key\.toLowerCase\(\)!=='s'/);
+  assert.match(source, /id="backup-state"/);
+});
