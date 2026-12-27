@@ -207,3 +207,11 @@ test('dashboard reports the latest deployment state for the editor branch withou
   assert.match(source, /id="deploy-status"/);
   assert.match(source, /const REPO='kumarismweb\/kumarism-claud'/);
 });
+
+
+test('stale local backups are opened only as copy-only recovery and cannot overwrite newer remote edits', () => {
+  assert.match(source, /S\.conflictRecovery=true/);
+  assert.match(source, /旧版をコピー用（GitHubへの保存不可）/);
+  assert.match(source, /if\(S\.conflictRecovery\)\{alert/);
+  assert.match(source, /S\.editorLockLost\|\|S\.conflictRecovery/);
+});
