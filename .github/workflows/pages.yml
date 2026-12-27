@@ -89,7 +89,7 @@ jobs:
       - name: Initialize article view data
         run: |
           mkdir -p site-src/public
-          printf '%s\\n' '{"updatedAt":null,"month":null,"articles":{}}' > site-src/public/article-views.json
+          printf '%s\n' '{"updatedAt":null,"month":null,"articles":{}}' > site-src/public/article-views.json
       - name: Fetch GoatCounter article visitor counts
         if: ${{ env.GOATCOUNTER_API_TOKEN != '' && (github.event_name != 'schedule' || steps.due.outputs.due == 'true') }}
         continue-on-error: true
@@ -335,9 +335,9 @@ jobs:
           const sourceFiles = fs.readdirSync(sourceDir).filter(name => name.endsWith('.md'));
           const sourceSlugs = sourceFiles.map(name => {
             const raw = fs.readFileSync(path.join(sourceDir, name), 'utf8');
-            const slug = raw.match(/^slug:\\s*["']?([^"'\\r\\n]+)["']?\\s*$/m)?.[1] || name.slice(0, -3);
-            const title = raw.match(/^title:\\s*["']?(.+?)["']?\\s*$/m)?.[1] || '';
-            const draft = /^draft:\\s*(?:true|["']true["'])\\s*$/m.test(raw);
+            const slug = raw.match(/^slug:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1] || name.slice(0, -3);
+            const title = raw.match(/^title:\s*["']?(.+?)["']?\s*$/m)?.[1] || '';
+            const draft = /^draft:\s*(?:true|["']true["'])\s*$/m.test(raw);
             return { slug, title, draft };
           });
           if (testPosts.length !== sourceSlugs.length) throw new Error('Develop editor index count does not match source files: ' + testPosts.length + ' vs ' + sourceSlugs.length);
@@ -403,7 +403,7 @@ jobs:
           print(f'Checked local links and assets in {len(html_files)} HTML pages.')
           if failures:
               print(f'WARNING: {len(failures)} legacy or unresolved links found; listing first 50:')
-              print('\\n'.join(failures[:50]))
+              print('\n'.join(failures[:50]))
               print('Continuing deployment; this advisory check does not block publishing.')
           PY
       - name: Verify feed, sitemap and robots URLs
