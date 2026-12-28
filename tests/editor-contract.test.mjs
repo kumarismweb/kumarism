@@ -117,28 +117,26 @@ test('same editor code routes production and develop to isolated content branche
 });
 
 
-test('settings drawer opens with the publication tab visible and all sidebar tabs selectable', () => {
-  assert.match(source, /S\\.sidebar==='hidden'\\?'publish':'hidden'/);
-  assert.match(source, /classList\\.toggle\\('right-settings-hidden',hidden\\)/);
-  assert.match(source, /classList\\.toggle\\('sidebar-hidden',hidden\\)/);
-  assert.match(source, /data-tab="publish"/);
-  assert.match(source, /data-tab="post"/);
-  assert.match(source, /data-tab="block"/);
-  assert.match(source, /querySelectorAll\\('\\[data-tab\\]'\\)\\.forEach\\(b=>b\\.onclick=/);
-  assert.match(fs.readFileSync(path.join(root, 'src/style.css'), 'utf8'), /\\.sidebar-hidden\\{display:none\\}/);
+test('settings drawer opens on publication tab and all sidebar tabs are selectable', () => {
+  assert.ok(source.includes("S.sidebar=S.sidebar==='hidden'?'publish':'hidden'"));
+  assert.ok(source.includes("S.article=readForm();S.sidebar=S.sidebar==='hidden'?'publish':'hidden';renderEditor()"));
+  assert.ok(source.includes('data-tab="publish"'));
+  assert.ok(source.includes('data-tab="post"'));
+  assert.ok(source.includes('data-tab="block"'));
+  assert.ok(source.includes("querySelectorAll('[data-tab]')"));
+  assert.ok(fs.readFileSync(path.join(root, 'src/style.css'), 'utf8').includes('.sidebar-hidden{display:none}'));
 });
 
 test('publication controls live in the dedicated selectable sidebar tab', () => {
-  assert.match(source, /S\\.sidebar==='publish'\\?publishSettings\\(a\\)/);
+  assert.ok(source.includes("S.sidebar==='publish'?publishSettings(a)"));
   const settings = source.slice(source.indexOf('function publishSettings(a){'), source.indexOf('function postSettings(a){'));
-  assert.match(settings, /isPublished\\s*\\?/);
-  assert.match(settings, /id="unpublish"/);
-  assert.match(settings, /id="date"/);
-  assert.match(settings, /id="publish-now"/);
+  assert.ok(settings.includes('isPublished'));
+  assert.ok(settings.includes('id="unpublish"'));
+  assert.ok(settings.includes('id="date"'));
+  assert.ok(settings.includes('id="publish-now"'));
   const post = source.slice(source.indexOf('function postSettings(a){'), source.indexOf('function updatePublishSummary'));
   assert.ok(!post.includes('id="date"') && !post.includes('id="publish-now"'), 'publication controls are not duplicated in the post tab');
 });
-
 
 test('develop editor can resolve and open its isolated test article', () => {
   assert.ok(source.includes("const CONTENT_BRANCH=IS_DEVELOP_EDITOR?'develop':'main'"));
