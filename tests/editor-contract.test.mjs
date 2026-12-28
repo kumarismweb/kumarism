@@ -248,13 +248,38 @@ test('public site builds exclude draft files only after the editor index has bee
 });
 
 
-test('block movement operates on top-level editor blocks and rebinds the inspector after moving', () => {
-  assert.ok(source.includes("while(target.parentElement&&target.parentElement!==editor)target=target.parentElement"), 'nested selections must resolve to a movable top-level block');
-  assert.ok(source.includes("if(!target||!editor||target.parentElement!==editor)return"), 'movement must be limited to direct editor children');
-  assert.ok(source.includes('editor.insertBefore(target,sibling)'));
-  assert.ok(source.includes('editor.insertBefore(sibling,target)'));
-  assert.ok(source.includes('refreshEditorToc(editor);showBlockInspector(target);markChanged()'), 'moving a block refreshes the inspector and TOC');
+test('block inspector keeps the selected semantic block separate from its movable editor container', () => {
+  const targetStart = source.indexOf('function blockTarget(');
+  const moveStart = source.indexOf('function blockMoveTarget(', targetStart);
+  const moveEnd = source.indexOf('\\nfunction ', moveStart);
+  assert.ok(targetStart >= 0 && moveStart > targetStart, 'separate selection and movement resolvers must exist');
+  const selectionResolver = source.slice(targetStart, moveStart);
+  const movementResolver = source.slice(moveStart, moveEnd > moveStart ? moveEnd : source.length);
+  assert.doesNotMatch(selectionResolver, /while\\(target\\.parentElement/ , 'inspector selection must not be lifted to an outer wrapper');
+  assert.match(movementResolver, /while\\(target\\.parentElement&&target\\.parentElement!==editor\\)target=target\\.parentElement/);
+  assert.match(source, /const root=blockMoveTarget\\(el\\),editor=\\$\\('#visual-editor'\\)/);
+  assert.ok(source.includes('editor.insertBefore(root,sibling)'));
+  assert.ok(source.includes('editor.insertBefore(sibling,root)'));
+  assert.ok(source.includes('refreshEditorToc(editor);showBlockInspector(el);updateMoveAvailability();markChanged()'), 'moving a block refreshes TOC while preserving its selected settings');
+  assert.ok(source.includes('up.disabled=!root?.previousElementSibling') && source.includes('down.disabled=!root?.nextElementSibling'), 'movement buttons reflect available directions');
   assert.ok(source.includes('id="block-up"') && source.includes('id="block-down"'));
+});
+
+test('block inspector exposes and binds settings for every supported block family', () => {
+  const start = source.indexOf('function blockSettings(');
+  const end = source.indexOf('function blockMoveButtons(', start);
+  const settings = source.slice(start, end);
+  for (const selector of ['.article-info-box', '.article-html-embed', '.article-map', 'img', 'table', '.article-callout', 'hr', '.article-button-wrap,.article-linkcard']) {
+    assert.ok(settings.includes(selector), 'missing block settings for ' + selector);
+  }
+  const bindStart = source.indexOf('function bindBlockInspector(');
+  const bindEnd = source.indexOf('function blockTarget(', bindStart);
+  const bindings = source.slice(bindStart, bindEnd);
+  for (const control of ['#block-remove', '#block-up', '#block-down', '#info-add-row', '[data-info-label]', '[data-info-value]', '[data-info-remove]', '#map-apply', '#callout-style', '#block-link-url', '#table-apply', '#table-header']) {
+    assert.ok(bindings.includes(control), 'missing inspector event binding: ' + control);
+  }
+  assert.ok(source.includes('function bindLayoutControls(el)'), 'size and alignment settings must remain wired');
+  assert.ok(source.includes('function resizeTable(') && source.includes('function setTableHeader('), 'table operations must remain implemented');
 });
 
 test('right sidebar tabs remain sticky and visible while the settings sidebar is open', () => {
