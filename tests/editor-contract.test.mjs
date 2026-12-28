@@ -246,3 +246,20 @@ test('public site builds exclude draft files only after the editor index has bee
   assert.match(workflow, /Excluded draft from develop build/);
   assert.match(workflow, /draft:\\s\*\(\?:true/);
 });
+
+
+test('block movement operates on top-level editor blocks and rebinds the inspector after moving', () => {
+  assert.ok(source.includes("while(target.parentElement&&target.parentElement!==editor)target=target.parentElement"), 'nested selections must resolve to a movable top-level block');
+  assert.ok(source.includes("if(!target||!editor||target.parentElement!==editor)return"), 'movement must be limited to direct editor children');
+  assert.ok(source.includes('editor.insertBefore(target,sibling)'));
+  assert.ok(source.includes('editor.insertBefore(sibling,target)'));
+  assert.ok(source.includes('refreshEditorToc(editor);showBlockInspector(target);markChanged()'), 'moving a block refreshes the inspector and TOC');
+  assert.ok(source.includes('id="block-up"') && source.includes('id="block-down"'));
+});
+
+test('right sidebar tabs remain sticky and visible while the settings sidebar is open', () => {
+  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
+  assert.match(css, /\.sidebar-tabs\{[^}]*position:sticky/);
+  assert.match(css, /\.sidebar-tabs\{[^}]*top:0/);
+  assert.match(css, /\.settings-sidebar\{[^}]*display:flex/);
+});
