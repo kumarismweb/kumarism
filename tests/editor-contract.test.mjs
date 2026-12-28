@@ -134,6 +134,9 @@ test('publication controls live in the dedicated selectable sidebar tab', () => 
   assert.ok(settings.includes('id="unpublish"'));
   assert.ok(settings.includes('id="date"'));
   assert.ok(settings.includes('id="publish-now"'));
+  assert.ok(settings.includes('id="slug-side"'), 'URL slug is visible in the default publication settings tab');
+  assert.ok(settings.includes('URLスラッグ'));
+  assert.ok(settings.includes('記事URL'));
   const post = source.slice(source.indexOf('function postSettings(a){'), source.indexOf('function updatePublishSummary'));
   assert.ok(!post.includes('id="date"') && !post.includes('id="publish-now"'), 'publication controls are not duplicated in the post tab');
 });
