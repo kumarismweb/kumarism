@@ -382,3 +382,10 @@
 .deployment-meta{font-variant-numeric:tabular-nums}
 .deployment-status a{margin-left:auto;color:#2271b1;text-decoration:none;font-weight:700}
 .deployment-status a:hover{text-decoration:underline}
+
+
+/* Keep the settings tabs pinned above the independently scrolling panel on desktop and mobile. */
+.editing-post .editor-workspace:not(.right-settings-hidden) > .settings-sidebar{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+.editing-post .editor-workspace.right-settings-hidden > .settings-sidebar{display:none!important}
+.editing-post .settings-sidebar > .sidebar-tabs{position:sticky!important;top:0!important;z-index:10!important;flex:0 0 48px!important;background:#fff!important}
+.editing-post .settings-sidebar > #sidebar-content{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior-y:contain!important}
