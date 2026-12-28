@@ -141,9 +141,10 @@ function publishSettings(a){
  const isFuture=!!a.publishedAt&&new Date(storedDateTime(a.publishedAt)).getTime()>Date.now();
  const isPublished=!!a.slug&&!isDraft&&!isFuture;
  const status=isDraft?'下書き':isFuture?'予約投稿':'公開済み';
- return isPublished
+ const slugPanel='<div class="panel"><h3>URLスラッグ</h3><label>記事URL<input id="slug-side" value="'+esc(a.slug||'')+'" placeholder="例：kumamoto-cafe"></label><p class="setting-note">公開URLの末尾です。記事URLは /articles/ の後ろに表示されます。</p></div>';
+ return slugPanel+(isPublished
   ? '<div class="panel"><h3>公開状態</h3><div class="publish-summary"><span class="status is-published">公開中</span><p>この記事は現在、公開サイトに掲載されています。通常の保存では公開状態を維持します。</p></div><button type="button" id="unpublish" class="btn" style="width:100%;margin-top:8px">非公開にする</button><p class="setting-note">公開サイトから取り下げ、下書きに戻します。記事データは削除されません。</p></div>'
-  : '<div class="panel"><h3>公開設定</h3><div class="publish-summary"><span id="publish-status" class="status '+(isDraft?'is-draft':isFuture?'is-scheduled':'is-published')+'">'+status+'</span><p id="publish-help">'+(isDraft?'公開日時を指定せず保存すると下書きになります。':isFuture?'指定日時に自動で公開されます。':'公開済みの記事です。日時を変更すると予約投稿に切り替わります。')+'</p></div><label>公開日時（予約投稿）<input id="date" type="datetime-local" step="60" value="'+esc(isDraft?'':dateTimeInput(a.publishedAt))+'"></label><p class="setting-note">未来の日時を指定して「保存」すると予約投稿になります。日時を空欄にして保存すると下書きです。予約時刻を過ぎると、通常1時間以内にサイトへ反映されます。</p><button type="button" id="publish-now" class="btn primary" style="width:100%;margin-top:8px">公開する</button><p class="setting-note">「公開する」を押すと公開状態で保存し、サイトの再ビルドを開始します。</p></div>';
+  : '<div class="panel"><h3>公開設定</h3><div class="publish-summary"><span id="publish-status" class="status '+(isDraft?'is-draft':isFuture?'is-scheduled':'is-published')+'">'+status+'</span><p id="publish-help">'+(isDraft?'公開日時を指定せず保存すると下書きになります。':isFuture?'指定日時に自動で公開されます。':'公開済みの記事です。日時を変更すると予約投稿に切り替わります。')+'</p></div><label>公開日時（予約投稿）<input id="date" type="datetime-local" step="60" value="'+esc(isDraft?'':dateTimeInput(a.publishedAt))+'"></label><p class="setting-note">未来の日時を指定して「保存」すると予約投稿になります。日時を空欄にして保存すると下書きです。予約時刻を過ぎると、通常1時間以内にサイトへ反映されます。</p><button type="button" id="publish-now" class="btn primary" style="width:100%;margin-top:8px">公開する</button><p class="setting-note">「公開する」を押すと公開状態で保存し、サイトの再ビルドを開始します。</p></div>');
 }
 function postSettings(a){
  const area=a.area||a.category||'熊本県内全域';
