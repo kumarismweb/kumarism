@@ -263,6 +263,11 @@ test('block inspector keeps the selected semantic block separate from its movabl
   assert.ok(source.includes('refreshEditorToc(editor);showBlockInspector(el);updateMoveAvailability();markChanged()'), 'moving a block refreshes TOC while preserving its selected settings');
   assert.ok(source.includes('up.disabled=!root?.previousElementSibling') && source.includes('down.disabled=!root?.nextElementSibling'), 'movement buttons reflect available directions');
   assert.ok(source.includes('id="block-up"') && source.includes('id="block-down"'));
+  const inspectorStart = source.indexOf('function showBlockInspector(');
+  const inspectorEnd = source.indexOf('\\nfunction ', inspectorStart);
+  const inspector = source.slice(inspectorStart, inspectorEnd > inspectorStart ? inspectorEnd : source.length);
+  assert.ok(inspector.includes("$('.settings-sidebar')?.classList.remove('sidebar-hidden')"), 'selecting a block must unhide the sidebar itself');
+  assert.ok(inspector.includes("$('#settings-toggle')?.setAttribute('aria-expanded','true')"), 'the settings toggle must reflect the open sidebar');
 });
 
 test('block inspector exposes and binds settings for every supported block family', () => {
