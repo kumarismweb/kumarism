@@ -256,6 +256,8 @@ test('block inspector keeps the selected semantic block separate from its movabl
   const selectionResolver = source.slice(targetStart, moveStart);
   const movementResolver = source.slice(moveStart, moveEnd > moveStart ? moveEnd : source.length);
   assert.ok(!selectionResolver.includes('while(target.parentElement'), 'inspector selection must not be lifted to an outer wrapper');
+  assert.ok(selectionResolver.includes("el.matches('p,h1,h2,h3,hr,ul,ol,li,pre')"), 'paragraphs and text blocks must remain individually selectable inside composite blocks');
+  assert.ok(source.includes("if(el.matches('p'))return '<div class=\"panel\"><h3>段落</h3>"), 'paragraph inspector must expose explicit move and delete controls');
   assert.ok(movementResolver.includes("target.parentElement.matches('p')"), 'inline images must move with their containing paragraph');
   assert.ok(source.includes("const root=blockMoveTarget(el),parent=root?.parentElement,editor=$('#visual-editor')"));
   assert.ok(source.includes('parent.insertBefore(root,sibling)'));
