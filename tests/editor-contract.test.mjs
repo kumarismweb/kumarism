@@ -256,10 +256,11 @@ test('block inspector keeps the selected semantic block separate from its movabl
   const selectionResolver = source.slice(targetStart, moveStart);
   const movementResolver = source.slice(moveStart, moveEnd > moveStart ? moveEnd : source.length);
   assert.ok(!selectionResolver.includes('while(target.parentElement'), 'inspector selection must not be lifted to an outer wrapper');
-  assert.ok(movementResolver.includes('while(target.parentElement&&target.parentElement!==editor)'), 'movement must resolve to a direct editor child');
-  assert.ok(source.includes("const root=blockMoveTarget(el),editor=$('#visual-editor')"));
-  assert.ok(source.includes('editor.insertBefore(root,sibling)'));
-  assert.ok(source.includes('editor.insertBefore(sibling,root)'));
+  assert.ok(movementResolver.includes("target.parentElement.matches('p')"), 'inline images must move with their containing paragraph');
+  assert.ok(source.includes("const root=blockMoveTarget(el),parent=root?.parentElement,editor=$('#visual-editor')"));
+  assert.ok(source.includes('parent.insertBefore(root,sibling)'));
+  assert.ok(source.includes('parent.insertBefore(sibling,root)'));
+  assert.ok(source.includes('sibling.parentElement!==parent'), 'movement must stay within the selected block parent');
   assert.ok(source.includes('refreshEditorToc(editor);showBlockInspector(el);updateMoveAvailability();markChanged()'), 'moving a block refreshes TOC while preserving its selected settings');
   assert.ok(source.includes('up.disabled=!root?.previousElementSibling') && source.includes('down.disabled=!root?.nextElementSibling'), 'movement buttons reflect available directions');
   assert.ok(source.includes('id="block-up"') && source.includes('id="block-down"'));
