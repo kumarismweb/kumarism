@@ -251,20 +251,20 @@ test('public site builds exclude draft files only after the editor index has bee
 test('block inspector keeps the selected semantic block separate from its movable editor container', () => {
   const targetStart = source.indexOf('function blockTarget(');
   const moveStart = source.indexOf('function blockMoveTarget(', targetStart);
-  const moveEnd = source.indexOf('\\nfunction ', moveStart);
+  const moveEnd = source.indexOf('\nfunction ', moveStart);
   assert.ok(targetStart >= 0 && moveStart > targetStart, 'separate selection and movement resolvers must exist');
   const selectionResolver = source.slice(targetStart, moveStart);
   const movementResolver = source.slice(moveStart, moveEnd > moveStart ? moveEnd : source.length);
-  assert.doesNotMatch(selectionResolver, /while\\(target\\.parentElement/ , 'inspector selection must not be lifted to an outer wrapper');
-  assert.match(movementResolver, /while\\(target\\.parentElement&&target\\.parentElement!==editor\\)target=target\\.parentElement/);
-  assert.match(source, /const root=blockMoveTarget\\(el\\),editor=\\$\\('#visual-editor'\\)/);
+  assert.ok(!selectionResolver.includes('while(target.parentElement'), 'inspector selection must not be lifted to an outer wrapper');
+  assert.ok(movementResolver.includes('while(target.parentElement&&target.parentElement!==editor)'), 'movement must resolve to a direct editor child');
+  assert.ok(source.includes("const root=blockMoveTarget(el),editor=$('#visual-editor')"));
   assert.ok(source.includes('editor.insertBefore(root,sibling)'));
   assert.ok(source.includes('editor.insertBefore(sibling,root)'));
   assert.ok(source.includes('refreshEditorToc(editor);showBlockInspector(el);updateMoveAvailability();markChanged()'), 'moving a block refreshes TOC while preserving its selected settings');
   assert.ok(source.includes('up.disabled=!root?.previousElementSibling') && source.includes('down.disabled=!root?.nextElementSibling'), 'movement buttons reflect available directions');
   assert.ok(source.includes('id="block-up"') && source.includes('id="block-down"'));
   const inspectorStart = source.indexOf('function showBlockInspector(');
-  const inspectorEnd = source.indexOf('\\nfunction ', inspectorStart);
+  const inspectorEnd = source.indexOf('\nfunction ', inspectorStart);
   const inspector = source.slice(inspectorStart, inspectorEnd > inspectorStart ? inspectorEnd : source.length);
   assert.ok(inspector.includes("$('.settings-sidebar')?.classList.remove('sidebar-hidden')"), 'selecting a block must unhide the sidebar itself');
   assert.ok(inspector.includes("$('#settings-toggle')?.setAttribute('aria-expanded','true')"), 'the settings toggle must reflect the open sidebar');
