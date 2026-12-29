@@ -122,7 +122,20 @@ function renderEditor(){
  $('#preview').onclick=preview;
  const toggleLibrary=()=>{S.leftSidebar=!S.leftSidebar;$('.editor-workspace')?.classList.toggle('left-library-hidden',!S.leftSidebar);}; $('#left-toggle').onclick=toggleLibrary; $('#library-close').onclick=()=>{S.leftSidebar=false;$('.editor-workspace')?.classList.add('left-library-hidden');};
  $('#save').onclick=()=>save(readForm());
- $('#settings-toggle').onclick=e=>{e.preventDefault();e.stopPropagation();const opening=S.sidebar==='hidden';if(opening){try{S.article={...S.article,...readForm()};}catch(error){console.error('Could not sync article fields before opening settings; opening the panel without blocking:',error);}}S.sidebar=opening?'post':'hidden';const toggle=$('#settings-toggle');if(toggle)toggle.setAttribute('aria-expanded',String(opening));renderEditor();};
+ const editorBody=$('#body');
+ if(editorBody&&!editorBody.dataset.settingsToggleDelegated){
+  editorBody.addEventListener('click',e=>{
+   const button=e.target.closest('#settings-toggle');
+   if(!button||!editorBody.contains(button))return;
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   const opening=S.sidebar==='hidden';
+   if(opening){try{S.article={...S.article,...readForm()};}catch(error){console.error('Could not sync article fields before opening settings; opening the panel without blocking:',error);}}
+   S.sidebar=opening?'post':'hidden';
+   button.setAttribute('aria-expanded',String(opening));
+   renderEditor();
+  },true);
+  editorBody.dataset.settingsToggleDelegated='true';
+ }
  $('#body').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.article=readForm();S.sidebar=b.dataset.tab;renderEditor();});
  $('#body').querySelectorAll('[data-insert]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>insertBlock(b.dataset.insert);});
  $('#body').querySelectorAll('[data-widget]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>insertWidget(b.dataset.widget);});
