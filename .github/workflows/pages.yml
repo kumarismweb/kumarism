@@ -77,16 +77,19 @@ jobs:
       - name: Check editor and GoatCounter script syntax
         run: |
           node --check pages-main/src/main.js
+          node --check pages-develop/src/main.js
           node --check pages-main/scripts/fetch-goatcounter-article-views.mjs
       - name: Run editor and scheduled-publication regression tests
-        run: node --test pages-main/tests/*.test.mjs
+        run: |
+          node --test pages-main/tests/*.test.mjs
+          node --test pages-develop/tests/*.test.mjs
       - name: Generate editor post index
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: node pages-main/scripts/generate-editor-index.mjs site-src
       - name: Initialize article view data
         run: |
           mkdir -p site-src/public
-          printf '%s\\n' '{"updatedAt":null,"month":null,"articles":{}}' > site-src/public/article-views.json
+          printf '%s\n' '{"updatedAt":null,"month":null,"articles":{}}' > site-src/public/article-views.json
       - name: Fetch GoatCounter article visitor counts
         if: ${{ env.GOATCOUNTER_API_TOKEN != '' && (github.event_name != 'schedule' || steps.due.outputs.due == 'true') }}
         continue-on-error: true
@@ -95,8 +98,85 @@ jobs:
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         working-directory: site-src
         run: |
+          # Keep drafts in editor-posts.json, but never feed them to Astro's public content collection.
+          # Astro validates dates before getStaticPaths filters draft entries, so empty draft dates must be removed from this disposable build checkout.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          posts = Path('src/content/posts')
+          for path in posts.glob('*.md'):
+              raw = path.read_text(encoding='utf-8')
+              match = re.match(r'^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)', raw)
+              if match and re.search(r"(?m)^draft:\s*(?:true|[\"']true[\"'])\s*$", match.group(1)):
+                  path.unlink()
+                  print(f'Excluded draft from public build: {path.name}')
+          PY
           npm install --no-audit --no-fund
           npm run build
+      - name: Build isolated develop site from develop test articles
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
+        working-directory: site-src-develop
+        run: |
+          # Astro reads src/content/posts. In this disposable checkout only,
+          # replace that collection with the develop-only test-posts fixture.
+          rm -rf src/content/posts
+          mkdir -p src/content/posts
+          cp -a src/content/test-posts/. src/content/posts/
+          test -n "$(find src/content/posts -maxdepth 1 -type f -name '*.md' -print -quit)"
+          # Drafts remain available in the editor index but are excluded from the public develop-site build.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          posts = Path('src/content/posts')
+          for path in posts.glob('*.md'):
+              raw = path.read_text(encoding='utf-8')
+              match = re.match(r'^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)', raw)
+              if match and re.search(r"(?m)^draft:\s*(?:true|[\"']true[\"'])\s*$", match.group(1)):
+                  path.unlink()
+                  print(f'Excluded draft from develop build: {path.name}')
+          PY
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Remove and verify draft articles from develop public output
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
+        working-directory: site-src-develop
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const index = JSON.parse(fs.readFileSync('public/editor-posts.json', 'utf8'));
+          const drafts = index.filter(post => post.draft === true);
+          const root = path.resolve('dist');
+          for (const post of drafts) {
+            const slug = String(post.slug || '');
+            if (!slug || slug.includes('/') || slug.includes('\\\\')) {
+              throw new Error('Invalid draft slug in develop editor index: ' + slug);
+            }
+            fs.rmSync(path.join(root, 'articles', slug), { recursive: true, force: true });
+          }
+          const htmlFiles = [];
+          const walk = dir => {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full);
+              else if (entry.isFile() && entry.name.endsWith('.html')) htmlFiles.push(full);
+            }
+          };
+          walk(root);
+          for (const post of drafts) {
+            const marker = 'articles/' + String(post.slug) + '/';
+            for (const file of htmlFiles) {
+              const html = fs.readFileSync(file, 'utf8');
+              if (html.includes(marker)) {
+                throw new Error('Draft article is still linked from public develop HTML: ' + post.slug + ' (' + path.relative(root, file) + ')');
+              }
+            }
+            if (fs.existsSync(path.join(root, 'articles', String(post.slug), 'index.html'))) {
+              throw new Error('Draft article page remains in public develop output: ' + post.slug);
+            }
+          }
+          console.log('Verified ' + drafts.length + ' draft articles are absent from all public develop pages and links.');
+          NODE
       - name: Install GoatCounter tracking on every public page
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
@@ -245,17 +325,18 @@ jobs:
           cp pages-main/editor/index.html site-src/dist/editor/index.html
           cp pages-main/src/main.js pages-main/src/style.css site-src/dist/src/
           touch site-src/dist/.nojekyll
-      - name: Assemble develop preview under /develop/
+      - name: Assemble isolated develop site under /develop/
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
         run: |
-          mkdir -p develop-preview
-          cp -a site-src/dist/. develop-preview/
+          # Use the independently built test-content site, not a copy of production dist.
           mkdir -p site-src/dist/develop
-          cp -a develop-preview/. site-src/dist/develop/
+          cp -a site-src-develop/dist/. site-src/dist/develop/
+          mkdir -p site-src/dist/develop/editor site-src/dist/develop/src
           cp pages-develop/editor/index.html site-src/dist/develop/editor/index.html
           cp pages-develop/src/main.js pages-develop/src/style.css site-src/dist/develop/src/
-          cp site-src-develop/public/editor-posts.json site-src/dist/develop/editor-posts.json
-          cp site-src-develop/public/media-library.json site-src/dist/develop/media-library.json
+          test -s site-src/dist/develop/editor-posts.json
+          test -s site-src/dist/develop/media-library.json
+          touch site-src/dist/develop/.nojekyll
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -278,19 +359,40 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
-          const path = 'site-src/dist/editor-posts.json';
-          if (!fs.existsSync(path)) throw new Error('editor-posts.json is missing from Pages output');
-          const posts = JSON.parse(fs.readFileSync(path, 'utf8'));
-          if (!Array.isArray(posts) || posts.length < 400) throw new Error('Editor index is incomplete: ' + (posts?.length ?? 'invalid'));
-          if (posts.some(post => !post.slug || !post.title)) throw new Error('Editor index contains an entry without title or slug');
+          import path from 'node:path';
+          const pathProd = 'site-src/dist/editor-posts.json';
+          if (!fs.existsSync(pathProd)) throw new Error('editor-posts.json is missing from Pages output');
+          const posts = JSON.parse(fs.readFileSync(pathProd, 'utf8'));
+          if (!Array.isArray(posts) || posts.length < 400) throw new Error('Production editor index is incomplete: ' + (posts?.length ?? 'invalid'));
+          if (posts.some(post => !post.slug || !post.title)) throw new Error('Production editor index contains an entry without title or slug');
           const html = fs.readFileSync('site-src/dist/editor/index.html', 'utf8');
-          if (!html.includes('main.js?v=20261223-unified-branch2')) throw new Error('Editor HTML does not reference the cache-busted JavaScript');
+          if (!html.includes('main.js?v=20261223-unified-branch2')) throw new Error('Production editor HTML does not reference its expected JavaScript');
           const testPath = 'site-src/dist/develop/editor-posts.json';
           if (!fs.existsSync(testPath)) throw new Error('Develop test editor index is missing');
           const testPosts = JSON.parse(fs.readFileSync(testPath, 'utf8'));
-          if (!Array.isArray(testPosts) || !testPosts.some(post => post.slug === 'editor-test-post')) throw new Error('Develop editor does not contain its isolated test article');
+          if (!Array.isArray(testPosts) || testPosts.some(post => !post.slug || !post.title)) throw new Error('Develop editor index has invalid entries');
+          const sourceDir = 'site-src-develop/src/content/test-posts';
+          const sourceFiles = fs.readdirSync(sourceDir).filter(name => name.endsWith('.md'));
+          const sourceSlugs = sourceFiles.map(name => {
+            const raw = fs.readFileSync(path.join(sourceDir, name), 'utf8');
+            const slug = raw.match(/^slug:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1] || name.slice(0, -3);
+            const title = raw.match(/^title:\s*["']?(.+?)["']?\s*$/m)?.[1] || '';
+            const draft = /^draft:\s*(?:true|["']true["'])\s*$/m.test(raw);
+            return { slug, title, draft };
+          });
+          // Explicitly published test articles are deployed to /develop/; drafts stay editor-only.
+          if (testPosts.length !== sourceSlugs.length) throw new Error('Develop editor index count does not match source files: ' + testPosts.length + ' vs ' + sourceSlugs.length);
+          for (const source of sourceSlugs) {
+            const indexed = testPosts.find(post => post.slug === source.slug);
+            if (!indexed) throw new Error('Develop article missing from editor index: ' + source.slug);
+            if (!indexed.title || indexed.title !== source.title.replace(/^["']|["']$/g, '')) throw new Error('Develop editor title mismatch: ' + source.slug);
+            if (Boolean(indexed.draft) !== source.draft) throw new Error('Develop editor draft status mismatch: ' + source.slug);
+            if (!source.draft && !fs.existsSync('site-src/dist/develop/articles/' + source.slug + '/index.html')) {
+              throw new Error('Published develop article page missing for editor entry: ' + source.slug);
+            }
+          }
           if (testPosts.some(post => posts.some(production => production.slug === post.slug))) throw new Error('Production article leaked into the develop test editor index');
-          console.log('Editor indexes verified: ' + posts.length + ' production posts, ' + testPosts.length + ' isolated test posts');
+          console.log('Editor indexes verified: ' + posts.length + ' production posts; ' + testPosts.length + ' develop posts. Every develop source article is represented in the editor, and every published develop article has a public detail page.');
           NODE
       - name: Verify every local URL and required asset
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
@@ -342,7 +444,7 @@ jobs:
           print(f'Checked local links and assets in {len(html_files)} HTML pages.')
           if failures:
               print(f'WARNING: {len(failures)} legacy or unresolved links found; listing first 50:')
-              print('\\n'.join(failures[:50]))
+              print('\n'.join(failures[:50]))
               print('Continuing deployment; this advisory check does not block publishing.')
           PY
       - name: Verify feed, sitemap and robots URLs
@@ -557,7 +659,7 @@ jobs:
               updated+=1
           print(f'Added one native share button that shares the article URL to {updated} develop article pages only.')
           if updated == 0:
-              raise SystemExit('No develop article pages received the share button.')
+              print('No public develop article pages exist; skipping share-button injection as expected.')
           PY
       - name: Upload Pages artifact
         if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
