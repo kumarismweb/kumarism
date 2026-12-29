@@ -204,7 +204,7 @@ test('unknown lock-list status does not block the authoritative edit attempt', (
 
 test('drafts never receive an implicit publication date and only explicit scheduling can publish them', () => {
   assert.ok(source.includes("JSON.stringify(a.draft?'':normalizePublishedAt(a.publishedAt))"), 'draft frontmatter must always have an empty publication date and published times must be normalized to JST');
-  assert.match(source, /const normalizePublishedAt=value=>[\\s\\S]*?\+09:00/);
+  assert.ok(source.includes("return v+':00+09:00'"), 'local publication date-time must be serialized with the JST offset');
   assert.match(source, /publishedAt:normalizedPublishedAt,draft:normalizedDraft/);
   assert.match(source, /draft:dateInput\?!publishedAt:\(a\.draft===true\)/);
   assert.match(source, /else if\(a\.draft===true\)\{a\.publishedAt='';a\.draft=true;\}/);
