@@ -233,13 +233,12 @@ test('editor keeps a branch-isolated local recovery copy and restores only again
 });
 
 
-test('dashboard reports the latest deployment state for the editor branch without changing content repository routing', () => {
-  assert.match(source, /const SITE_REPO='kumarismweb\/kumarism'/);
-  assert.match(source, /async function refreshDeployStatus\(/);
-  assert.match(source, /actions\/runs\?branch='\+CONTENT_BRANCH/);
-  assert.match(source, /Build and deploy Kumarism Pages/);
-  assert.match(source, /id="deploy-status"/);
+test('develop dashboard hides deployment status and editor command bar stays at the viewport top', () => {
+  assert.doesNotMatch(source, /refreshDeployStatus|deploy-status|ビルド・デプロイ成功|公開反映状況を確認中/);
   assert.match(source, /const REPO='kumarismweb\/kumarism-claud'/);
+  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
+  assert.match(css, /\.editing-post \.editor-topbar\{[\s\S]*?top:0!important/);
+  assert.doesNotMatch(css, /\.editing-post \.editor-topbar\{[\s\S]{0,100}top:58px!important/);
 });
 
 
