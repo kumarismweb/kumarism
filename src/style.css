@@ -478,7 +478,7 @@
 }
 .editing-post .editor-workspace:not(.right-settings-hidden) > .settings-sidebar{
   position:fixed;
-  top:112px;
+  top:54px;
   right:0;
   bottom:0;
   left:auto;
@@ -501,7 +501,7 @@
 @media(max-width:760px){
   .editing-post .editor-workspace:not(.right-settings-hidden) > .settings-sidebar{
     position:fixed;
-    top:112px;
+    top:54px;
     right:0;
     bottom:0;
     left:auto;
