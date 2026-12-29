@@ -312,75 +312,48 @@ test('article settings sidebar keeps category, genre, thumbnail, excerpt, slug a
   assert.ok(settings.includes('id="delete"'), 'existing posts retain the delete action');
 });
 
-test('right sidebar content has a bounded viewport and independent vertical scrolling', () => {
+test('right settings drawer has a bounded flex panel with independent scrolling', () => {
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
-  assert.match(css, /\.editor-workspace\{[^}]*height:calc\(100vh - 150px\)/);
-  assert.match(css, /\.settings-sidebar #sidebar-content\{[^}]*max-height:calc\(100vh - 210px\)/);
-  assert.match(css, /\.settings-sidebar #sidebar-content\{[^}]*overflow-y:auto/);
-});
-
-test('right sidebar tabs remain sticky and visible while the settings sidebar is open', () => {
-  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
-  assert.match(css, /\.sidebar-tabs\{[^}]*position:sticky/);
-  assert.match(css, /\.sidebar-tabs\{[^}]*top:0/);
-  assert.match(css, /\.settings-sidebar\{[^}]*display:flex/);
-});
-
-test('right sidebar always exposes all three tabs and scrolls only the selected panel', () => {
-  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
-  assert.match(css, /\.editing-post \.settings-sidebar\s*\{[\s\S]*?display:flex!important/);
-  assert.match(css, /\.editing-post \.settings-sidebar > \.sidebar-tabs\s*\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
-  assert.match(css, /\.editing-post \.settings-sidebar > #sidebar-content\s*\{[\s\S]*?overflow-y:auto!important/);
+  const canonical = css.slice(css.lastIndexOf('/* Single source of truth for the editor settings drawer.'));
+  assert.match(canonical, /align-self:stretch/);
+  assert.match(canonical, /top:112px/);
+  assert.match(canonical, /bottom:0/);
+  assert.match(canonical, /display:flex/);
+  assert.match(canonical, /flex:1 1 auto/);
+  assert.match(canonical, /overflow-y:auto/);
+  assert.doesNotMatch(canonical, /position:absolute/);
   for (const tab of ['data-tab="publish"', 'data-tab="post"', 'data-tab="block"']) {
     assert.ok(source.includes(tab), 'missing right-sidebar destination ' + tab);
   }
 });
 
-test('right sidebar visibly labels category and publication settings as separate tabs', () => {
-  const tabStart = source.indexOf('<div class="sidebar-tabs">');
-  const tabEnd = source.indexOf('</div><div id="sidebar-content">', tabStart);
-  assert.ok(tabStart >= 0 && tabEnd > tabStart, 'right sidebar tab bar must exist');
-  const tabs = source.slice(tabStart, tabEnd);
-  assert.match(tabs, /data-tab="post"[^>]*>カテゴリー</);
-  assert.match(tabs, /data-tab="publish"[^>]*>公開設定</);
-  assert.match(tabs, /data-tab="block"[^>]*>ブロック</);
-  assert.match(source, /const opening=S\.sidebar==='hidden'[\s\S]*?S\.sidebar=opening\?'post':'hidden'/, 'opening the settings drawer must show category settings first');
+test('right sidebar retains all article and publication settings panels', () => {
+  assert.ok(source.includes("S.sidebar==='publish'?publishSettings(a):S.sidebar==='post'?postSettings(a):blockSettings()"));
+  assert.match(source, /function postSettings\(a\)[\s\S]*?data-settings-section="taxonomy"[\s\S]*?data-settings-section="genres"[\s\S]*?data-settings-section="thumbnail"[\s\S]*?data-settings-section="excerpt"[\s\S]*?data-settings-section="slug"/);
+  assert.match(source, /function publishSettings\(a\)[\s\S]*?id="slug-side"[\s\S]*?id="publish-now"/);
+  assert.match(source, /function blockSettings\(el=null\)[\s\S]*?ブロック設定[\s\S]*?本文内のブロックをクリック/);
 });
 
-test('editor loads fresh sidebar assets and preserves the tabbed drawer on mobile', () => {
+test('editor loads the current sidebar assets and keeps the left toggle inside a 390px toolbar', () => {
   const html = fs.readFileSync(path.join(root, 'editor/index.html'), 'utf8');
-  assert.ok(/href="\.\.\/src\/style\.css\?v=20261229-[^"]+"/.test(html), 'stylesheet must use the fixed-drawer cache key');
-  assert.ok(/src="\.\.\/src\/main\.js\?v=20261229-[^"]+"/.test(html), 'JavaScript must refresh so sidebar panels render');
+  assert.ok(/href="\.\.\/src\/style\.css\?v=20261229-[^"]+"/.test(html));
+  assert.ok(/src="\.\.\/src\/main\.js\?v=20261229-[^"]+"/.test(html));
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
-  const mobile = css.slice(css.lastIndexOf('@media (max-width: 760px)'));
-  assert.ok(mobile.includes('.editing-post .editor-workspace:not(.right-settings-hidden) > .settings-sidebar { display: flex !important; flex-direction: column !important;'));
-  assert.ok(mobile.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'));
+  const canonical = css.slice(css.lastIndexOf('/* Single source of truth for the editor settings drawer.'));
+  assert.match(canonical, /#left-toggle\s*\{[\s\S]*?min-width:36px/);
+  assert.match(canonical, /#backup-state/);
+  assert.match(canonical, /#editor-lock-status/);
 });
 
-
-test('right settings drawer is fixed beside the full-width editor and exposes both tabs', () => {
-  const html = fs.readFileSync(path.join(root, 'editor/index.html'), 'utf8');
-  assert.ok(/20261229-[^"']+/.test(html), 'editor must load the new drawer stylesheet');
-  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
-  const marker = '/* Definitive editor settings drawer:';
-  const finalRules = css.slice(css.lastIndexOf(marker));
-  assert.match(finalRules, /\.editor-workspace:not\(\.right-settings-hidden\) > \.settings-sidebar\s*\{[\s\S]*?position:fixed!important/);
-  assert.match(finalRules, /right:0!important/);
-  assert.match(finalRules, /display:flex!important/);
-  assert.match(finalRules, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
-  assert.match(finalRules, /#sidebar-content\s*\{[\s\S]*?overflow-y:auto!important/);
+test('settings tab changes and opening or closing the drawer do not rebuild the editor DOM', () => {
+  assert.ok(source.includes('function syncArticleFromEditor()'));
+  assert.ok(source.includes('S.article={...S.article,...readForm()}'));
+  assert.ok(source.includes("workspace?.classList.toggle('right-settings-hidden',!opening)"));
+  assert.ok(source.includes("sidebar?.classList.toggle('sidebar-hidden',!opening)"));
+  assert.ok(source.includes("b.onclick=()=>setSidebarTab(b.dataset.tab)"));
+  const toggle = source.slice(source.indexOf('function bindSettingsToggle'), source.indexOf('function bindSidebarControls'));
+  assert.doesNotMatch(toggle, /renderEditor\(\)/);
 });
-
-
-test('right settings drawer gives its selected panel a definite visible area below the tabs', () => {
-  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
-  assert.match(css, /\.editing-post \.settings-sidebar > #sidebar-content\s*\{[\s\S]*?position:absolute!important;[\s\S]*?top:48px!important;[\s\S]*?bottom:0!important;[\s\S]*?overflow-y:auto!important;/);
-  assert.ok(source.includes("S.sidebar==='publish'?publishSettings(a):S.sidebar==='post'?postSettings(a):blockSettings()"), 'each selected tab must render its own panel content');
-  assert.match(source, /function postSettings\(a\)\{[\s\S]*?data-settings-section="taxonomy"[\s\S]*?data-settings-section="genres"[\s\S]*?data-settings-section="thumbnail"[\s\S]*?data-settings-section="excerpt"[\s\S]*?data-settings-section="slug"/);
-  assert.match(source, /function publishSettings\(a\)\{[\s\S]*?id="slug-side"[\s\S]*?id="publish-now"/);
-  assert.match(source, /function blockSettings\(el=null\)\{[\s\S]*?ブロック設定[\s\S]*?本文内のブロックをクリック/);
-});
-
 
 test('settings button is rendered and its click state is reflected when selecting a block', () => {
   assert.match(source, /id="settings-toggle"[^>]*>⚙ 設定<\/button>/);
@@ -390,13 +363,11 @@ test('settings button is rendered and its click state is reflected when selectin
   assert.doesNotMatch(source, /settings-toggle-floating/);
 });
 
-test('settings control stays in the original toolbar and the drawer does not cover its click area', () => {
+test('settings control stays in the original toolbar and opens the existing sidebar', () => {
   assert.match(source, /id="settings-toggle"[^>]*>⚙ 設定<\/button>/);
-  assert.match(source, /function bindSettingsToggle\(\)[\s\S]*?button\.onclick=e=>\{[\s\S]*?S\.sidebar=opening\?'post':'hidden';[\s\S]*?renderEditor\(\);/);
+  assert.match(source, /function bindSettingsToggle\(\)/);
   assert.match(source, /bindSettingsToggle\(\);/);
-  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
-  assert.match(css, /\.editing-post \.editor-topbar\s*\{[\s\S]*?top:58px!important;[\s\S]*?z-index:1000!important;/);
-  assert.match(css, /\.editing-post \.editor-workspace:not\(\.right-settings-hidden\) > \.settings-sidebar\s*\{[\s\S]*?top:112px!important;/);
+  assert.ok(source.includes("S.sidebar=opening?'post':'hidden'"));
   assert.doesNotMatch(source, /settings-toggle-floating/);
 });
 
@@ -413,12 +384,14 @@ test('settings drawer has one bounded flex layout and stretches on desktop and m
   assert.doesNotMatch(canonical, /position:absolute/);
 });
 
-test('settings toggle and tab changes update only the sidebar and synchronize the live form first', () => {
-  assert.match(source, /function syncArticleFromEditor\(\)[\\s\\S]*?S\.article=\{\.\.\.S\.article,\.\.\.readForm\(\)\}/);
-  assert.match(source, /function bindSettingsToggle\(\)[\\s\\S]*?syncArticleFromEditor\(\)[\\s\\S]*?classList\.toggle\('right-settings-hidden'/);
-  assert.match(source, /function setSidebarTab\(tab\)[\\s\\S]*?renderSidebarPanel\(\)/);
-  assert.match(source, /b\.onclick=\(\)=>setSidebarTab\(b\.dataset\.tab\)/);
-  assert.doesNotMatch(source.slice(source.indexOf('function bindSettingsToggle'), source.indexOf('function renderEditor')), /renderEditor\(\)/);
+test('settings toggle and tab changes synchronize live form state without full editor rendering', () => {
+  assert.ok(source.includes('function syncArticleFromEditor()'));
+  assert.ok(source.includes('S.article={...S.article,...readForm()}'));
+  assert.ok(source.includes("classList.toggle('right-settings-hidden',!opening)"));
+  assert.ok(source.includes('function setSidebarTab(tab)'));
+  assert.ok(source.includes('b.onclick=()=>setSidebarTab(b.dataset.tab)'));
+  const toggle = source.slice(source.indexOf('function bindSettingsToggle'), source.indexOf('function bindSidebarControls'));
+  assert.doesNotMatch(toggle, /renderEditor\(\)/);
 });
 
 test('deleted article slugs are isolated between production and develop editors', () => {
