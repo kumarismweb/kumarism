@@ -374,8 +374,8 @@ test('right settings drawer is fixed beside the full-width editor and exposes bo
 test('right settings drawer gives its selected panel a definite visible area below the tabs', () => {
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   assert.match(css, /\.editing-post \.settings-sidebar > #sidebar-content\s*\{[\s\S]*?position:absolute!important;[\s\S]*?top:48px!important;[\s\S]*?bottom:0!important;[\s\S]*?overflow-y:auto!important;/);
-  assert.match(source, /'<div id="sidebar-content">'.*?publishSettings\(a\).*?postSettings\(a\).*?blockSettings\(\)/s);
+  assert.ok(source.includes("S.sidebar==='publish'?publishSettings(a):S.sidebar==='post'?postSettings(a):blockSettings()"), 'each selected tab must render its own panel content');
   assert.match(source, /function postSettings\(a\)\{[\s\S]*?data-settings-section="taxonomy"[\s\S]*?data-settings-section="genres"[\s\S]*?data-settings-section="thumbnail"[\s\S]*?data-settings-section="excerpt"[\s\S]*?data-settings-section="slug"/);
-  assert.match(source, /function publishSettings\(a\)\{[\s\S]*?id="publish-now"[\s\S]*?id="slug-side"/);
+  assert.match(source, /function publishSettings\(a\)\{[\s\S]*?id="slug-side"[\s\S]*?id="publish-now"/);
   assert.match(source, /function blockSettings\(el=null\)\{[\s\S]*?ブロック設定[\s\S]*?本文内のブロックをクリック/);
 });
