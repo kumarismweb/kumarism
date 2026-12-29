@@ -355,3 +355,17 @@ test('editor loads fresh sidebar assets and preserves the tabbed drawer on mobil
   assert.ok(mobile.includes('.editing-post .editor-workspace:not(.right-settings-hidden) > .settings-sidebar { display: flex !important; flex-direction: column !important;'));
   assert.ok(mobile.includes('grid-template-columns: repeat(3, minmax(0, 1fr))'));
 });
+
+
+test('right settings drawer is fixed beside the full-width editor and exposes both tabs', () => {
+  const html = fs.readFileSync(path.join(root, 'editor/index.html'), 'utf8');
+  assert.ok(html.includes('20261229-right-drawer-fix2'), 'editor must load the new drawer stylesheet');
+  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
+  const marker = '/* Definitive editor settings drawer:';
+  const finalRules = css.slice(css.lastIndexOf(marker));
+  assert.match(finalRules, /\.editor-workspace:not\(\.right-settings-hidden\) > \.settings-sidebar\s*\{[\s\S]*?position:fixed!important/);
+  assert.match(finalRules, /right:0!important/);
+  assert.match(finalRules, /display:flex!important/);
+  assert.match(finalRules, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+  assert.match(finalRules, /#sidebar-content\s*\{[\s\S]*?overflow-y:auto!important/);
+});
