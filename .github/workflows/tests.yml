@@ -24,6 +24,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.66.1
+          npx playwright install --with-deps chromium
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -32,3 +36,5 @@ jobs:
         run: node --check src/main.js
       - name: Run regression tests
         run: node --test tests/*.test.mjs
+      - name: Test production and develop editor branch routing and sidebar interactions
+        run: node tests/editor-sidebar.playwright.mjs .
