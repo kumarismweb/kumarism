@@ -94,7 +94,7 @@ draft: true
       assert.equal(articleRead?.ref, environment.branch, 'article GET ref must be ' + environment.branch + ': ' + JSON.stringify(articleRead));
       const expectedFolder = environment.branch === 'main' ? '/src/content/posts/branch-fixture.md' : '/src/content/test-posts/branch-fixture.md';
       assert.equal(articleRead?.path, '/repos/kumarismweb/kumarism-claud/contents' + expectedFolder, 'article GET used wrong content folder: ' + JSON.stringify(articleRead));
-      await page.locator('#posts').click();
+      await page.locator('#back').click();
       await page.locator('#new').waitFor({ state: 'visible' });
       await page.locator('#new').click();
       await page.locator('#visual-editor').waitFor({ state: 'visible' });
