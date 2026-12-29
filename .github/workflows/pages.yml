@@ -366,7 +366,7 @@ jobs:
           if (!Array.isArray(posts) || posts.length < 400) throw new Error('Production editor index is incomplete: ' + (posts?.length ?? 'invalid'));
           if (posts.some(post => !post.slug || !post.title)) throw new Error('Production editor index contains an entry without title or slug');
           const html = fs.readFileSync('site-src/dist/editor/index.html', 'utf8');
-          if (!html.includes('main.js?v=20261223-unified-branch2')) throw new Error('Production editor HTML does not reference its expected JavaScript');
+          if (!html.includes('../src/main.js?v=')) throw new Error('Production editor HTML does not reference its versioned JavaScript');
           const testPath = 'site-src/dist/develop/editor-posts.json';
           if (!fs.existsSync(testPath)) throw new Error('Develop test editor index is missing');
           const testPosts = JSON.parse(fs.readFileSync(testPath, 'utf8'));
