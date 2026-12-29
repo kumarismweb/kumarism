@@ -392,8 +392,12 @@ test('settings toggle is mounted at document body level and uses a direct click 
   assert.match(source, /document\.getElementById\('settings-toggle-floating'\)\?\.remove\(\)/);
 });
 
-test('floating settings control stays above editor layout and remains directly clickable', () => {
+test('settings control stays in the original toolbar and the drawer does not cover its click area', () => {
+  assert.match(source, /id="settings-toggle"[^>]*>⚙ 設定<\/button>/);
+  assert.match(source, /function bindSettingsToggle\(\)[\s\S]*?button\.onclick=e=>\{[\s\S]*?S\.sidebar=opening\?'post':'hidden';[\s\S]*?renderEditor\(\);/);
+  assert.match(source, /bindSettingsToggle\(\);/);
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
-  assert.match(css, /#settings-toggle-floating\.floating-settings-toggle\s*\{[\s\S]*?position:fixed!important;[\s\S]*?z-index:2147483647!important;[\s\S]*?pointer-events:auto!important;[\s\S]*?cursor:pointer!important;/);
-  assert.match(source, /function ensureFloatingSettingsToggle\(\)[\s\S]*?button\.onclick=e=>\{[\s\S]*?S\.sidebar=opening\?'post':'hidden';[\s\S]*?renderEditor\(\);/);
+  assert.match(css, /\.editing-post \.editor-topbar\s*\{[\s\S]*?top:58px!important;[\s\S]*?z-index:1000!important;/);
+  assert.match(css, /\.editing-post \.editor-workspace:not\(\.right-settings-hidden\) > \.settings-sidebar\s*\{[\s\S]*?top:112px!important;/);
+  assert.doesNotMatch(source, /settings-toggle-floating/);
 });
