@@ -399,3 +399,31 @@ test('settings control stays in the original toolbar and the drawer does not cov
   assert.match(css, /\.editing-post \.editor-workspace:not\(\.right-settings-hidden\) > \.settings-sidebar\s*\{[\s\S]*?top:112px!important;/);
   assert.doesNotMatch(source, /settings-toggle-floating/);
 });
+
+
+test('settings drawer has one bounded flex layout and stretches on desktop and mobile', () => {
+  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
+  const canonical = css.slice(css.lastIndexOf('/* Single source of truth for the editor settings drawer.'));
+  assert.match(canonical, /align-self:stretch/);
+  assert.match(canonical, /top:112px/);
+  assert.match(canonical, /bottom:0/);
+  assert.match(canonical, /display:flex/);
+  assert.match(canonical, /flex:1 1 auto/);
+  assert.match(canonical, /overflow-y:auto/);
+  assert.doesNotMatch(canonical, /position:absolute/);
+});
+
+test('settings toggle and tab changes update only the sidebar and synchronize the live form first', () => {
+  assert.match(source, /function syncArticleFromEditor\(\)[\\s\\S]*?S\.article=\{\.\.\.S\.article,\.\.\.readForm\(\)\}/);
+  assert.match(source, /function bindSettingsToggle\(\)[\\s\\S]*?syncArticleFromEditor\(\)[\\s\\S]*?classList\.toggle\('right-settings-hidden'/);
+  assert.match(source, /function setSidebarTab\(tab\)[\\s\\S]*?renderSidebarPanel\(\)/);
+  assert.match(source, /b\.onclick=\(\)=>setSidebarTab\(b\.dataset\.tab\)/);
+  assert.doesNotMatch(source.slice(source.indexOf('function bindSettingsToggle'), source.indexOf('function renderEditor')), /renderEditor\(\)/);
+});
+
+test('deleted article slugs are isolated between production and develop editors', () => {
+  assert.match(source, /DELETED_SLUGS_KEY='km_deleted_slugs:'\+CONTENT_BRANCH/);
+  assert.match(source, /localStorage\.getItem\(DELETED_SLUGS_KEY\)/);
+  assert.match(source, /localStorage\.setItem\(DELETED_SLUGS_KEY/);
+  assert.doesNotMatch(source, /localStorage\.(?:getItem|setItem)\('km_deleted_slugs'/);
+});
