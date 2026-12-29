@@ -328,7 +328,7 @@ test('right sidebar tabs remain sticky and visible while the settings sidebar is
 test('right sidebar always exposes all three tabs and scrolls only the selected panel', () => {
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   assert.match(css, /\.editing-post \.settings-sidebar\s*\{[\s\S]*?display:flex!important/);
-  assert.match(css, /\.editing-post \.settings-sidebar > \.sidebar-tabs\s*\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\))!important/);
+  assert.match(css, /\.editing-post \.settings-sidebar > \.sidebar-tabs\s*\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
   assert.match(css, /\.editing-post \.settings-sidebar > #sidebar-content\s*\{[\s\S]*?overflow-y:auto!important/);
   for (const tab of ['data-tab="publish"', 'data-tab="post"', 'data-tab="block"']) {
     assert.ok(source.includes(tab), 'missing right-sidebar destination ' + tab);
