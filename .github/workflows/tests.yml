@@ -24,6 +24,12 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Check out develop test content
+        uses: actions/checkout@v4
+        with:
+          repository: kumarismweb/kumarism-claud
+          ref: develop
+          path: site-content-develop
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
