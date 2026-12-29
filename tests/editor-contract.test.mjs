@@ -233,13 +233,14 @@ test('editor keeps a branch-isolated local recovery copy and restores only again
 });
 
 
-test('dashboard reports the latest deployment state for the editor branch without changing content repository routing', () => {
-  assert.match(source, /const SITE_REPO='kumarismweb\/kumarism'/);
-  assert.match(source, /async function refreshDeployStatus\(/);
-  assert.match(source, /actions\/runs\?branch='\+CONTENT_BRANCH/);
-  assert.match(source, /Build and deploy Kumarism Pages/);
-  assert.match(source, /id="deploy-status"/);
+test('develop dashboard hides deployment status and editor command bar stays at the viewport top', () => {
+  assert.doesNotMatch(source, /refreshDeployStatus|deploy-status|ビルド・デプロイ成功|公開反映状況を確認中/);
   assert.match(source, /const REPO='kumarismweb\/kumarism-claud'/);
+  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
+  assert.match(css, /\.editing-post \.editor-topbar\{[\s\S]*?top:0!important/);
+  assert.doesNotMatch(css, /\.editing-post \.editor-topbar\{[\s\S]{0,100}top:58px!important/);
+  assert.doesNotMatch(css, /\.editing-post \.editor-workspace[^\n]*\.settings-sidebar\{[\s\S]{0,80}top:112px/);
+  assert.match(css, /\.editing-post \.editor-workspace[^\n]*\.settings-sidebar\{[\s\S]{0,80}top:54px/);
 });
 
 
@@ -316,7 +317,7 @@ test('right settings drawer has a bounded flex panel with independent scrolling'
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   const canonical = css.slice(css.lastIndexOf('/* Single source of truth for the editor settings drawer.'));
   assert.match(canonical, /align-self:stretch/);
-  assert.match(canonical, /top:112px/);
+  assert.match(canonical, /top:54px/);
   assert.match(canonical, /bottom:0/);
   assert.match(canonical, /display:flex/);
   assert.match(canonical, /flex:1 1 auto/);
@@ -376,7 +377,7 @@ test('settings drawer has one bounded flex layout and stretches on desktop and m
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   const canonical = css.slice(css.lastIndexOf('/* Single source of truth for the editor settings drawer.'));
   assert.match(canonical, /align-self:stretch/);
-  assert.match(canonical, /top:112px/);
+  assert.match(canonical, /top:54px/);
   assert.match(canonical, /bottom:0/);
   assert.match(canonical, /display:flex/);
   assert.match(canonical, /flex:1 1 auto/);

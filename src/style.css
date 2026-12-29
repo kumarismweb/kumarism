@@ -401,10 +401,10 @@
 }
 
 
-/* Restore settings to the toolbar and keep the drawer below its hit area. */
+/* Keep the editor command bar at the very top of the viewport. */
 .editing-post .editor-topbar{
   position:sticky!important;
-  top:58px!important;
+  top:0!important;
   z-index:1000!important;
   isolation:isolate!important;
   pointer-events:auto!important;
@@ -478,7 +478,7 @@
 }
 .editing-post .editor-workspace:not(.right-settings-hidden) > .settings-sidebar{
   position:fixed;
-  top:112px;
+  top:54px;
   right:0;
   bottom:0;
   left:auto;
@@ -501,7 +501,7 @@
 @media(max-width:760px){
   .editing-post .editor-workspace:not(.right-settings-hidden) > .settings-sidebar{
     position:fixed;
-    top:112px;
+    top:54px;
     right:0;
     bottom:0;
     left:auto;
