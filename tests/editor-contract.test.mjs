@@ -392,9 +392,8 @@ test('settings toggle is mounted at document body level and uses a direct click 
   assert.match(source, /document\.getElementById\('settings-toggle-floating'\)\?\.remove\(\)/);
 });
 
-test('editor toolbar remains clickable above the fixed settings drawer', () => {
+test('floating settings control stays above editor layout and remains directly clickable', () => {
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
-  assert.match(css, /\.editing-post \.editor-topbar,\s*\.editing-post \.editor-topbar \.top-actions\s*\{[\s\S]*?z-index:1000!important;[\s\S]*?pointer-events:auto!important;/);
-  assert.match(css, /\.editing-post \.editor-topbar #settings-toggle\s*\{[\s\S]*?z-index:1001!important;[\s\S]*?pointer-events:auto!important;/);
-  assert.match(source, /editorBody\.addEventListener\('click',[\s\S]*?e\.target\.closest\('#settings-toggle'\)[\s\S]*?S\.sidebar=opening\?'post':'hidden';[\s\S]*?renderEditor\(\);[\s\S]*?\},true\)/);
+  assert.match(css, /#settings-toggle-floating\.floating-settings-toggle\s*\{[\s\S]*?position:fixed!important;[\s\S]*?z-index:2147483647!important;[\s\S]*?pointer-events:auto!important;[\s\S]*?cursor:pointer!important;/);
+  assert.match(source, /function ensureFloatingSettingsToggle\(\)[\s\S]*?button\.onclick=e=>\{[\s\S]*?S\.sidebar=opening\?'post':'hidden';[\s\S]*?renderEditor\(\);/);
 });
