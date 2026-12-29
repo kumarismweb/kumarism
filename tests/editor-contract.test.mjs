@@ -382,14 +382,12 @@ test('right settings drawer gives its selected panel a definite visible area bel
 });
 
 
-test('settings toggle is mounted at document body level and uses a direct click handler', () => {
-  assert.match(source, /function ensureFloatingSettingsToggle\(\)/);
-  assert.match(source, /button\.id='settings-toggle-floating'/);
-  assert.match(source, /document\.body\.appendChild\(button\)/);
-  assert.match(source, /button\.onclick=e=>\{/);
-  assert.match(source, /S\.sidebar=opening\?'post':'hidden';/);
-  assert.match(source, /ensureFloatingSettingsToggle\(\);/);
-  assert.match(source, /document\.getElementById\('settings-toggle-floating'\)\?\.remove\(\)/);
+test('settings button is rendered and its click state is reflected when selecting a block', () => {
+  assert.match(source, /id="settings-toggle"[^>]*>⚙ 設定<\/button>/);
+  assert.match(source, /function bindSettingsToggle\(\)/);
+  assert.match(source, /bindSettingsToggle\(\);/);
+  assert.match(source, /\$\('#settings-toggle'\)\?\.setAttribute\('aria-expanded','true'\)/);
+  assert.doesNotMatch(source, /settings-toggle-floating/);
 });
 
 test('settings control stays in the original toolbar and the drawer does not cover its click area', () => {
