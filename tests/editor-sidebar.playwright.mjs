@@ -58,10 +58,6 @@ try {
         await route.fulfill({ status: 200, json: { content: { sha: 'updated-taxonomy-sha' } } });
         return;
       }
-      if (url.pathname.endsWith('/actions/runs')) {
-        await route.fulfill({ status: 200, json: { workflow_runs: [] } });
-        return;
-      }
       await route.fulfill({ status: 404, json: { message: 'Not Found' } });
     });
     await page.route('**/kumarism/develop/editor-posts.json*', route =>
@@ -75,6 +71,10 @@ try {
     await page.locator('#new').waitFor({ state: 'visible', timeout: 30000 });
     await page.locator('#new').click();
     await page.locator('#visual-editor').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#deploy-status').count(), 0, 'deployment status banner must not be rendered');
+    const commandBar = await page.locator('.editor-topbar').boundingBox();
+    assert.ok(commandBar && Math.abs(commandBar.y) <= 1,
+      `editor command bar must start at the top of the viewport at ${viewport.width}px; got ${JSON.stringify(commandBar)}`);
     await page.locator('#title').fill('Playwright sidebar persistence test');
     await page.locator('#visual-editor').fill('設定を開閉しても保持される本文テキスト。');
 
@@ -82,6 +82,8 @@ try {
     const drawer = page.locator('.settings-sidebar');
     await drawer.waitFor({ state: 'visible' });
     const drawerBox = await drawer.boundingBox();
+    assert.ok(drawerBox && Math.abs(drawerBox.y - 54) <= 1,
+      `settings drawer must begin directly below the 54px top toolbar at ${viewport.width}px; got ${JSON.stringify(drawerBox)}`);
     assert.ok(drawerBox && drawerBox.height > viewport.height * 0.6,
       `settings drawer must occupy the viewport at ${viewport.width}px; got ${JSON.stringify(drawerBox)}`);
 
