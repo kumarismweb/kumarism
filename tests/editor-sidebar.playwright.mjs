@@ -58,7 +58,21 @@ try {
           return route.fulfill({ status: 200, json: { content: { sha: 'lock-registry-updated' } } });
         }
         if (url.pathname.endsWith('/branch-fixture.md') && method === 'GET') {
-          const markdown = '---\\ntitle: Branch fixture\\nslug: branch-fixture\\ndescription: \\"\\narea: 熊本県内全域\\ngenres: []\\nkeywords: []\\npublishedAt: \\"\\nauthor: Kumarism編集部\\nthumbnail: \\"\\ndraft: true\\n---\\n\\n参照先分離テスト本文\\n';
+          const markdown = `---
+title: Branch fixture
+slug: branch-fixture
+description: ""
+area: 熊本県内全域
+genres: []
+keywords: []
+publishedAt: ""
+author: Kumarism編集部
+thumbnail: ""
+draft: true
+---
+
+参照先分離テスト本文
+`;
           return route.fulfill({ status: 200, json: { sha: 'article-fixture-sha', content: Buffer.from(markdown).toString('base64') } });
         }
         if (url.pathname.endsWith('/src/content/taxonomies.json') && method === 'PUT') {
