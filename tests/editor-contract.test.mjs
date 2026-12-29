@@ -369,3 +369,13 @@ test('right settings drawer is fixed beside the full-width editor and exposes bo
   assert.match(finalRules, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
   assert.match(finalRules, /#sidebar-content\s*\{[\s\S]*?overflow-y:auto!important/);
 });
+
+
+test('right settings drawer gives its selected panel a definite visible area below the tabs', () => {
+  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
+  assert.match(css, /\.editing-post \.settings-sidebar > #sidebar-content\s*\{[\s\S]*?position:absolute!important;[\s\S]*?top:48px!important;[\s\S]*?bottom:0!important;[\s\S]*?overflow-y:auto!important;/);
+  assert.match(source, /'<div id="sidebar-content">'.*?publishSettings\(a\).*?postSettings\(a\).*?blockSettings\(\)/s);
+  assert.match(source, /function postSettings\(a\)\{[\s\S]*?data-settings-section="taxonomy"[\s\S]*?data-settings-section="genres"[\s\S]*?data-settings-section="thumbnail"[\s\S]*?data-settings-section="excerpt"[\s\S]*?data-settings-section="slug"/);
+  assert.match(source, /function publishSettings\(a\)\{[\s\S]*?id="publish-now"[\s\S]*?id="slug-side"/);
+  assert.match(source, /function blockSettings\(el=null\)\{[\s\S]*?ブロック設定[\s\S]*?本文内のブロックをクリック/);
+});
