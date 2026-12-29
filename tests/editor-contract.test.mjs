@@ -317,7 +317,7 @@ test('right settings drawer has a bounded flex panel with independent scrolling'
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   const canonical = css.slice(css.lastIndexOf('/* Single source of truth for the editor settings drawer.'));
   assert.match(canonical, /align-self:stretch/);
-  assert.match(canonical, /top:112px/);
+  assert.match(canonical, /top:54px/);
   assert.match(canonical, /bottom:0/);
   assert.match(canonical, /display:flex/);
   assert.match(canonical, /flex:1 1 auto/);
@@ -377,7 +377,7 @@ test('settings drawer has one bounded flex layout and stretches on desktop and m
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   const canonical = css.slice(css.lastIndexOf('/* Single source of truth for the editor settings drawer.'));
   assert.match(canonical, /align-self:stretch/);
-  assert.match(canonical, /top:112px/);
+  assert.match(canonical, /top:54px/);
   assert.match(canonical, /bottom:0/);
   assert.match(canonical, /display:flex/);
   assert.match(canonical, /flex:1 1 auto/);
