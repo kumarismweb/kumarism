@@ -382,13 +382,14 @@ test('right settings drawer gives its selected panel a definite visible area bel
 });
 
 
-test('settings toggle is handled by a persistent capture-phase delegate on the editor body', () => {
-  assert.match(source, /editorBody\.addEventListener\('click',[\s\S]*?\},true\)/);
-  assert.match(source, /e\.target\.closest\('#settings-toggle'\)/);
-  assert.match(source, /editorBody\.dataset\.settingsToggleDelegated='true'/);
+test('settings toggle is mounted at document body level and uses a direct click handler', () => {
+  assert.match(source, /function ensureFloatingSettingsToggle\(\)/);
+  assert.match(source, /button\.id='settings-toggle-floating'/);
+  assert.match(source, /document\.body\.appendChild\(button\)/);
+  assert.match(source, /button\.onclick=e=>\{/);
   assert.match(source, /S\.sidebar=opening\?'post':'hidden';/);
-  assert.match(source, /renderEditor\(\);/);
-  assert.doesNotMatch(source, /\$\('#settings-toggle'\)\.onclick=/);
+  assert.match(source, /ensureFloatingSettingsToggle\(\);/);
+  assert.match(source, /document\.getElementById\('settings-toggle-floating'\)\?\.remove\(\)/);
 });
 
 test('editor toolbar remains clickable above the fixed settings drawer', () => {
