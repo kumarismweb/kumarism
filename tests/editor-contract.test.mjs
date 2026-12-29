@@ -118,8 +118,9 @@ test('same editor code routes production and develop to isolated content branche
 
 
 test('settings drawer opens on article settings tab and all sidebar tabs are selectable', () => {
-  assert.ok(source.includes("S.sidebar=S.sidebar==='hidden'?'post':'hidden'"));
-  assert.ok(source.includes("S.article=readForm();S.sidebar=S.sidebar==='hidden'?'post':'hidden';renderEditor()"));
+  assert.match(source, /const opening=S\.sidebar==='hidden'/);
+  assert.match(source, /S\.sidebar=opening\?'post':'hidden';/);
+  assert.match(source, /setAttribute\('aria-expanded',String\(opening\)\)/);
   assert.ok(source.includes('data-tab="publish"'));
   assert.ok(source.includes('data-tab="post"'));
   assert.ok(source.includes('data-tab="block"'));
@@ -343,7 +344,7 @@ test('right sidebar visibly labels category and publication settings as separate
   assert.match(tabs, /data-tab="post"[^>]*>カテゴリー</);
   assert.match(tabs, /data-tab="publish"[^>]*>公開設定</);
   assert.match(tabs, /data-tab="block"[^>]*>ブロック</);
-  assert.match(source, /S\.sidebar==='hidden'\?'post':'hidden'/, 'opening the settings drawer must show category settings first');
+  assert.match(source, /const opening=S\.sidebar==='hidden'[\s\S]*?S\.sidebar=opening\?'post':'hidden'/, 'opening the settings drawer must show category settings first');
 });
 
 test('editor loads fresh sidebar assets and preserves the tabbed drawer on mobile', () => {
@@ -392,5 +393,7 @@ test('editor toolbar remains clickable above the fixed settings drawer', () => {
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   assert.match(css, /\.editing-post \.editor-topbar\s*\{[\s\S]*?z-index:200!important;/);
   assert.match(css, /\.editing-post \.editor-topbar #settings-toggle\s*\{[\s\S]*?pointer-events:auto!important;/);
-  assert.match(source, /\$\('#settings-toggle'\)\.onclick=\(\)=>\{S\.article=readForm\(\);S\.sidebar=S\.sidebar==='hidden'\?'post':'hidden';renderEditor\(\);\};/);
+  assert.match(source, /\$\('#settings-toggle'\)\.onclick=e=>\{e\.preventDefault\(\);e\.stopPropagation\(\);const opening=S\.sidebar==='hidden'/);
+  assert.match(source, /catch\(error\)\{console\.error\('Could not sync article fields before opening settings/);
+  assert.match(source, /S\.sidebar=opening\?'post':'hidden';/);
 });
