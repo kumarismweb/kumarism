@@ -301,6 +301,23 @@ test('block inspector exposes and binds settings for every supported block famil
   assert.ok(source.includes('function resizeTable(') && source.includes('function setTableHeader('), 'table operations must remain implemented');
 });
 
+test('article settings sidebar keeps category, genre, thumbnail, excerpt, slug and delete controls available', () => {
+  const start = source.indexOf('function postSettings(a){');
+  const end = source.indexOf('function updatePublishSummary', start);
+  const settings = source.slice(start, end);
+  for (const token of ['data-settings-section="taxonomy"', 'data-settings-section="genres"', 'data-settings-section="thumbnail"', 'data-settings-section="excerpt"', 'data-settings-section="slug"', 'id="area"', 'id="genre-options"', 'id="thumbnail"', 'id="description"', 'id="slug-side"']) {
+    assert.ok(settings.includes(token), 'article settings must retain ' + token);
+  }
+  assert.ok(settings.includes('id="delete"'), 'existing posts retain the delete action');
+});
+
+test('right sidebar content has a bounded viewport and independent vertical scrolling', () => {
+  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
+  assert.match(css, /\.editor-workspace\{[^}]*height:calc\(100vh - 150px\)/);
+  assert.match(css, /\.settings-sidebar #sidebar-content\{[^}]*max-height:calc\(100vh - 210px\)/);
+  assert.match(css, /\.settings-sidebar #sidebar-content\{[^}]*overflow-y:auto/);
+});
+
 test('right sidebar tabs remain sticky and visible while the settings sidebar is open', () => {
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   assert.match(css, /\.sidebar-tabs\{[^}]*position:sticky/);
