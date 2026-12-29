@@ -540,3 +540,20 @@
   visibility:visible!important;
   opacity:1!important;
 }
+
+
+/* Keep the editor command bar above the fixed settings drawer. The drawer
+   starts at the toolbar edge; a higher stacking level prevents it from
+   intercepting clicks on the settings toggle and other toolbar controls. */
+.editing-post .editor-topbar{
+  position:sticky!important;
+  top:0!important;
+  z-index:200!important;
+  isolation:isolate!important;
+}
+.editing-post .editor-topbar .top-actions,
+.editing-post .editor-topbar #settings-toggle{
+  position:relative!important;
+  z-index:201!important;
+  pointer-events:auto!important;
+}
