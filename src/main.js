@@ -174,7 +174,7 @@ function bindSidebarControls(){
  const thumbnailFile=$('#thumbnail-file');
  if(thumbnailFile)thumbnailFile.onchange=async e=>{
   const f=e.target.files?.[0];if(!f)return;
-  try{setUploadStatus('アイキャッチ画像をアップロードしています…');const url=await uploadImage(f);$('#thumbnail').value=url.replace(/^\\/+/, '');$('#thumbnail').dispatchEvent(new Event('input',{bubbles:true}));renderSidebarThumbnail(url);setUploadStatus('アイキャッチ画像を設定しました');}
+  try{setUploadStatus('アイキャッチ画像をアップロードしています…');const url=await uploadImage(f);$('#thumbnail').value=url.replace(/^\/+/, '');$('#thumbnail').dispatchEvent(new Event('input',{bubbles:true}));renderSidebarThumbnail(url);setUploadStatus('アイキャッチ画像を設定しました');}
   catch(err){alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}
   finally{e.target.value='';}
  };
