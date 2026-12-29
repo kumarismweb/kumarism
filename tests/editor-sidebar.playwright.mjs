@@ -82,6 +82,8 @@ try {
     const drawer = page.locator('.settings-sidebar');
     await drawer.waitFor({ state: 'visible' });
     const drawerBox = await drawer.boundingBox();
+    assert.ok(drawerBox && Math.abs(drawerBox.y - 54) <= 1,
+      `settings drawer must begin directly below the 54px top toolbar at ${viewport.width}px; got ${JSON.stringify(drawerBox)}`);
     assert.ok(drawerBox && drawerBox.height > viewport.height * 0.6,
       `settings drawer must occupy the viewport at ${viewport.width}px; got ${JSON.stringify(drawerBox)}`);
 
