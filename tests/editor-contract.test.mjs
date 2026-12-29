@@ -379,3 +379,11 @@ test('right settings drawer gives its selected panel a definite visible area bel
   assert.match(source, /function publishSettings\(a\)\{[\s\S]*?id="slug-side"[\s\S]*?id="publish-now"/);
   assert.match(source, /function blockSettings\(el=null\)\{[\s\S]*?ブロック設定[\s\S]*?本文内のブロックをクリック/);
 });
+
+
+test('editor toolbar remains clickable above the fixed settings drawer', () => {
+  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
+  assert.match(css, /\.editing-post \.editor-topbar\s*\{[\s\S]*?z-index:200!important;/);
+  assert.match(css, /\.editing-post \.editor-topbar #settings-toggle\s*\{[\s\S]*?pointer-events:auto!important;/);
+  assert.match(source, /\$\('#settings-toggle'\)\.onclick=\(\)=>\{S\.article=readForm\(\);S\.sidebar=S\.sidebar==='hidden'\?'post':'hidden';renderEditor\(\);\};/);
+});
