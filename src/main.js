@@ -7,6 +7,7 @@ const CONTENT_BRANCH=IS_DEVELOP_EDITOR?'develop':'main';
 const SITE_DATA_BASE=IS_DEVELOP_EDITOR?'/kumarism/develop/':'/kumarism/';
 const SITE_REPO='kumarismweb/kumarism';
 const REPO='kumarismweb/kumarism-claud', FOLDER=IS_DEVELOP_EDITOR?'src/content/test-posts':'src/content/posts';
+const DELETED_SLUGS_KEY='km_deleted_slugs:'+CONTENT_BRANCH;
 const S={token:sessionStorage.getItem('km_github_token')||'',login:'',files:[],article:null,sidebar:'hidden',leftSidebar:false,taxonomies:{categories:[],genres:[]},taxonomySha:null,preview:false,dirty:false,baseline:null,editorLock:null,editorLockLost:false,editorLockTimer:null,lockListTimer:null,lockStatuses:{},lockStatusReady:false,backupKey:null,backupTimer:null,deployStatusTimer:null,conflictRecovery:false};
 const AREA_OPTIONS=['熊本県内全域','熊本地域','荒尾・玉名地域','山鹿・鹿本地域','菊池地域','阿蘇地域','宇城地域','上益城地域','八代地域','水俣・芦北地域','人吉・球磨地域','天草地域','熊本市エリア','玉名・荒尾・山鹿','南阿蘇・高森・西原村','小国・南小国・産山','人吉・水俣・葦北・球磨','菊池・合志','球磨地域','天草郡','天草エリア','熊本市中央区','熊本市東区','熊本市西区','熊本市南区','熊本市北区','荒尾市','玉名市','玉東町','南関町','長洲町','和水町','山鹿市','菊池市','合志市','大津町','菊陽町','阿蘇市','南阿蘇村','高森町','西原村','小国町','南小国町','産山村','宇土市','宇城市','美里町','益城町','御船町','嘉島町','甲佐町','山都町','八代市','氷川町','水俣市','芦北町','津奈木町','人吉市','錦町','多良木町','湯前町','水上村','相良村','五木村','山江村','球磨村','あさぎり町','天草市','上天草市','苓北町'];
 const GENRES=['食べる','観光','宿泊','体験','イベント','文化・歴史','自然','買い物'];
@@ -71,7 +72,7 @@ async function listPosts(savedArticle=null){
   if(!r.ok)throw Error('投稿一覧データを取得できません（HTTP '+r.status+'）');
   const files=await r.json();
   if(!Array.isArray(files))throw Error('投稿一覧データの形式が正しくありません');
-  const deletedSlugs=JSON.parse(localStorage.getItem('km_deleted_slugs')||'[]');
+  const deletedSlugs=JSON.parse(localStorage.getItem(DELETED_SLUGS_KEY)||'[]');
   S.files=files.filter(f=>!deletedSlugs.includes(f.slug)).map(f=>({...f,sha:null}));
   // A successful save is authoritative for this editor session; merge it into the
   // generated index immediately instead of waiting for the Pages rebuild.
@@ -113,17 +114,69 @@ function edit(a){
  S.sidebar='hidden';S.leftSidebar=false;S.preview=false;S.baseline=recovered?'__recovered_backup__':null;S.dirty=false;
  $('#heading').textContent=a.slug?'投稿を編集':'新規投稿';$('#new').hidden=true;$('#body').className='editor-shell';renderEditor();
 }
+function syncArticleFromEditor(){
+ if(!$('#visual-editor'))return S.article;
+ S.article={...S.article,...readForm()};
+ return S.article;
+}
+function renderSidebarPanel(){
+ const target=$('#sidebar-content');
+ if(!target)return;
+ const a=S.article||{};
+ target.innerHTML=S.sidebar==='publish'?publishSettings(a):S.sidebar==='post'?postSettings(a):blockSettings(S.selectedBlock||null);
+ $('#body').querySelectorAll('[data-tab]').forEach(tab=>tab.classList.toggle('selected',tab.dataset.tab===S.sidebar));
+ if(S.sidebar==='block'){
+  if(S.selectedBlock&&S.selectedBlock.isConnected)bindBlockInspector(S.selectedBlock);
+ }else bindSidebarControls();
+}
+function setSidebarTab(tab){
+ if(!['post','publish','block'].includes(tab))return;
+ syncArticleFromEditor();
+ S.sidebar=tab;
+ $('.editor-workspace')?.classList.remove('right-settings-hidden');
+ $('.settings-sidebar')?.classList.remove('sidebar-hidden');
+ $('#settings-toggle')?.setAttribute('aria-expanded','true');
+ renderSidebarPanel();
+}
 function bindSettingsToggle(){
  const button=$('#settings-toggle');
  if(!button)return;
  button.setAttribute('aria-expanded',String(S.sidebar!=='hidden'));
  button.onclick=e=>{
   e.preventDefault();
+  syncArticleFromEditor();
   const opening=S.sidebar==='hidden';
-  if(opening){try{S.article={...S.article,...readForm()};}catch(error){console.error('Could not sync article fields before opening settings; opening the panel without blocking:',error);}}
   S.sidebar=opening?'post':'hidden';
+  const workspace=$('.editor-workspace');
+  const sidebar=$('.settings-sidebar');
+  workspace?.classList.toggle('right-settings-hidden',!opening);
+  sidebar?.classList.toggle('sidebar-hidden',!opening);
   button.setAttribute('aria-expanded',String(opening));
-  renderEditor();
+  if(opening)renderSidebarPanel();
+ };
+}
+function bindSidebarControls(){
+ const date=$('#date');
+ if(date)date.onchange=()=>{S.article.publishedAt=date.value;S.article.draft=!date.value;updatePublishSummary();markChanged();};
+ const area=$('#area');
+ if(area)area.onchange=()=>{S.article.area=area.value;markChanged();};
+ $('#genre-options')?.querySelectorAll('input[name=genre]').forEach(el=>el.onchange=()=>{
+  S.article.genres=[...$('#genre-options').querySelectorAll('input[name=genre]:checked')].map(x=>x.value);markChanged();
+ });
+ const description=$('#description');if(description)description.oninput=()=>{S.article.description=description.value;markChanged();};
+ const thumbnail=$('#thumbnail');if(thumbnail)thumbnail.oninput=()=>{S.article.thumbnail=thumbnail.value;markChanged();};
+ if($('#open-media'))$('#open-media').onclick=()=>openMediaPicker('thumbnail');
+ if($('#manage-genres'))$('#manage-genres').onclick=()=>manageTaxonomy('genres');
+ if($('#choose-thumbnail'))$('#choose-thumbnail').onclick=()=>$('#thumbnail-file')?.click();
+ if($('#delete'))$('#delete').onclick=remove;
+ if($('#unpublish'))$('#unpublish').onclick=unpublishArticle;
+ if($('#publish-now'))$('#publish-now').onclick=publishNow;
+ const thumbnailFile=$('#thumbnail-file');
+ if(thumbnailFile)thumbnailFile.onchange=async e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  try{setUploadStatus('アイキャッチ画像をアップロードしています…');const url=await uploadImage(f);$('#thumbnail').value=url.replace(/^\\/+/, '');$('#thumbnail').dispatchEvent(new Event('input',{bubbles:true}));renderSidebarThumbnail(url);setUploadStatus('アイキャッチ画像を設定しました');}
+  catch(err){alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}
+  finally{e.target.value='';}
  };
 }
 function renderEditor(){
@@ -137,7 +190,7 @@ function renderEditor(){
  const toggleLibrary=()=>{S.leftSidebar=!S.leftSidebar;$('.editor-workspace')?.classList.toggle('left-library-hidden',!S.leftSidebar);}; $('#left-toggle').onclick=toggleLibrary; $('#library-close').onclick=()=>{S.leftSidebar=false;$('.editor-workspace')?.classList.add('left-library-hidden');};
  $('#save').onclick=()=>save(readForm());
  bindSettingsToggle();
- $('#body').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.article=readForm();S.sidebar=b.dataset.tab;renderEditor();});
+ $('#body').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setSidebarTab(b.dataset.tab));
  $('#body').querySelectorAll('[data-insert]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>insertBlock(b.dataset.insert);});
  $('#body').querySelectorAll('[data-widget]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>insertWidget(b.dataset.widget);});
  $('#body-image-file').onchange=async e=>{const file=e.target.files?.[0];if(!file){cancelPendingImage();return;}try{setUploadStatus('画像をアップロードしています…');const url=await uploadImage(file);completePendingImage(url);setUploadStatus('画像を本文に挿入しました');}catch(err){cancelPendingImage();alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}};
@@ -145,18 +198,7 @@ function renderEditor(){
  $('#thumbnail-file')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{setUploadStatus('アイキャッチ画像をアップロードしています…');const url=await uploadImage(f);$('#thumbnail').value=url.replace(/^\/+/, '');$('#thumbnail').dispatchEvent(new Event('input',{bubbles:true}));renderSidebarThumbnail(url);setUploadStatus('アイキャッチ画像を設定しました');}catch(err){alert('画像のアップロードに失敗しました：'+err.message);setUploadStatus('');}finally{e.target.value='';}});
  ['title','slug-side'].forEach(id=>$('#'+id)?.addEventListener('input',markChanged));
  const editor=$('#visual-editor');enhanceAtomicBlocks(editor);editor.addEventListener('keyup',captureEditorRange);editor.addEventListener('mouseup',captureEditorRange);editor.addEventListener('input',()=>{captureEditorRange();refreshEditorToc(editor);markChanged();updateCounts();});editor.addEventListener('click',e=>{const block=e.target.closest('table,.article-toc,.article-callout,.article-info-box,.article-map,.article-html-embed,.article-button-wrap,.article-balloon,.article-linkcard,.article-faq,.article-columns,blockquote,figure,img,hr,h1,h2,h3,p,ul,ol,li,pre');if(block&&editor.contains(block))showBlockInspector(blockTarget(block));});editor.addEventListener('keyup',e=>{if(e.key==='Escape')showBlockInspector(null);});refreshEditorToc(editor);updateCounts();if(S.baseline===null)S.baseline=currentSnapshot();markChanged();
- if($('#date'))$('#date').onchange=e=>{S.article.publishedAt=e.target.value;S.article.draft=!e.target.value;updatePublishSummary();markChanged();};
- if($('#area'))$('#area').onchange=e=>{S.article.area=e.target.value;markChanged();};
-  $('#genre-options')?.querySelectorAll('input[name=genre]').forEach(el=>el.onchange=()=>{S.article.genres=[...$('#genre-options').querySelectorAll('input[name=genre]:checked')].map(x=>x.value);markChanged();});
- if($('#description'))$('#description').oninput=e=>{S.article.description=e.target.value;markChanged();};
- if($('#thumbnail'))$('#thumbnail').oninput=e=>{S.article.thumbnail=e.target.value;markChanged();};
-  if($('#open-media'))$('#open-media').onclick=()=>openMediaPicker('thumbnail');
- 
- if($('#manage-genres'))$('#manage-genres').onclick=()=>manageTaxonomy('genres');
- if($('#choose-thumbnail'))$('#choose-thumbnail').onclick=()=>$('#thumbnail-file').click();
- if($('#delete'))$('#delete').onclick=remove;
-  if($('#unpublish'))$('#unpublish').onclick=unpublishArticle;
-  if($('#publish-now'))$('#publish-now').onclick=publishNow;
+ bindSidebarControls();
 }
 function publishSettings(a){
  const isDraft=a.draft===true;
@@ -466,8 +508,8 @@ async function save(a=readForm()){
   a.sha=saved.content?.sha||expectedSha;
   if(S.backupTimer)clearTimeout(S.backupTimer);S.backupTimer=null;if(S.backupKey)localStorage.removeItem(S.backupKey);
   S.dirty=false;S.baseline=null;
-  const deletedSlugs=JSON.parse(localStorage.getItem('km_deleted_slugs')||'[]').filter(slug=>slug!==a.slug);
-  localStorage.setItem('km_deleted_slugs',JSON.stringify(deletedSlugs));
+  const deletedSlugs=JSON.parse(localStorage.getItem(DELETED_SLUGS_KEY)||'[]').filter(slug=>slug!==a.slug);
+  localStorage.setItem(DELETED_SLUGS_KEY,JSON.stringify(deletedSlugs));
   alert(a._publishImmediately?'今すぐ公開する設定で保存しました。サイトの再ビルド後に反映されます。':a.draft?'下書きを保存しました。':(new Date(storedDateTime(a.publishedAt)).getTime()>Date.now()?'予約投稿として保存しました。指定時刻から通常1時間以内に公開されます。':'公開済み記事を保存しました。サイトの再ビルド後に反映されます。'));
   S.article={...a};await releaseEditorLock();await listPosts(a);
  }catch(e){alert('保存失敗：'+e.message);}
@@ -481,9 +523,9 @@ async function remove(){
   const p=pathFor(slug),latest=await api(p);
   if(latest.sha!==expectedSha)return alert('削除を中止しました。この記事は編集中に別の更新が行われています。最新記事を確認してから、必要なら再度削除してください。');
   await api(p,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'CMS: delete '+slug,sha:expectedSha})});
-  const deletedSlugs=JSON.parse(localStorage.getItem('km_deleted_slugs')||'[]');
+  const deletedSlugs=JSON.parse(localStorage.getItem(DELETED_SLUGS_KEY)||'[]');
   if(!deletedSlugs.includes(slug))deletedSlugs.push(slug);
-  localStorage.setItem('km_deleted_slugs',JSON.stringify(deletedSlugs));
+  localStorage.setItem(DELETED_SLUGS_KEY,JSON.stringify(deletedSlugs));
   alert('削除しました。この記事は一覧から直ちに非表示になります。公開サイトからの削除は自動ビルド後に反映されます。');
   await releaseEditorLock();await listPosts();
  }catch(e){alert('削除失敗：'+e.message);}
