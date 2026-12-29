@@ -117,9 +117,9 @@ test('same editor code routes production and develop to isolated content branche
 });
 
 
-test('settings drawer opens on publication tab and all sidebar tabs are selectable', () => {
-  assert.ok(source.includes("S.sidebar=S.sidebar==='hidden'?'publish':'hidden'"));
-  assert.ok(source.includes("S.article=readForm();S.sidebar=S.sidebar==='hidden'?'publish':'hidden';renderEditor()"));
+test('settings drawer opens on article settings tab and all sidebar tabs are selectable', () => {
+  assert.ok(source.includes("S.sidebar=S.sidebar==='hidden'?'post':'hidden'"));
+  assert.ok(source.includes("S.article=readForm();S.sidebar=S.sidebar==='hidden'?'post':'hidden';renderEditor()"));
   assert.ok(source.includes('data-tab="publish"'));
   assert.ok(source.includes('data-tab="post"'));
   assert.ok(source.includes('data-tab="block"'));
