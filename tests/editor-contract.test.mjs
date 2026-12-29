@@ -345,3 +345,13 @@ test('right sidebar visibly labels category and publication settings as separate
   assert.match(tabs, /data-tab="block"[^>]*>ブロック</);
   assert.match(source, /S\.sidebar==='hidden'\?'post':'hidden'/, 'opening the settings drawer must show category settings first');
 });
+
+test('editor loads fresh sidebar assets and preserves the tabbed drawer on mobile', () => {
+  const html = fs.readFileSync(path.join(root, 'editor/index.html'), 'utf8');
+  assert.match(html, /style\\.css\\?v=20261229-sidebar-tabs-fix1/);
+  assert.match(html, /main\\.js\\?v=20261229-sidebar-tabs-fix1/);
+  const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
+  const mobile = css.slice(css.lastIndexOf('@media (max-width: 760px)'));
+  assert.match(mobile, /\\.editing-post \\.editor-workspace:not\\(\\.right-settings-hidden\\) > \\.settings-sidebar \\{ display: flex !important; flex-direction: column !important/);
+  assert.match(mobile, /grid-template-columns: repeat\\(3, minmax\\(0, 1fr\\)\\)/);
+});
