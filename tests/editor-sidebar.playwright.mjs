@@ -37,6 +37,9 @@ try {
   for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport });
     page.on('pageerror', error => failures.push(`page error at ${viewport.width}px: ${error.message}`));
+    page.on('dialog', dialog => dialog.type() === 'prompt'
+      ? dialog.accept('食べる\\n観光\\n宿泊\\n体験\\nイベント\\n文化・歴史\\n自然\\n買い物\\nテスト')
+      : dialog.accept());
     await page.addInitScript(() => sessionStorage.setItem('km_github_token', 'playwright-test-token'));
     await page.route('https://api.github.com/**', async route => {
       const url = new URL(route.request().url());
@@ -49,6 +52,10 @@ try {
           status: 200,
           json: { sha: 'lock-registry-sha', content: Buffer.from(JSON.stringify({ locks: {} })).toString('base64') }
         });
+        return;
+      }
+      if (url.pathname.endsWith('/src/content/taxonomies.json') && route.request().method() === 'PUT') {
+        await route.fulfill({ status: 200, json: { content: { sha: 'updated-taxonomy-sha' } } });
         return;
       }
       if (url.pathname.endsWith('/actions/runs')) {
@@ -91,6 +98,17 @@ try {
     await page.locator('#settings-toggle').click();
     assert.ok((await page.locator('#visual-editor').innerText()).includes('設定を開閉しても保持される本文テキスト。'),
       `body text was lost after reopening settings at ${viewport.width}px`);
+
+    await page.locator('[data-tab="post"]').click();
+    await page.locator('#manage-genres').click();
+    await page.locator('#visual-editor').waitFor({ state: 'visible' });
+    assert.ok((await page.locator('#visual-editor').innerText()).includes('設定を開閉しても保持される本文テキスト。'),
+      `body text was lost after the taxonomy management rerender at ${viewport.width}px`);
+
+    await page.locator('#preview').click();
+    await page.locator('#return').click();
+    assert.ok((await page.locator('#visual-editor').innerText()).includes('設定を開閉しても保持される本文テキスト。'),
+      `body text was lost after preview return at ${viewport.width}px`);
 
     if (viewport.width === 390) {
       for (const id of ['#settings-toggle', '#left-toggle']) {
