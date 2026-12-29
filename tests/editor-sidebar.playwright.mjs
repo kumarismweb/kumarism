@@ -30,10 +30,15 @@ try {
     for (const environment of [{ path: '/editor/', branch: 'main' }, { path: '/develop/editor/', branch: 'develop' }]) {
       const page = await browser.newPage({ viewport });
       const observedContentReads = [];
+      let articleRead = null;
       let taxonomyWriteBranch = null;
       page.on('pageerror', error => failures.push(environment.branch + '/' + viewport.width + 'px: ' + error.message));
       page.on('request', request => {
-        if (request.url().includes('/repos/kumarismweb/kumarism-claud/contents/')) observedContentReads.push(new URL(request.url()).searchParams.get('ref'));
+        if (request.url().includes('/repos/kumarismweb/kumarism-claud/contents/')) {
+          const url = new URL(request.url());
+          observedContentReads.push(url.searchParams.get('ref'));
+          if (url.pathname.includes('branch-fixture.md')) articleRead = { path: url.pathname, ref: url.searchParams.get('ref') };
+        }
       });
       page.on('dialog', dialog => dialog.type() === 'prompt'
         ? dialog.accept(['食べる','観光','宿泊','体験','イベント','文化・歴史','自然','買い物','テスト'].join('\n'))
@@ -46,8 +51,15 @@ try {
         if (url.pathname.endsWith('/src/content/taxonomies.json') && method === 'GET') {
           return route.fulfill({ status: 200, json: { sha: 'taxonomy-sha', content: Buffer.from(JSON.stringify({ categories: ['熊本県内全域'], genres: ['食べる', '観光'] })).toString('base64') } });
         }
-        if (url.pathname.endsWith('/src/content/.editor-locks.json')) {
+        if (url.pathname.endsWith('/src/content/.editor-locks.json') && method === 'GET') {
           return route.fulfill({ status: 200, json: { sha: 'lock-registry-sha', content: Buffer.from(JSON.stringify({ locks: {} })).toString('base64') } });
+        }
+        if (url.pathname.endsWith('/src/content/.editor-locks.json') && method === 'PUT') {
+          return route.fulfill({ status: 200, json: { content: { sha: 'lock-registry-updated' } } });
+        }
+        if (url.pathname.endsWith('/branch-fixture.md') && method === 'GET') {
+          const markdown = '---\\ntitle: Branch fixture\\nslug: branch-fixture\\ndescription: \\"\\narea: 熊本県内全域\\ngenres: []\\nkeywords: []\\npublishedAt: \\"\\nauthor: Kumarism編集部\\nthumbnail: \\"\\ndraft: true\\n---\\n\\n参照先分離テスト本文\\n';
+          return route.fulfill({ status: 200, json: { sha: 'article-fixture-sha', content: Buffer.from(markdown).toString('base64') } });
         }
         if (url.pathname.endsWith('/src/content/taxonomies.json') && method === 'PUT') {
           taxonomyWriteBranch = JSON.parse(route.request().postData() || '{}').branch || null;
@@ -56,12 +68,20 @@ try {
         if (url.pathname.endsWith('/actions/runs')) return route.fulfill({ status: 200, json: { workflow_runs: [] } });
         return route.fulfill({ status: 404, json: { message: 'Not Found' } });
       });
-      await page.route('**/kumarism/**/editor-posts.json*', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
-      await page.route('**/kumarism/editor-posts.json*', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      const articleIndex = JSON.stringify([{ slug: 'branch-fixture', title: 'Branch fixture', area: '熊本県内全域', draft: true, publishedAt: '' }]);
+      await page.route('**/kumarism/**/editor-posts.json*', route => route.fulfill({ status: 200, contentType: 'application/json', body: articleIndex }));
+      await page.route('**/kumarism/editor-posts.json*', route => route.fulfill({ status: 200, contentType: 'application/json', body: articleIndex }));
       await page.route('**/kumarism/**/article-views.json*', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"articles":{}}' }));
       await page.route('**/kumarism/article-views.json*', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"articles":{}}' }));
       await page.goto('http://127.0.0.1:' + address.port + environment.path, { waitUntil: 'domcontentloaded' });
-      await page.locator('#new').waitFor({ state: 'visible', timeout: 30000 });
+      await page.locator('[data-slug="branch-fixture"]').waitFor({ state: 'visible', timeout: 30000 });
+      await page.locator('[data-slug="branch-fixture"]').click();
+      await page.locator('#visual-editor').waitFor({ state: 'visible' });
+      assert.equal(articleRead?.ref, environment.branch, 'article GET ref must be ' + environment.branch + ': ' + JSON.stringify(articleRead));
+      const expectedFolder = environment.branch === 'main' ? '/src/content/posts/branch-fixture.md' : '/src/content/test-posts/branch-fixture.md';
+      assert.equal(articleRead?.path, '/repos/kumarismweb/kumarism-claud/contents' + expectedFolder, 'article GET used wrong content folder: ' + JSON.stringify(articleRead));
+      await page.locator('#posts').click();
+      await page.locator('#new').waitFor({ state: 'visible' });
       await page.locator('#new').click();
       await page.locator('#visual-editor').waitFor({ state: 'visible' });
       await page.locator('#title').fill('Playwright sidebar persistence test');
