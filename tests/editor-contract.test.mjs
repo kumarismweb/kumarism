@@ -393,9 +393,7 @@ test('settings toggle is handled by a persistent capture-phase delegate on the e
 
 test('editor toolbar remains clickable above the fixed settings drawer', () => {
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
-  assert.match(css, /\.editing-post \.editor-topbar\s*\{[\s\S]*?z-index:200!important;/);
-  assert.match(css, /\.editing-post \.editor-topbar #settings-toggle\s*\{[\s\S]*?pointer-events:auto!important;/);
-  assert.match(source, /\$\('#settings-toggle'\)\.onclick=e=>\{e\.preventDefault\(\);e\.stopPropagation\(\);const opening=S\.sidebar==='hidden'/);
-  assert.match(source, /catch\(error\)\{console\.error\('Could not sync article fields before opening settings/);
-  assert.match(source, /S\.sidebar=opening\?'post':'hidden';/);
+  assert.match(css, /\.editing-post \.editor-topbar,\s*\.editing-post \.editor-topbar \.top-actions\s*\{[\s\S]*?z-index:1000!important;[\s\S]*?pointer-events:auto!important;/);
+  assert.match(css, /\.editing-post \.editor-topbar #settings-toggle\s*\{[\s\S]*?z-index:1001!important;[\s\S]*?pointer-events:auto!important;/);
+  assert.match(source, /editorBody\.addEventListener\('click',[\s\S]*?e\.target\.closest\('#settings-toggle'\)[\s\S]*?S\.sidebar=opening\?'post':'hidden';[\s\S]*?renderEditor\(\);[\s\S]*?\},true\)/);
 });
