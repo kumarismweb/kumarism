@@ -239,6 +239,8 @@ test('develop dashboard hides deployment status and editor command bar stays at 
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   assert.match(css, /\.editing-post \.editor-topbar\{[\s\S]*?top:0!important/);
   assert.doesNotMatch(css, /\.editing-post \.editor-topbar\{[\s\S]{0,100}top:58px!important/);
+  assert.doesNotMatch(css, /\.editing-post \.editor-workspace[^\n]*\.settings-sidebar\{[\s\S]{0,80}top:112px/);
+  assert.match(css, /\.editing-post \.editor-workspace[^\n]*\.settings-sidebar\{[\s\S]{0,80}top:54px/);
 });
 
 
