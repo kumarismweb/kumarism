@@ -382,11 +382,13 @@ test('right settings drawer gives its selected panel a definite visible area bel
 });
 
 
-test('settings toggle opens the drawer even if syncing the current form throws', () => {
-  assert.match(source, /\$\('#settings-toggle'\)\.onclick=e=>\{e\.preventDefault\(\);e\.stopPropagation\(\);const opening=S\.sidebar==='hidden'/);
-  assert.match(source, /catch\(error\)\{console\.error\('Could not sync article fields before opening settings/);
+test('settings toggle is handled by a persistent capture-phase delegate on the editor body', () => {
+  assert.match(source, /editorBody\.addEventListener\('click',[\s\S]*?\},true\)/);
+  assert.match(source, /e\.target\.closest\('#settings-toggle'\)/);
+  assert.match(source, /editorBody\.dataset\.settingsToggleDelegated='true'/);
   assert.match(source, /S\.sidebar=opening\?'post':'hidden';/);
-  assert.match(source, /setAttribute\('aria-expanded',String\(opening\)\)/);
+  assert.match(source, /renderEditor\(\);/);
+  assert.doesNotMatch(source, /\$\('#settings-toggle'\)\.onclick=/);
 });
 
 test('editor toolbar remains clickable above the fixed settings drawer', () => {
