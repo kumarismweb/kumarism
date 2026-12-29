@@ -334,3 +334,14 @@ test('right sidebar always exposes all three tabs and scrolls only the selected 
     assert.ok(source.includes(tab), 'missing right-sidebar destination ' + tab);
   }
 });
+
+test('right sidebar visibly labels category and publication settings as separate tabs', () => {
+  const tabStart = source.indexOf('<div class="sidebar-tabs">');
+  const tabEnd = source.indexOf('</div><div id="sidebar-content">', tabStart);
+  assert.ok(tabStart >= 0 && tabEnd > tabStart, 'right sidebar tab bar must exist');
+  const tabs = source.slice(tabStart, tabEnd);
+  assert.match(tabs, /data-tab="post"[^>]*>カテゴリー</);
+  assert.match(tabs, /data-tab="publish"[^>]*>公開設定</);
+  assert.match(tabs, /data-tab="block"[^>]*>ブロック</);
+  assert.match(source, /S\.sidebar==='hidden'\?'post':'hidden'/, 'opening the settings drawer must show category settings first');
+});
