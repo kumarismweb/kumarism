@@ -79,6 +79,12 @@ jobs:
           node --check pages-main/src/main.js
           node --check pages-develop/src/main.js
           node --check pages-main/scripts/fetch-goatcounter-article-views.mjs
+      - name: Install Playwright Chromium for develop editor regression tests
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Test develop editor interactions with a mocked GitHub API
+        run: node pages-develop/tests/editor-sidebar.playwright.mjs pages-develop
       - name: Run editor and scheduled-publication regression tests
         run: |
           node --test pages-main/tests/*.test.mjs
