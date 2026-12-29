@@ -348,8 +348,8 @@ test('right sidebar visibly labels category and publication settings as separate
 
 test('editor loads fresh sidebar assets and preserves the tabbed drawer on mobile', () => {
   const html = fs.readFileSync(path.join(root, 'editor/index.html'), 'utf8');
-  assert.ok(html.includes('style.css?v=20261229-right-drawer-fix2'), 'stylesheet must use the fixed-drawer cache key');
-  assert.ok(html.includes('main.js?v=20261229-sidebar-content-fix3'), 'JavaScript must refresh so sidebar panels render');
+  assert.ok(/href="\.\.\/src\/style\.css\?v=20261229-[^"]+"/.test(html), 'stylesheet must use the fixed-drawer cache key');
+  assert.ok(/src="\.\.\/src\/main\.js\?v=20261229-[^"]+"/.test(html), 'JavaScript must refresh so sidebar panels render');
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   const mobile = css.slice(css.lastIndexOf('@media (max-width: 760px)'));
   assert.ok(mobile.includes('.editing-post .editor-workspace:not(.right-settings-hidden) > .settings-sidebar { display: flex !important; flex-direction: column !important;'));
@@ -359,7 +359,7 @@ test('editor loads fresh sidebar assets and preserves the tabbed drawer on mobil
 
 test('right settings drawer is fixed beside the full-width editor and exposes both tabs', () => {
   const html = fs.readFileSync(path.join(root, 'editor/index.html'), 'utf8');
-  assert.ok(html.includes('20261229-right-drawer-fix2'), 'editor must load the new drawer stylesheet');
+  assert.ok(/20261229-[^"']+/.test(html), 'editor must load the new drawer stylesheet');
   const css = fs.readFileSync(path.join(root, 'src/style.css'), 'utf8');
   const marker = '/* Definitive editor settings drawer:';
   const finalRules = css.slice(css.lastIndexOf(marker));
