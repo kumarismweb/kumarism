@@ -400,3 +400,16 @@ test('deleted article slugs are isolated between production and develop editors'
   assert.match(source, /localStorage\.setItem\(DELETED_SLUGS_KEY/);
   assert.doesNotMatch(source, /localStorage\.(?:getItem|setItem)\('km_deleted_slugs'/);
 });
+
+
+test('full editor rerenders outside initial article opening synchronize the live form first', () => {
+  const start = source.indexOf('async function manageTaxonomy(kind)');
+  const end = source.indexOf('function settings()', start);
+  const manage = source.slice(start, end);
+  assert.ok(manage.indexOf('syncArticleFromEditor()') >= 0);
+  assert.ok(manage.indexOf('syncArticleFromEditor()') < manage.indexOf('prompt('));
+  const previewStart = source.indexOf('function preview()');
+  const previewEnd = source.indexOf('async function unpublishArticle()', previewStart);
+  const preview = source.slice(previewStart, previewEnd);
+  assert.ok(preview.indexOf('S.article={...S.article,...a}') < preview.indexOf('renderEditor()'));
+});
