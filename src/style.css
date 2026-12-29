@@ -350,6 +350,10 @@
   .editing-post .editor-workspace .settings-sidebar { right: 0 !important; left: auto !important; }
   .editing-post .editor-workspace.left-library-hidden > .block-library, .editing-post .editor-workspace.right-settings-hidden > .settings-sidebar { display: none !important; }
   .editing-post .editor-workspace:not(.left-library-hidden) > .block-library, .editing-post .editor-workspace:not(.right-settings-hidden) > .settings-sidebar { display: block !important; }
+  /* The right drawer is a column: keep the tab strip visible and scroll only its selected panel. */
+  .editing-post .editor-workspace:not(.right-settings-hidden) > .settings-sidebar { display: flex !important; flex-direction: column !important; min-height: 0 !important; }
+  .editing-post .settings-sidebar > .sidebar-tabs { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; flex: 0 0 48px !important; }
+  .editing-post .settings-sidebar > #sidebar-content { display: block !important; flex: 1 1 0 !important; min-height: 0 !important; overflow-y: auto !important; }
   .editing-post .editor-bottom { display: none !important; }
   input, select, textarea, button { max-width: 100%; }
 }
