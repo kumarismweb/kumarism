@@ -180,6 +180,13 @@ test('editor lock writes bypass cached registry reads and retry stale SHA confli
   assert.match(source, /const conflict=\/sha\|conflict\|does not match/);
 });
 
+test('successful saves immediately update the editor list without waiting for the generated index rebuild', () => {
+  assert.match(source, /async function listPosts\(savedArticle=null\)/);
+  assert.match(source, /if\(savedArticle\?\.slug\)/);
+  assert.match(source, /const savedRecord=\{\.\.\.savedArticle,category:savedArticle\.area/);
+  assert.match(source, /await listPosts\(a\)/);
+});
+
 test('same GitHub account can re-enter and manage its editor lock across page sessions', () => {
   assert.match(source, /function sameEditorLogin\(a,b\)/);
   assert.match(source, /!sameEditorLogin\(existing\.login,S\.login\)/);
