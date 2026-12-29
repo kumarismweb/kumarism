@@ -55,7 +55,7 @@ async function refreshDeployStatus(){
   target.innerHTML='<span class="deployment-indicator '+state+'"><i></i>'+label+'</span><span class="deployment-meta">'+esc(CONTENT_BRANCH)+' / '+esc(detail)+' / '+esc(when)+'</span><a href="'+esc(run.html_url||'https://github.com/'+SITE_REPO+'/actions')+'" target="_blank" rel="noopener noreferrer">実行ログ</a>';
  }catch(e){target.textContent='公開反映状況を確認できません：'+e.message;}
 }
-async function listPosts(){
+async function listPosts(savedArticle=null){
  if(S.lockListTimer)clearInterval(S.lockListTimer);S.lockListTimer=null;
  document.body.classList.remove('editing-post');
  $('#heading').textContent='投稿一覧';$('#new').hidden=false;$('#body').textContent='GitHubから読み込み中…';
@@ -71,6 +71,13 @@ async function listPosts(){
   if(!Array.isArray(files))throw Error('投稿一覧データの形式が正しくありません');
   const deletedSlugs=JSON.parse(localStorage.getItem('km_deleted_slugs')||'[]');
   S.files=files.filter(f=>!deletedSlugs.includes(f.slug)).map(f=>({...f,sha:null}));
+  // A successful save is authoritative for this editor session; merge it into the
+  // generated index immediately instead of waiting for the Pages rebuild.
+  if(savedArticle?.slug){
+   const savedRecord={...savedArticle,category:savedArticle.area||savedArticle.category||'熊本県内全域',sha:savedArticle.sha||null};
+   const existingIndex=S.files.findIndex(item=>item.slug===savedArticle.slug);
+   if(existingIndex>=0)S.files[existingIndex]=savedRecord;else S.files.push(savedRecord);
+  }
   S.files.sort((a,b)=>(b.publishedAt||'').localeCompare(a.publishedAt||''));
   let articleViews={},articleViewsReady=false;try{const vr=await fetch(SITE_DATA_BASE+'article-views.json?'+Date.now(),{cache:'no-store'});if(vr.ok){const data=await vr.json();articleViews=data.articles&&typeof data.articles==='object'?data.articles:{};articleViewsReady=true;}}catch{articleViews={};}
   S.lockStatuses=await loadEditorLockStatuses();S.lockStatusReady=true;
@@ -441,7 +448,7 @@ async function save(a=readForm()){
   const deletedSlugs=JSON.parse(localStorage.getItem('km_deleted_slugs')||'[]').filter(slug=>slug!==a.slug);
   localStorage.setItem('km_deleted_slugs',JSON.stringify(deletedSlugs));
   alert(a._publishImmediately?'今すぐ公開する設定で保存しました。サイトの再ビルド後に反映されます。':a.draft?'下書きを保存しました。':(new Date(storedDateTime(a.publishedAt)).getTime()>Date.now()?'予約投稿として保存しました。指定時刻から通常1時間以内に公開されます。':'公開済み記事を保存しました。サイトの再ビルド後に反映されます。'));
-  S.article={...a};await releaseEditorLock();await listPosts();
+  S.article={...a};await releaseEditorLock();await listPosts(a);
  }catch(e){alert('保存失敗：'+e.message);}
 }
 async function remove(){
